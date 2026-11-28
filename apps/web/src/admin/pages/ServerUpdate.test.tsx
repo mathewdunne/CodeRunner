@@ -407,11 +407,16 @@ describe("ServerUpdate", () => {
 			"title",
 			"#9 [stage-1 6/9] RUN bun install 34.8s",
 		);
+		// Order: timer, then the percentage, then a bar of limited width.
 		const timer = screen.getByTestId("update-elapsed");
+		const percent = screen.getByTestId("update-percent");
 		expect(timer).toHaveTextContent(/1m/u);
-		expect(
-			timer.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING,
-		).toBeTruthy();
+		expect(percent).toHaveTextContent(`${bar.getAttribute("aria-valuenow")}%`);
+		const follows = (a: Element, b: Element) =>
+			Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+		expect(follows(timer, percent)).toBe(true);
+		expect(follows(percent, bar)).toBe(true);
+		expect(bar.className).toContain("max-w-xs");
 		expect(screen.getByTestId("update-submit")).toBeDisabled();
 		expect(screen.getByTestId("update-command-log")).toHaveTextContent(
 			"$ git fetch --prune --tags --force origin",

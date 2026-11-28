@@ -301,18 +301,7 @@ function CommitLine({
 			<span className="text-foreground">{commit.title || "(no message)"}</span>
 			<span className="text-muted-foreground">
 				{" · "}
-				{commit.url ? (
-					<a
-						className="font-mono underline hover:no-underline"
-						href={commit.url}
-						target="_blank"
-						rel="noreferrer"
-					>
-						{sha}
-					</a>
-				) : (
-					<code className="font-mono">{sha}</code>
-				)}
+				<code className="font-mono">{sha}</code>
 				{commit.author ? ` · ${commit.author}` : ""}
 				{commit.date ? " · " : ""}
 				<When at={commit.date} now={now} />
@@ -793,10 +782,7 @@ export function ServerUpdate() {
 						</Detail>
 						<Detail label="Last update">
 							{job.state === "succeeded" || job.state === "failed" ? (
-								<span
-									className="flex flex-wrap items-center gap-x-1.5"
-									data-testid="update-last"
-								>
+								<span data-testid="update-last">
 									<span
 										className={
 											job.state === "failed" ? "text-red-300" : "text-green-300"
@@ -812,22 +798,27 @@ export function ServerUpdate() {
 									    when this update didn't end on it. */}
 									{job.ref && currentKey !== `${job.kind}:${job.ref}` && (
 										<span>
-											· {job.kind === "tag" ? "release" : "branch"} {job.ref}
+											{" · "}
+											{job.kind === "tag" ? "release" : "branch"} {job.ref}
 										</span>
 									)}
+									{/* Real " · " text (not CSS gaps) so it reads and copies right. */}
 									{job.finishedAt && (
 										<span className="text-muted-foreground">
-											· <When at={job.finishedAt} now={now} />
+											{" · "}
+											<When at={job.finishedAt} now={now} />
 										</span>
 									)}
 									{lastDuration && (
 										<span className="text-muted-foreground">
-											· {lastDuration}
+											{" · "}
+											{lastDuration}
 										</span>
 									)}
 									{job.requestedBy && (
 										<span className="text-muted-foreground">
-											· {job.requestedBy}
+											{" · "}
+											{job.requestedBy}
 										</span>
 									)}
 								</span>
@@ -969,15 +960,21 @@ export function ServerUpdate() {
 							{job.requestedBy ? ` · started by ${job.requestedBy}` : ""}
 						</span>
 					</div>
-					<div className="flex items-center gap-3">
+					<div className="flex items-center gap-2">
 						<span
-							className="w-20 shrink-0 font-mono text-xs tabular-nums"
+							className="shrink-0 font-mono text-xs tabular-nums"
 							data-testid="update-elapsed"
 						>
 							{elapsed ?? "0s"}
 						</span>
+						<span
+							className="w-9 shrink-0 text-right text-xs tabular-nums"
+							data-testid="update-percent"
+						>
+							{percent}%
+						</span>
 						<div
-							className="h-2 flex-1 overflow-hidden rounded-full bg-yellow-950"
+							className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-yellow-950"
 							role="progressbar"
 							aria-label="Update progress"
 							aria-valuemin={0}
@@ -991,9 +988,6 @@ export function ServerUpdate() {
 								style={{ width: `${percent}%` }}
 							/>
 						</div>
-						<span className="w-9 shrink-0 text-right text-xs tabular-nums">
-							{percent}%
-						</span>
 					</div>
 				</div>
 			)}
