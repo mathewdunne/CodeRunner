@@ -92,7 +92,14 @@ A local `:latest` was chosen over two alternatives:
    Compose calls use the control container's own
    `com.docker.compose.project`, `.project.config_files`, and `.service`
    labels, so they target the stack the operator started, `-f` flags
-   included.
+   included. The helper also gets the settings the running control container
+   was created with (`Config.User` → `CODERUNNER_UID`/`CODERUNNER_GID`,
+   `HostConfig.GroupAdd` → `CODERUNNER_DOCKER_GID`, the detected host data dir
+   → `CODERUNNER_HOST_DATA_DIR`). Shell values override `.env` in Compose, so
+   values the operator passed on the command line
+   (`CODERUNNER_DOCKER_GID=$(stat …) docker compose up`) survive `up -d` and
+   the rollback. The helper itself runs from the running image's ID, not its
+   tag, since `:latest` may have moved since the control started.
 5. Failures:
    - **Before Compose ran** (fetch, pull, or build): only the checkout is
      restored, and the job says "The server was not changed".

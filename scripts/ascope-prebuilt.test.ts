@@ -80,11 +80,11 @@ describe("prebuilt AdvantageScope reuse", () => {
 	});
 
 	test("reads GitHub slugs from https and ssh remotes", () => {
-		expect(githubSlug("https://github.com/eprig/CodeRunner.git")).toBe(
-			"eprig/CodeRunner",
+		expect(githubSlug("https://github.com/mathewdunne/CodeRunner.git")).toBe(
+			"mathewdunne/CodeRunner",
 		);
-		expect(githubSlug("git@github.com:eprig/CodeRunner.git")).toBe(
-			"eprig/CodeRunner",
+		expect(githubSlug("git@github.com:mathewdunne/CodeRunner.git")).toBe(
+			"mathewdunne/CodeRunner",
 		);
 		expect(githubSlug("https://gitlab.com/a/b")).toBeNull();
 	});

@@ -29,10 +29,10 @@ function fakeControlDocker(): DockerRunner {
 					{
 						Name: "/coderunner-control",
 						Config: {
-							Image: "ghcr.io/eprig/coderunner-control:v2.4.0",
+							Image: "ghcr.io/mathewdunne/coderunner-control:v2.4.0",
 							Labels: {
 								"org.opencontainers.image.source":
-									"https://github.com/eprig/CodeRunner",
+									"https://github.com/mathewdunne/CodeRunner",
 								"org.opencontainers.image.revision": "abc123",
 								"org.opencontainers.image.version": "v2.4.0",
 							},
@@ -88,7 +88,7 @@ describe("admin server-update routes", () => {
 					repo: { slug: string | null; commit: string | null };
 					refs: { tags: string[]; branches: string[] };
 				};
-				expect(status.repo.slug).toBe("eprig/CodeRunner");
+				expect(status.repo.slug).toBe("mathewdunne/CodeRunner");
 				expect(status.repo.commit).toBe("abc123");
 				expect(status.refs.tags).toContain("v2.5.0");
 
@@ -108,7 +108,7 @@ describe("admin server-update routes", () => {
 				expect(accepted).toMatchObject({
 					ok: true,
 					ref: "v2.5.0",
-					image: "ghcr.io/eprig/coderunner-control:v2.5.0",
+					image: "ghcr.io/mathewdunne/coderunner-control:v2.5.0",
 				});
 
 				const audit = await app.fetch(

@@ -148,6 +148,17 @@ no arm64 image, so the arm64 control build reuses the amd64 job's
 AdvantageScope dist via a named build context (the wasm output is
 arch-independent). See `docs/decisions/035-multi-arch-images-and-workflow-split.md`.
 
+**Admin server updates (post-V2):** **Admin → Update** updates a self-hosted
+Compose deployment to a release tag (pulls the GHCR images) or a branch (builds
+both images on the server). `startServerUpdate` launches a short-lived
+privileged sibling helper (`coderunner update-server`, `scripts/update-server.ts`)
+from the running control image's ID; it checks out the ref in the host
+checkout, re-tags the images as `:latest` (what the server runs), runs
+`docker compose up -d`, waits for the new control's healthcheck, and rolls back
+on failure. Job state lives in `data/server-update.json`; a job whose helper
+container is confirmed gone is marked failed. See
+`docs/decisions/052-admin-server-updates.md`.
+
 ## Working Principles
 
 - Prefer boring, explicit TypeScript over clever abstractions.
@@ -170,7 +181,7 @@ arch-independent). See `docs/decisions/035-multi-arch-images-and-workflow-split.
 ## Key References
 
 - `docs/` + `website/` — docs site content and Docusaurus config; published at `https://mathewdunne.github.io/CodeRunner/`; run `bun run docs:dev` to browse locally, `bun run docs:build` to build.
-- `docs/decisions/` — all architecture decision logs (011–051 active; 001–010 archived under `docs/decisions/archive/`).
+- `docs/decisions/` — all architecture decision logs (011–052 active; 001–010 archived under `docs/decisions/archive/`).
 - Pinned AdvantageScope submodule: `vendor/AdvantageScope` at tag `v26.0.2`.
 
 ## Commands

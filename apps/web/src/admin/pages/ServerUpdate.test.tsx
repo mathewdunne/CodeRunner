@@ -11,12 +11,12 @@ const status: ServerUpdateStatusResponse = {
 	ok: true,
 	demo: false,
 	repo: {
-		url: "https://github.com/eprig/CodeRunner",
-		slug: "eprig/CodeRunner",
+		url: "https://github.com/mathewdunne/CodeRunner",
+		slug: "mathewdunne/CodeRunner",
 		commit: "abc123def456",
 		version: "v2.4.0",
-		image: "ghcr.io/eprig/coderunner-control:v2.4.0",
-		imageNamespace: "ghcr.io/eprig",
+		image: "ghcr.io/mathewdunne/coderunner-control:v2.4.0",
+		imageNamespace: "ghcr.io/mathewdunne",
 		mode: "prebuilt",
 		source: "container",
 		hostDir: "/srv/coderunner",
@@ -28,7 +28,7 @@ const status: ServerUpdateStatusResponse = {
 			title: "Fix gamepad deadzone",
 			author: "mathew",
 			date: "2026-11-20T00:00:00.000Z",
-			url: "https://github.com/eprig/CodeRunner/commit/abc123def456",
+			url: "https://github.com/mathewdunne/CodeRunner/commit/abc123def456",
 		},
 	},
 	refs: {
@@ -82,7 +82,7 @@ function details(
 						notes: "- Faster builds\n- New lessons",
 						publishedAt: "2026-11-25T00:00:00.000Z",
 						prerelease: false,
-						url: `https://github.com/eprig/CodeRunner/releases/tag/${ref}`,
+						url: `https://github.com/mathewdunne/CodeRunner/releases/tag/${ref}`,
 					}
 				: null,
 		compare: {
@@ -105,7 +105,7 @@ function details(
 					url: null,
 				},
 			],
-			url: "https://github.com/eprig/CodeRunner/compare/a...b",
+			url: "https://github.com/mathewdunne/CodeRunner/compare/a...b",
 		},
 		error: null,
 		...overrides,
@@ -264,7 +264,7 @@ describe("ServerUpdate", () => {
 						aheadBy: 0,
 						behindBy: 4,
 						commits: [],
-						url: "https://github.com/eprig/CodeRunner/compare/x...y",
+						url: "https://github.com/mathewdunne/CodeRunner/compare/x...y",
 					},
 				}),
 		});

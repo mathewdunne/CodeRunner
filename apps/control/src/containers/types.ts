@@ -39,6 +39,12 @@ export type DockerInspectContainer = {
 	Config?: {
 		Image?: string;
 		Labels?: Record<string, string>;
+		/** `uid[:gid]` (or names) the container runs as; empty for the image default. */
+		User?: string;
+	};
+	HostConfig?: {
+		/** Supplementary groups (`group_add` in compose). */
+		GroupAdd?: string[] | null;
 	};
 	Mounts?: Array<{
 		Type?: string;

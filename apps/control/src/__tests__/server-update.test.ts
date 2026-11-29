@@ -32,7 +32,7 @@ function githubFetch(url: string): Promise<Response> {
 		return Promise.resolve(
 			Response.json({
 				sha,
-				html_url: `https://github.com/eprig/CodeRunner/commit/${sha}`,
+				html_url: `https://github.com/mathewdunne/CodeRunner/commit/${sha}`,
 				commit: {
 					message: `Commit ${sha.slice(0, 6)}\n\nLonger body`,
 					author: { name: "Octo Cat", date: "2026-11-20T00:00:00Z" },
@@ -50,7 +50,8 @@ function githubFetch(url: string): Promise<Response> {
 						body: "## Changes\n- Faster builds",
 						published_at: "2026-11-25T00:00:00Z",
 						prerelease: false,
-						html_url: "https://github.com/eprig/CodeRunner/releases/tag/v2.5.0",
+						html_url:
+							"https://github.com/mathewdunne/CodeRunner/releases/tag/v2.5.0",
 					}),
 				)
 			: Promise.resolve(new Response("Not Found", { status: 404 }));
@@ -61,7 +62,7 @@ function githubFetch(url: string): Promise<Response> {
 				status: "ahead",
 				ahead_by: 2,
 				behind_by: 0,
-				html_url: "https://github.com/eprig/CodeRunner/compare/x...y",
+				html_url: "https://github.com/mathewdunne/CodeRunner/compare/x...y",
 				commits: [
 					{ sha: "older1", commit: { message: "Older change" } },
 					{ sha: "newer2", commit: { message: "Newer change" } },
@@ -98,7 +99,8 @@ function githubFetch(url: string): Promise<Response> {
 }
 
 const imageLabels = {
-	"org.opencontainers.image.source": "https://github.com/eprig/CodeRunner.git",
+	"org.opencontainers.image.source":
+		"https://github.com/mathewdunne/CodeRunner.git",
 	"org.opencontainers.image.revision": "abc123def",
 	"org.opencontainers.image.version": "v2.4.0",
 };
@@ -112,6 +114,11 @@ async function deps(
 		failRun?: boolean;
 		/** Pretend every `coderunner-updater-*` helper container is gone. */
 		helperGone?: boolean;
+		/** Fail helper inspects with an error other than "no such container". */
+		helperInspectError?: boolean;
+		/** `Config.User` / `HostConfig.GroupAdd` of the control container. */
+		user?: string;
+		groupAdd?: string[];
 		demo?: boolean;
 		updateMetadataSource?: "container" | "local";
 	} = {},
@@ -147,6 +154,17 @@ async function deps(
 					exitCode: 1,
 				};
 			}
+			if (
+				options.helperInspectError &&
+				args[2]?.startsWith("coderunner-updater-")
+			) {
+				return {
+					stdout: "",
+					stderr:
+						"Cannot connect to the Docker daemon at unix:///var/run/docker.sock",
+					exitCode: 1,
+				};
+			}
 			if (options.updateMetadataSource === "local") {
 				return { stdout: "", stderr: "Error: No such object", exitCode: 1 };
 			}
@@ -156,9 +174,13 @@ async function deps(
 						Name: "/coderunner-control",
 						Image: "sha256:runningcontrolimage",
 						Config: {
-							Image: options.image ?? "ghcr.io/eprig/coderunner-control:v2.4.0",
+							Image:
+								options.image ??
+								"ghcr.io/mathewdunne/coderunner-control:v2.4.0",
 							Labels: options.labels ?? imageLabels,
+							User: options.user,
 						},
+						HostConfig: { GroupAdd: options.groupAdd ?? null },
 					},
 				]),
 			);
@@ -192,7 +214,12 @@ async function initGitRepo(dir: string): Promise<void> {
 	};
 	await git(["init", "-q"]);
 	await git(["checkout", "-q", "-b", "dev"]);
-	await git(["remote", "add", "origin", "git@github.com:eprig/CodeRunner.git"]);
+	await git([
+		"remote",
+		"add",
+		"origin",
+		"git@github.com:mathewdunne/CodeRunner.git",
+	]);
 	await git([
 		"-c",
 		"user.email=test@example.com",
@@ -224,18 +251,18 @@ function restoreEnv(saved: Map<string, string | undefined>): void {
 
 describe("server update helpers", () => {
 	test("parses image namespaces and GitHub URLs", () => {
-		expect(imageNamespace("ghcr.io/eprig/coderunner-control:v2.4.0")).toBe(
-			"ghcr.io/eprig",
-		);
+		expect(
+			imageNamespace("ghcr.io/mathewdunne/coderunner-control:v2.4.0"),
+		).toBe("ghcr.io/mathewdunne");
 		expect(imageNamespace("coderunner-control:dev")).toBeNull();
 		expect(githubSlug(imageLabels["org.opencontainers.image.source"])).toBe(
-			"eprig/CodeRunner",
+			"mathewdunne/CodeRunner",
 		);
-		expect(githubSlug("git@github.com:eprig/CodeRunner.git")).toBe(
-			"eprig/CodeRunner",
+		expect(githubSlug("git@github.com:mathewdunne/CodeRunner.git")).toBe(
+			"mathewdunne/CodeRunner",
 		);
-		expect(normalizeRepoUrl("git@github.com:eprig/CodeRunner.git")).toBe(
-			"https://github.com/eprig/CodeRunner",
+		expect(normalizeRepoUrl("git@github.com:mathewdunne/CodeRunner.git")).toBe(
+			"https://github.com/mathewdunne/CodeRunner",
 		);
 	});
 
@@ -287,7 +314,7 @@ describe("server update status", () => {
 			const status = await getServerUpdateStatus(context);
 			expect(status.repo).toMatchObject({
 				url: imageLabels["org.opencontainers.image.source"],
-				slug: "eprig/CodeRunner",
+				slug: "mathewdunne/CodeRunner",
 				commit: "abc123def",
 				version: "v2.4.0",
 				mode: "prebuilt",
@@ -321,7 +348,7 @@ describe("server update status", () => {
 					finishedAt: "2026-11-26T12:02:00.000Z",
 					message: "Now running tag v2.50.",
 					steps: [],
-					image: "ghcr.io/eprig/coderunner-control:v2.5.0",
+					image: "ghcr.io/mathewdunne/coderunner-control:v2.5.0",
 				}),
 			);
 			const status = await getServerUpdateStatus(context);
@@ -361,11 +388,11 @@ describe("server update status", () => {
 			const status = await getServerUpdateStatus(context);
 			expect(status.demo).toBe(false);
 			expect(status.repo.source).toBe("local");
-			expect(status.repo.url).toBe("https://github.com/eprig/CodeRunner");
-			expect(status.repo.slug).toBe("eprig/CodeRunner");
+			expect(status.repo.url).toBe("https://github.com/mathewdunne/CodeRunner");
+			expect(status.repo.slug).toBe("mathewdunne/CodeRunner");
 			expect(status.repo.commit).toMatch(/^[0-9a-f]{40}$/u);
 			expect(status.repo.version).toBe("branch-dev");
-			expect(status.repo.imageNamespace).toBe("ghcr.io/eprig");
+			expect(status.repo.imageNamespace).toBe("ghcr.io/mathewdunne");
 			expect(status.repo.updatable).toBe(false);
 			expect(status.refs.tags).toContain("v2.5.0");
 			// The failed container inspect is expected, but no helper is launched.
@@ -384,7 +411,7 @@ describe("server update status", () => {
 				"org.opencontainers.image.version": "latest",
 				"coderunner.git.branch": "dev",
 			},
-			image: "ghcr.io/eprig/coderunner-control:latest",
+			image: "ghcr.io/mathewdunne/coderunner-control:latest",
 		});
 		try {
 			const status = await getServerUpdateStatus(context);
@@ -477,7 +504,9 @@ describe("startServerUpdate", () => {
 				kind: "tag",
 				ref: "v2.5.0",
 			});
-			expect(result.image).toBe("ghcr.io/eprig/coderunner-control:v2.5.0");
+			expect(result.image).toBe(
+				"ghcr.io/mathewdunne/coderunner-control:v2.5.0",
+			);
 			const run = calls.find((call) => call[0] === "run");
 			expect(run).toBeTruthy();
 			expect(run).toContain("--user");
@@ -496,7 +525,8 @@ describe("startServerUpdate", () => {
 				),
 			).toBe(true);
 			expect(run?.at(-3)).toBe("coderunner");
-			expect(run?.at(-2)).toBe("ghcr.io/eprig/coderunner-control:v2.4.0");
+			// The running image by ID, not the mutable tag it was started from.
+			expect(run?.at(-2)).toBe("sha256:runningcontrolimage");
 			expect(run?.at(-1)).toBe("update-server");
 
 			const job = JSON.parse(
@@ -516,6 +546,27 @@ describe("startServerUpdate", () => {
 			});
 			expect(job.log.some((entry) => entry.text.includes("Resolved tag"))).toBe(
 				true,
+			);
+		} finally {
+			await rm(root, { recursive: true, force: true });
+		}
+	});
+
+	test("forwards the running user, docker group, and host data dir to compose", async () => {
+		clearRefsCache();
+		const { context, root, calls } = await deps({
+			user: "1001:1002",
+			groupAdd: ["969"],
+			hostDataDir: "/mnt/disk/coderunner-data",
+		});
+		try {
+			await startServerUpdate(context, { kind: "tag", ref: "v2.5.0" });
+			const run = calls.find((call) => call[0] === "run");
+			expect(run).toContain("CODERUNNER_UID=1001");
+			expect(run).toContain("CODERUNNER_GID=1002");
+			expect(run).toContain("CODERUNNER_DOCKER_GID=969");
+			expect(run).toContain(
+				"CODERUNNER_HOST_DATA_DIR=/mnt/disk/coderunner-data",
 			);
 		} finally {
 			await rm(root, { recursive: true, force: true });
@@ -549,7 +600,7 @@ describe("startServerUpdate", () => {
 				ref: "feature/my-branch",
 			});
 			expect(result.image).toBe(
-				"ghcr.io/eprig/coderunner-control:branch-feature-my-branch",
+				"ghcr.io/mathewdunne/coderunner-control:branch-feature-my-branch",
 			);
 			const run = calls.find((call) => call[0] === "run");
 			expect(run).toContain("CODERUNNER_UPDATE_TAG=branch-feature-my-branch");
@@ -697,6 +748,29 @@ describe("updater safety", () => {
 		}
 	});
 
+	test("leaves a job running when docker fails to answer about its helper", async () => {
+		clearRefsCache();
+		const { context, root } = await deps({ helperInspectError: true });
+		try {
+			await writeFile(
+				join(root, "data", UPDATE_JOB_FILE),
+				JSON.stringify(activeJob("2026-11-26T11:55:00.000Z")),
+			);
+			const status = await getServerUpdateStatus(context);
+			expect(status.job.state).toBe("running");
+			const persisted = JSON.parse(
+				await readFile(join(root, "data", UPDATE_JOB_FILE), "utf8"),
+			) as { state: string };
+			expect(persisted.state).toBe("running");
+			// Still locked: a second update must not start alongside it.
+			await expect(
+				startServerUpdate(context, { kind: "tag", ref: "v2.5.0" }),
+			).rejects.toThrow("already running");
+		} finally {
+			await rm(root, { recursive: true, force: true });
+		}
+	});
+
 	test("gives a just-started job time for its helper to appear", async () => {
 		clearRefsCache();
 		const { context, root } = await deps({ helperGone: true });
@@ -795,7 +869,7 @@ describe("update details for the admin page", () => {
 				}),
 			);
 		const result = await listRemoteRefs(
-			"https://github.com/eprig/CodeRunner",
+			"https://github.com/mathewdunne/CodeRunner",
 			limited,
 		);
 		expect(result.error).toContain("rate limit");
@@ -809,8 +883,8 @@ describe("update details for the admin page", () => {
 			calls += 1;
 			return githubFetch(url);
 		};
-		await listRemoteRefs("https://github.com/eprig/CodeRunner", counting);
-		await listRemoteRefs("https://github.com/eprig/CodeRunner", counting);
+		await listRemoteRefs("https://github.com/mathewdunne/CodeRunner", counting);
+		await listRemoteRefs("https://github.com/mathewdunne/CodeRunner", counting);
 		expect(calls).toBe(2);
 		await listRemoteRefs("https://github.com/someone/Fork", counting);
 		expect(calls).toBe(4);
@@ -841,13 +915,17 @@ describe("update details for the admin page", () => {
 			return githubFetch(url);
 		};
 		const first = await listRemoteRefs(
-			"https://github.com/eprig/CodeRunner",
+			"https://github.com/mathewdunne/CodeRunner",
 			recording,
 		);
 		expect(first.checkedAt).not.toBeNull();
-		await listRemoteRefs("https://github.com/eprig/CodeRunner", recording, {
-			force: true,
-		});
+		await listRemoteRefs(
+			"https://github.com/mathewdunne/CodeRunner",
+			recording,
+			{
+				force: true,
+			},
+		);
 		expect(urls).toHaveLength(4);
 		expect(urls.slice(2).every((url) => /[?&]_=\d+/u.test(url))).toBe(true);
 		expect(urls.slice(0, 2).some((url) => url.includes("_="))).toBe(false);

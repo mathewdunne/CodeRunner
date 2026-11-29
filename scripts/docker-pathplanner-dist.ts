@@ -30,10 +30,17 @@ try {
 		);
 	}
 } catch (error) {
-	console.error(
-		`ERROR: pinned PathPlanner dist ${pinned} could not be downloaded: ${error instanceof Error ? error.message : String(error)}`,
+	const reason = error instanceof Error ? error.message : String(error);
+	// fetch throws on DNS/connection errors; only a pinned tag fails the build.
+	if (required) {
+		console.error(
+			`ERROR: pinned PathPlanner dist ${pinned} could not be downloaded: ${reason}`,
+		);
+		process.exit(1);
+	}
+	console.warn(
+		`WARNING: PathPlanner dist unavailable; /pathplanner will 503 (${reason})`,
 	);
-	process.exit(1);
 }
 // The runtime stage copies this directory, so it must exist even when empty.
 await mkdir(resolve(import.meta.dirname, "..", "dist/pathplanner"), {

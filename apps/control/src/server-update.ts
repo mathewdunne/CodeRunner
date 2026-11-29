@@ -14,7 +14,11 @@ import type {
 } from "@frc-coderunner/contracts";
 import { serverUpdateRequestSchema } from "@frc-coderunner/contracts";
 import type { ControlConfig } from "./config";
-import { inspectContainer, runDocker } from "./containers/docker-client";
+import {
+	inspectContainer,
+	inspectContainerOrThrow,
+	runDocker,
+} from "./containers/docker-client";
 import type { DockerRunner } from "./containers/types";
 import { getLogger } from "./logging";
 
@@ -80,6 +84,10 @@ type ImageInfo = {
 	imageId: string | null;
 	/** Container labels (OCI provenance from the image, plus Compose's own). */
 	labels: Record<string, string>;
+	/** `Config.User` of the running control container (`uid:gid`), if any. */
+	user: string | null;
+	/** `HostConfig.GroupAdd` of the running control container. */
+	groupAdd: string[];
 	/** Local git/.env metadata is for display only; only container metadata can drive an update. */
 	fromLocalCheckout: boolean;
 };
@@ -131,12 +139,12 @@ const DEMO_STATUS: ServerUpdateStatusResponse = {
 	ok: true,
 	demo: true,
 	repo: {
-		url: "https://github.com/eprig/CodeRunner",
-		slug: "eprig/CodeRunner",
+		url: "https://github.com/mathewdunne/CodeRunner",
+		slug: "mathewdunne/CodeRunner",
 		commit: "demo0000000000000000000000000000000000000",
 		version: "demo",
-		image: "ghcr.io/eprig/coderunner-control:demo",
-		imageNamespace: "ghcr.io/eprig",
+		image: "ghcr.io/mathewdunne/coderunner-control:demo",
+		imageNamespace: "ghcr.io/mathewdunne",
 		mode: "prebuilt",
 		source: "local",
 		hostDir: "/demo/coderunner",
@@ -292,6 +300,8 @@ async function readImageInfo(deps: ServerUpdateDeps): Promise<ImageInfo> {
 			branch: labels[BRANCH_LABEL]?.trim() || null,
 			imageId: container.Image ?? null,
 			labels,
+			user: container.Config?.User?.trim() || null,
+			groupAdd: container.HostConfig?.GroupAdd ?? [],
 			fromLocalCheckout: false,
 		};
 	}
@@ -308,6 +318,8 @@ async function readImageInfo(deps: ServerUpdateDeps): Promise<ImageInfo> {
 		branch: null,
 		imageId: null,
 		labels: {},
+		user: null,
+		groupAdd: [],
 		fromLocalCheckout: false,
 	};
 }
@@ -358,6 +370,8 @@ async function readLocalImageInfo(repo: string): Promise<ImageInfo> {
 		branch: branch && branch !== "HEAD" ? branch : null,
 		imageId: null,
 		labels: {},
+		user: null,
+		groupAdd: [],
 		fromLocalCheckout: true,
 	};
 }
@@ -754,7 +768,7 @@ export async function getRefDetails(
 							notes: "Sample release notes shown in demo mode.",
 							publishedAt: "2026-11-20T00:00:00.000Z",
 							prerelease: false,
-							url: "https://github.com/eprig/CodeRunner/releases",
+							url: "https://github.com/mathewdunne/CodeRunner/releases",
 						}
 					: null,
 		};
@@ -865,16 +879,20 @@ async function reconcileLostJob(
 	) {
 		return job;
 	}
-	let helper: Awaited<ReturnType<typeof inspectContainer>>;
 	try {
-		helper = await inspectContainer(
+		await inspectContainerOrThrow(
 			deps.dockerRunner,
 			`${UPDATER_NAME_PREFIX}${job.id}`,
 		);
-	} catch {
-		return job; // Docker didn't answer; don't guess.
+		return job; // Helper still exists.
+	} catch (error) {
+		// Only a confirmed-missing helper means the job was lost. Any other
+		// failure (socket hiccup, daemon busy mid-build) is "Docker didn't
+		// answer"; don't guess, or a second update could start alongside this one.
+		if (!(error instanceof Error && /no such container/i.test(error.message))) {
+			return job;
+		}
 	}
-	if (helper) return job;
 	const message =
 		"The update helper stopped without reporting a result (it may have been killed or the host restarted). Check the command log, then try again.";
 	const failed: JobFile = {
@@ -942,6 +960,31 @@ export function composeEnv(
 	}
 	const service = labels["com.docker.compose.service"]?.trim();
 	pairs.push(["CODERUNNER_UPDATE_SERVICE", service || "control"]);
+	return pairs;
+}
+
+/**
+ * Settings the running control container was actually created with, as the
+ * shell variables docker-compose.yml interpolates. The helper's `docker
+ * compose` only sees .env, but operators may pass these on the command line
+ * (the README's `CODERUNNER_DOCKER_GID=$(stat …) docker compose up`). Shell
+ * values override .env in compose, so forwarding them makes `up -d` (and the
+ * rollback) recreate exactly what is running now instead of dropping, say,
+ * the docker group and losing the socket.
+ */
+export function runtimeComposeEnv(
+	info: Pick<ImageInfo, "user" | "groupAdd">,
+	hostDataDir: string | null,
+): Array<[string, string]> {
+	const pairs: Array<[string, string]> = [];
+	if (info.user) {
+		const [uid, gid] = info.user.split(":");
+		if (uid) pairs.push(["CODERUNNER_UID", uid]);
+		if (gid) pairs.push(["CODERUNNER_GID", gid]);
+	}
+	const dockerGid = info.groupAdd.map((group) => group.trim()).find(Boolean);
+	if (dockerGid) pairs.push(["CODERUNNER_DOCKER_GID", dockerGid]);
+	if (hostDataDir) pairs.push(["CODERUNNER_HOST_DATA_DIR", hostDataDir]);
 	return pairs;
 }
 
@@ -1076,6 +1119,7 @@ export async function startServerUpdate(
 		// point elsewhere (a manual pull), and rollback re-tags this exact image.
 		["CODERUNNER_UPDATE_PREVIOUS_IMAGE_ID", imageInfo.imageId ?? ""],
 		...composeEnv(imageInfo.labels),
+		...runtimeComposeEnv(imageInfo, config.hostDataDir),
 	];
 	const updaterName = `${UPDATER_NAME_PREFIX}${jobId}`;
 	const args = [
@@ -1099,7 +1143,9 @@ export async function startServerUpdate(
 		...envPairs.flatMap(([key, value]) => ["-e", `${key}=${value}`]),
 		"--entrypoint",
 		"coderunner",
-		imageInfo.image,
+		// Run the exact image this control runs, by ID: `:latest` may have moved
+		// (a manual pull), and the helper's update-server.ts must match.
+		imageInfo.imageId ?? imageInfo.image,
 		"update-server",
 	];
 
