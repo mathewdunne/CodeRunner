@@ -973,10 +973,15 @@ export function composeEnv(
  * the docker group and losing the socket.
  */
 export function runtimeComposeEnv(
-	info: Pick<ImageInfo, "user" | "groupAdd">,
+	info: Pick<ImageInfo, "image" | "user" | "groupAdd">,
 	hostDataDir: string | null,
 ): Array<[string, string]> {
 	const pairs: Array<[string, string]> = [];
+	// Compose names both images `${CODERUNNER_IMAGE_NS}/coderunner-…`, so the
+	// running image's prefix is the namespace it resolved. Local names
+	// (`coderunner-control:dev`) have none and leave .env in charge.
+	const ns = imageNamespace(info.image);
+	if (ns) pairs.push(["CODERUNNER_IMAGE_NS", ns]);
 	if (info.user) {
 		const [uid, gid] = info.user.split(":");
 		if (uid) pairs.push(["CODERUNNER_UID", uid]);

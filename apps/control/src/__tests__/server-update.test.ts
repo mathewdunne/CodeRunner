@@ -568,6 +568,23 @@ describe("startServerUpdate", () => {
 			expect(run).toContain(
 				"CODERUNNER_HOST_DATA_DIR=/mnt/disk/coderunner-data",
 			);
+			expect(run).toContain("CODERUNNER_IMAGE_NS=ghcr.io/mathewdunne");
+		} finally {
+			await rm(root, { recursive: true, force: true });
+		}
+	});
+
+	test("leaves CODERUNNER_IMAGE_NS to .env for a locally named image", async () => {
+		clearRefsCache();
+		const { context, root, calls } = await deps({
+			image: "coderunner-control:dev",
+		});
+		try {
+			await startServerUpdate(context, { kind: "tag", ref: "v2.5.0" });
+			const run = calls.find((call) => call[0] === "run");
+			expect(run?.some((arg) => arg.startsWith("CODERUNNER_IMAGE_NS="))).toBe(
+				false,
+			);
 		} finally {
 			await rm(root, { recursive: true, force: true });
 		}

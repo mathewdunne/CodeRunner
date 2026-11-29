@@ -95,7 +95,8 @@ A local `:latest` was chosen over two alternatives:
    included. The helper also gets the settings the running control container
    was created with (`Config.User` → `CODERUNNER_UID`/`CODERUNNER_GID`,
    `HostConfig.GroupAdd` → `CODERUNNER_DOCKER_GID`, the detected host data dir
-   → `CODERUNNER_HOST_DATA_DIR`). Shell values override `.env` in Compose, so
+   → `CODERUNNER_HOST_DATA_DIR`, the running image's registry prefix →
+   `CODERUNNER_IMAGE_NS`). Shell values override `.env` in Compose, so
    values the operator passed on the command line
    (`CODERUNNER_DOCKER_GID=$(stat …) docker compose up`) survive `up -d` and
    the rollback. The helper itself runs from the running image's ID, not its
