@@ -194,6 +194,27 @@ cap and active container count with an inline editor.
 
 ---
 
+## Server updates
+
+**Admin → Update** shows what is running, whether a newer release exists, and,
+for any release or branch you pick from its searchable list, the release notes
+and the commits it would add or remove. It also shows how many students are
+active right now and who ran the last update. A release pulls prebuilt images;
+a branch is built on the server. The update recreates the control container,
+and each student's workspace container is recreated on the new image the next
+time it reconnects, so schedule updates when no class is active. If the new
+control container fails its healthcheck, the previous version is restored
+automatically and the tab shows why.
+
+Compose runs the local `:latest` images, which the Update tab points at what it
+deployed, so `docker compose up -d` redeploys the running version. To update
+by hand, `docker compose pull && docker compose up -d` installs the newest
+release; see
+[Local Deployment](../deploying/local.md#updating-coderunner-to-a-new-release).
+Update requests are recorded in the audit log as `server.update`.
+
+---
+
 ## Audit log
 
 All admin actions (promoting users, stopping containers, modifying the
@@ -217,6 +238,7 @@ allowlist, changing the concurrency cap) are recorded in the audit log.
 | `classroom.end` | Ending a classroom early ("End now") |
 | `classroom.cleanup` | Deleting an ended or expired classroom's guests (system) |
 | `classroom.guest_join` | A guest joining or rejoining a classroom |
+| `server.update` | Starting a server update from the admin Update tab |
 
 Each entry records the timestamp, the acting user (ID and email), the action,
 the target (kind and ID), and optional metadata.

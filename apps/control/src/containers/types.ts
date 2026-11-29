@@ -29,13 +29,22 @@ export type ManagedContainerStats = {
 export type LocalDockerRuntimeProviderOptions = ContainerOrchestratorOptions;
 
 export type DockerInspectContainer = {
+	/** ID of the image the container was created from. */
+	Image?: string;
 	Name?: string;
 	State?: {
 		Running?: boolean;
 		Status?: string;
 	};
 	Config?: {
+		Image?: string;
 		Labels?: Record<string, string>;
+		/** `uid[:gid]` (or names) the container runs as; empty for the image default. */
+		User?: string;
+	};
+	HostConfig?: {
+		/** Supplementary groups (`group_add` in compose). */
+		GroupAdd?: string[] | null;
 	};
 	Mounts?: Array<{
 		Type?: string;

@@ -8,6 +8,20 @@
 # Git metadata, except the AdvantageScope submodule gitdir.
 .git
 !.git/modules/vendor/AdvantageScope
+# ...but only the parts the AdvantageScope build reads (HEAD, config, index,
+# refs, objects; build-ascope-lite.ts lists symlinks with `git ls-files`). The
+# rest changes without the code changing (reflogs on every checkout,
+# FETCH_HEAD, editor/GUI tool folders) and would invalidate the cached wasm
+# compile. scripts/image.ts usually skips that stage entirely by reusing a
+# prebuilt AdvantageScope (scripts/ascope-prebuilt.ts).
+.git/modules/vendor/AdvantageScope/logs
+.git/modules/vendor/AdvantageScope/hooks
+.git/modules/vendor/AdvantageScope/info
+.git/modules/vendor/AdvantageScope/gk
+.git/modules/vendor/AdvantageScope/description
+.git/modules/vendor/AdvantageScope/FETCH_HEAD
+.git/modules/vendor/AdvantageScope/ORIG_HEAD
+.git/modules/vendor/AdvantageScope/**/*.lock
 
 # Dependencies and build outputs (regenerated inside the build stages).
 node_modules
@@ -16,6 +30,7 @@ dist
 apps/web/dist
 
 # Runtime and local-only data.
+.cache
 data
 *.env
 .env*

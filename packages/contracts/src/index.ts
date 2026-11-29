@@ -782,3 +782,171 @@ export type PreviewDocument = z.infer<typeof previewDocumentSchema>;
 export type PreviewDocumentsResponse = z.infer<
 	typeof previewDocumentsResponseSchema
 >;
+
+/** Server self-update (decision 052). A ref is either a release tag whose
+ * prebuilt images are pulled, or a branch that is built from the host's own
+ * checkout of the CodeRunner repo. */
+export const serverUpdateKindSchema = z.enum(["tag", "branch"]);
+
+export const SERVER_UPDATE_REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$/u;
+
+export const serverUpdateRequestSchema = z.object({
+	kind: serverUpdateKindSchema,
+	ref: z.string().regex(SERVER_UPDATE_REF_PATTERN),
+});
+
+export const serverUpdateJobStateSchema = z.enum([
+	"idle",
+	"starting",
+	"running",
+	"succeeded",
+	"failed",
+]);
+
+export const serverUpdateStepSchema = z.object({
+	label: z.string(),
+	state: z.enum(["pending", "running", "done", "failed"]),
+	detail: z.string().nullable().optional(),
+});
+
+export const serverUpdateCommitSchema = z.object({
+	sha: z.string(),
+	/** First line of the commit message. */
+	title: z.string(),
+	author: z.string().nullable(),
+	date: z.string().nullable(),
+	url: z.string().nullable(),
+});
+
+export const serverUpdateRepoSchema = z.object({
+	/** `org.opencontainers.image.source` from the running image. */
+	url: z.string().nullable(),
+	/** GitHub owner/repo parsed from `url`, when it is a GitHub URL. */
+	slug: z.string().nullable(),
+	commit: z.string().nullable(),
+	version: z.string().nullable(),
+	image: z.string().nullable(),
+	imageNamespace: z.string().nullable(),
+	mode: z.enum(["prebuilt", "source", "unknown"]),
+	/** Container labels when deployed; local git/.env when running from source. */
+	source: z.enum(["container", "local"]),
+	/** Host-side checkout directory, discovered from the compose working_dir label. */
+	hostDir: z.string().nullable(),
+	/**
+	 * False on hosts with no checkout (e.g. a plain `docker run`) or on a
+	 * control image without the updater helper. The tab stays read-only then.
+	 */
+	updatable: z.boolean(),
+	/**
+	 * Legacy deployments pin `CODERUNNER_TAG` in `.env`. The updater keeps that
+	 * line current; new deployments take the version from the checkout instead.
+	 */
+	versionPinnedInEnv: z.boolean(),
+	/**
+	 * Git branch the running build came from (the image's
+	 * `coderunner.git.branch` label, or the checkout when running from
+	 * source). Null for release images and for builds made before the label.
+	 */
+	branch: z.string().nullable(),
+	/** The running commit's title/date from GitHub, when it could be looked up. */
+	commitInfo: serverUpdateCommitSchema.nullable(),
+});
+
+export const serverUpdateLogEntrySchema = z.object({
+	at: z.string(),
+	kind: z.enum(["command", "output", "error"]),
+	text: z.string(),
+});
+
+export const serverUpdateStatusResponseSchema = z.object({
+	ok: z.literal(true),
+	/** Demo mode returns canned, read-only sample data. */
+	demo: z.boolean(),
+	repo: serverUpdateRepoSchema,
+	refs: z.object({
+		tags: z.array(z.string()),
+		branches: z.array(z.string()),
+		/** Commit SHA for each `tag:<name>` / `branch:<name>` key. */
+		commits: z.record(z.string(), z.string()),
+		error: z.string().nullable(),
+		/** When the list was last fetched from GitHub. */
+		checkedAt: z.string().nullable(),
+	}),
+	job: z.object({
+		id: z.string().nullable(),
+		state: serverUpdateJobStateSchema,
+		kind: serverUpdateKindSchema.nullable(),
+		ref: z.string().nullable(),
+		/** Commit the selected ref resolves to, when it could be determined. */
+		commit: z.string().nullable(),
+		startedAt: z.string().nullable(),
+		finishedAt: z.string().nullable(),
+		message: z.string().nullable(),
+		/** Email of the admin who started the update. */
+		requestedBy: z.string().nullable(),
+		steps: z.array(serverUpdateStepSchema),
+		/** Tail of the helper's command/output log, oldest first. */
+		log: z.array(serverUpdateLogEntrySchema),
+	}),
+	/** True while the control container is expected to restart mid-update. */
+	restartExpected: z.boolean(),
+	/** Who an update would interrupt right now. */
+	activity: z.object({
+		activeWorkspaces: z.number().int().nonnegative(),
+		activeBuilds: z.number().int().nonnegative(),
+	}),
+});
+
+/** Details for one selectable ref, fetched when the admin picks it. */
+export const serverUpdateRefDetailsSchema = z.object({
+	ok: z.literal(true),
+	kind: serverUpdateKindSchema,
+	ref: z.string(),
+	commit: serverUpdateCommitSchema.nullable(),
+	release: z
+		.object({
+			name: z.string(),
+			/** Release notes as written on GitHub (Markdown source). */
+			notes: z.string(),
+			publishedAt: z.string().nullable(),
+			prerelease: z.boolean(),
+			url: z.string(),
+		})
+		.nullable(),
+	/** How the selected ref relates to the running commit. */
+	compare: z
+		.object({
+			status: z.enum(["ahead", "behind", "identical", "diverged"]),
+			aheadBy: z.number().int().nonnegative(),
+			behindBy: z.number().int().nonnegative(),
+			/** Newest first; capped, see `aheadBy` for the full count. */
+			commits: z.array(serverUpdateCommitSchema),
+			url: z.string().nullable(),
+		})
+		.nullable(),
+	error: z.string().nullable(),
+});
+
+export const serverUpdateAcceptedSchema = z.object({
+	ok: z.literal(true),
+	jobId: z.string(),
+	ref: z.string(),
+	kind: serverUpdateKindSchema,
+	image: z.string(),
+	message: z.string(),
+});
+
+export type ServerUpdateKind = z.infer<typeof serverUpdateKindSchema>;
+export type ServerUpdateRequest = z.infer<typeof serverUpdateRequestSchema>;
+export type ServerUpdateJobState = z.infer<typeof serverUpdateJobStateSchema>;
+export type ServerUpdateStep = z.infer<typeof serverUpdateStepSchema>;
+export type ServerUpdateLogEntry = z.infer<typeof serverUpdateLogEntrySchema>;
+export type ServerUpdateRepo = z.infer<typeof serverUpdateRepoSchema>;
+export type ServerUpdateStatusResponse = z.infer<
+	typeof serverUpdateStatusResponseSchema
+>;
+export type ServerUpdateAccepted = z.infer<typeof serverUpdateAcceptedSchema>;
+export type ServerUpdateCommit = z.infer<typeof serverUpdateCommitSchema>;
+export type ServerUpdateRefDetails = z.infer<
+	typeof serverUpdateRefDetailsSchema
+>;
