@@ -8,6 +8,7 @@ import {
 	allCookiesFrom,
 	classroomJoinRequest,
 	cookieFrom,
+	createFakeDocker,
 	exists,
 	login,
 	openRunSocket,
@@ -126,41 +127,51 @@ describe("admin classroom routes", () => {
 	});
 
 	test("End now deletes guests, their workspaces and files, and hides the classroom", async () => {
-		await withApp(async (app) => {
-			const cookie = await adminCookie(app);
-			const classroom = createClassroom(app.storage.db, {
-				createdBy: "x",
-				durationMinutes: 60,
-			});
-			const { userId } = await joinGuest(app, classroom.code, "Alex D");
-			const workspace = app.storage.findWorkspaceByUserId(userId)!;
-			expect(await exists(dirname(workspace.project_path))).toBe(true);
-			const run = openRunSocket(app, workspace);
+		// The open run socket's snapshot push starts the guest's workspace, so
+		// fake Docker: a real daemon would race this `docker run` against End
+		// now's `rm -f` and leak a container writing into the temp dir.
+		const fakeDocker = createFakeDocker();
+		await withApp(
+			async (app) => {
+				const cookie = await adminCookie(app);
+				const classroom = createClassroom(app.storage.db, {
+					createdBy: "x",
+					durationMinutes: 60,
+				});
+				const { userId } = await joinGuest(app, classroom.code, "Alex D");
+				const workspace = app.storage.findWorkspaceByUserId(userId)!;
+				expect(await exists(dirname(workspace.project_path))).toBe(true);
+				const run = openRunSocket(app, workspace);
 
-			const response = await app.fetch(
-				adminRequest(cookie, `/admin/classrooms/${classroom.id}/end`, {
-					method: "POST",
-				}),
-			);
-			expect(response.status).toBe(200);
-			expect(await response.json()).toMatchObject({ ok: true, guestCount: 1 });
-			expect(run.closes).toHaveLength(1);
+				const response = await app.fetch(
+					adminRequest(cookie, `/admin/classrooms/${classroom.id}/end`, {
+						method: "POST",
+					}),
+				);
+				expect(response.status).toBe(200);
+				expect(await response.json()).toMatchObject({
+					ok: true,
+					guestCount: 1,
+				});
+				expect(run.closes).toHaveLength(1);
 
-			const user = app.storage.db
-				.query("SELECT id FROM user WHERE id = ?")
-				.get(userId);
-			expect(user).toBeNull();
-			expect(app.storage.findWorkspaceByUserId(userId)).toBeNull();
-			expect(await exists(dirname(workspace.project_path))).toBe(false);
-			const row = getClassroom(app.storage.db, classroom.id);
-			expect(row?.ended_at).not.toBeNull();
-			expect(row?.cleaned_at).not.toBeNull();
+				const user = app.storage.db
+					.query("SELECT id FROM user WHERE id = ?")
+					.get(userId);
+				expect(user).toBeNull();
+				expect(app.storage.findWorkspaceByUserId(userId)).toBeNull();
+				expect(await exists(dirname(workspace.project_path))).toBe(false);
+				const row = getClassroom(app.storage.db, classroom.id);
+				expect(row?.ended_at).not.toBeNull();
+				expect(row?.cleaned_at).not.toBeNull();
 
-			const list = await app.fetch(adminRequest(cookie, "/admin/classrooms"));
-			expect(
-				((await list.json()) as { classrooms: ClassroomView[] }).classrooms,
-			).toEqual([]);
-		});
+				const list = await app.fetch(adminRequest(cookie, "/admin/classrooms"));
+				expect(
+					((await list.json()) as { classrooms: ClassroomView[] }).classrooms,
+				).toEqual([]);
+			},
+			{ dockerRunner: fakeDocker.runner },
+		);
 	});
 
 	test("ending an unknown classroom is a 404", async () => {

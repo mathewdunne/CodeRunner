@@ -44,9 +44,11 @@ nor operators ever install it. The development loop (`bun run dev:control` +
   `.git`, to keep the layer cache stable across commits.
 - **runtime** (`oven/bun`) — copies the workspace source, runs
   `bun install --frozen-lockfile --production`, then layers in the web/ascope
-  dists, bundled `catalog/`, migrations, and `scripts/`. The Docker CLI is
-  copied from `docker:27.5.1-cli`; the daemon is the host's, reached over the
-  bind-mounted socket. Entrypoint is migrate-then-serve.
+  dists, bundled `catalog/`, migrations, and `scripts/`. The Docker CLI
+  (29.x) and the Compose and buildx plugins are static downloads pinned by
+  version and per-arch SHA-256 (`DOCKER_VERSION` / `COMPOSE_VERSION` /
+  `BUILDX_VERSION` in the Dockerfile); the daemon is the host's, reached over
+  the bind-mounted socket. Entrypoint is migrate-then-serve.
 
 The CI publish job (`.github/workflows/deploy.yml`) builds and pushes
 `ghcr.io/<owner>/coderunner-control` alongside the workspace image (distinct GHA

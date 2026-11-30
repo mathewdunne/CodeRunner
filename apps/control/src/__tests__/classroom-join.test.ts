@@ -13,6 +13,7 @@ import {
 	allCookiesFrom,
 	classroomJoinRequest,
 	cookieFrom,
+	createFakeDocker,
 	login,
 	openRunSocket,
 	sessionCookieFrom,
@@ -429,27 +430,33 @@ describe("guest workspace routes", () => {
 	});
 
 	test("POST /api/leave closes the guest's open run socket", async () => {
-		await withApp(async (app) => {
-			app.runtime.stopWorkspace = async () => {};
-			const classroom = startClassroom(app);
-			const joined = await app.fetch(
-				classroomJoinRequest({ code: classroom.code, name: "Alex D" }),
-			);
-			const { userId } = (await joined.clone().json()) as { userId: string };
-			const run = openRunSocket(
-				app,
-				app.storage.findWorkspaceByUserId(userId)!,
-			);
+		// The open run socket's snapshot push starts the guest's workspace, and
+		// stopWorkspace is stubbed, so a real daemon would leak that container.
+		const fakeDocker = createFakeDocker();
+		await withApp(
+			async (app) => {
+				app.runtime.stopWorkspace = async () => {};
+				const classroom = startClassroom(app);
+				const joined = await app.fetch(
+					classroomJoinRequest({ code: classroom.code, name: "Alex D" }),
+				);
+				const { userId } = (await joined.clone().json()) as { userId: string };
+				const run = openRunSocket(
+					app,
+					app.storage.findWorkspaceByUserId(userId)!,
+				);
 
-			const response = await app.fetch(
-				new Request("http://localhost/u/alex-d/api/leave", {
-					method: "POST",
-					headers: { cookie: sessionCookieFrom(joined) },
-				}),
-			);
-			expect(response.status).toBe(200);
-			expect(run.closes).toHaveLength(1);
-		});
+				const response = await app.fetch(
+					new Request("http://localhost/u/alex-d/api/leave", {
+						method: "POST",
+						headers: { cookie: sessionCookieFrom(joined) },
+					}),
+				);
+				expect(response.status).toBe(200);
+				expect(run.closes).toHaveLength(1);
+			},
+			{ dockerRunner: fakeDocker.runner },
+		);
 	});
 
 	test("POST /api/leave signs the browser out, cookie cache included", async () => {

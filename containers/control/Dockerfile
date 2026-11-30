@@ -13,9 +13,9 @@
 # See docs/decisions/031-containerized-control-plane.md.
 
 ARG BUN_VERSION=1.4.4
-ARG COMPOSE_VERSION=2.39.2
-ARG DOCKER_VERSION=27.5.1
-ARG BUILDX_VERSION=0.20.1
+ARG COMPOSE_VERSION=5.8.1
+ARG DOCKER_VERSION=29.10.1
+ARG BUILDX_VERSION=0.39.1
 
 # ── Stage 1: web shell build ───────────────────────────────────────────
 FROM oven/bun:${BUN_VERSION} AS web-build
@@ -143,13 +143,13 @@ ARG BUILDX_VERSION
 RUN set -eux; \
     case "${TARGETARCH}" in \
       amd64) arch=x86_64; goarch=amd64; \
-        compose_sum=a55a8cd4ef103aac282812554e531aac8df7e914a287ee81e14d695556a22902; \
-        docker_sum=4f798b3ee1e0140eab5bf30b0edc4e84f4cdb53255a429dc3bbae9524845d640; \
-        buildx_sum=8c38f60308a895fa570f1410e453c5de11aafd65a99fa99965d96d24b6225a78 ;; \
+        compose_sum=cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359; \
+        docker_sum=061642059fa7f2ed9b2f04a327a951cff4249585cf04b2661c2a6539197c9962; \
+        buildx_sum=903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4 ;; \
       arm64) arch=aarch64; goarch=arm64; \
-        compose_sum=54488fffb60782f3c8787a48b95ed15f49f5a3a85f4105304bd46db5edd9db61; \
-        docker_sum=e6b53725a73763ab3f988c73f8772eaed429754c1a579db5ff11f21990fd1817; \
-        buildx_sum=f7d867e9f1a3c00b32dd580f56594e229df05e3fb1b083b7099c91c2e7d2ce1e ;; \
+        compose_sum=e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce; \
+        docker_sum=a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e; \
+        buildx_sum=05c88e0f9152825e609a1cdb391faf14d5f94d23d071eaecb87bae69d98da8b8 ;; \
       *) echo "Unsupported TARGETARCH: ${TARGETARCH}"; exit 1 ;; \
     esac; \
     apt-get update -qq; \
