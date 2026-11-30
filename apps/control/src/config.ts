@@ -40,6 +40,10 @@ export type ControlConfig = {
 	codeDiskReadLimit: string | null;
 	containerNetwork: string | null;
 	composeProject: string | null;
+	/** Host-side checkout directory used by the admin server updater (decision 052). */
+	hostRepoDir: string | null;
+	/** Where update provenance comes from: container labels, or a local checkout. */
+	updateMetadataSource: "container" | "local";
 	hostDataDir: string | null;
 	simPortRange: PortRange;
 	vscodePortRange: PortRange;
@@ -50,6 +54,7 @@ export type ControlConfig = {
 	containerAutoStart: boolean;
 	idleStopMinutes: number;
 	idleCheckIntervalMs: number;
+	gradleCachePruneDays: number;
 	adminToken: string | null;
 	maxActiveContainers: number;
 	demo: boolean;
@@ -66,6 +71,7 @@ export type ControlConfigInput = Partial<
 		| "containerAutoStart"
 		| "demo"
 		| "adminEmails"
+		| "gradleCachePruneDays"
 	>
 > & {
 	simPortRange?: PortRange | string;
@@ -73,6 +79,7 @@ export type ControlConfigInput = Partial<
 	halsimPortRange?: PortRange | string;
 	idleStopMinutes?: number | string;
 	idleCheckIntervalMs?: number | string;
+	gradleCachePruneDays?: number | string;
 	maxActiveContainers?: number | string;
 	port?: number | string;
 	logLevel?: LogLevel | string;
@@ -173,6 +180,24 @@ function parsePositiveInteger(
 				: Number(value);
 	if (!Number.isInteger(parsed) || parsed < 1) {
 		throw new Error(`${name} must be a positive integer.`);
+	}
+	return parsed;
+}
+
+/** Like parsePositiveInteger but allows 0; blank counts as unset. */
+function parseNonNegativeInteger(
+	value: string | number | undefined,
+	fallback: number,
+	name: string,
+): number {
+	const parsed =
+		typeof value === "number"
+			? value
+			: value === undefined || value.trim() === ""
+				? fallback
+				: Number(value);
+	if (!Number.isInteger(parsed) || parsed < 0) {
+		throw new Error(`${name} must be a non-negative integer.`);
 	}
 	return parsed;
 }
@@ -301,7 +326,13 @@ export function loadControlConfig(
 		dbPath: resolve(
 			input.dbPath ?? Bun.env.FRC_DB_PATH ?? resolve(dataDir, "app.db"),
 		),
-		catalogRepo: input.catalogRepo ?? Bun.env.LESSONS_CATALOG_REPO ?? null,
+		// An explicit `null` means "bundled catalog"; only fall back to the
+		// environment when the caller did not supply the option at all. Tests
+		// rely on this to stay hermetic against a developer's .env.
+		catalogRepo:
+			input.catalogRepo === undefined
+				? (Bun.env.LESSONS_CATALOG_REPO ?? null)
+				: input.catalogRepo,
 		catalogBranch:
 			input.catalogBranch ?? Bun.env.LESSONS_CATALOG_BRANCH ?? "main",
 		catalogDir: resolve(
@@ -372,6 +403,9 @@ export function loadControlConfig(
 		),
 		containerNetwork,
 		composeProject: input.composeProject ?? null,
+		hostRepoDir:
+			input.hostRepoDir ?? (Bun.env.CODERUNNER_UPDATE_REPO_DIR?.trim() || null),
+		updateMetadataSource: input.updateMetadataSource ?? "container",
 		hostDataDir: parseHostDataDir(
 			input.hostDataDir ?? Bun.env.FRC_HOST_DATA_DIR ?? null,
 		),
@@ -413,6 +447,11 @@ export function loadControlConfig(
 			input.idleCheckIntervalMs ?? Bun.env.IDLE_CHECK_INTERVAL_MS,
 			60_000,
 			"IDLE_CHECK_INTERVAL_MS",
+		),
+		gradleCachePruneDays: parseNonNegativeInteger(
+			input.gradleCachePruneDays ?? Bun.env.GRADLE_CACHE_PRUNE_DAYS,
+			14,
+			"GRADLE_CACHE_PRUNE_DAYS",
 		),
 		adminToken: input.adminToken ?? Bun.env.ADMIN_TOKEN ?? null,
 		maxActiveContainers: parsePositiveInteger(

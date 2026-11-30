@@ -1,3 +1,4 @@
+import { hostname as osHostname } from "node:os";
 import type {
 	AuthProvidersResponse,
 	WorkspaceId,
@@ -29,7 +30,9 @@ import { createCatalogSource } from "./catalog";
 import { ClassroomSweeper } from "./classroom-sweeper";
 import { FailedAttemptLimiter } from "./classrooms";
 import { LocalDockerRuntimeProvider } from "./containers";
+import { defaultDockerRunner } from "./containers/docker-client";
 import { GamepadSessions } from "./gamepad";
+import { pruneIdleGradleCaches } from "./gradle-cache-prune";
 import { HalSimBridge } from "./halsim";
 import { IdleManager } from "./idle";
 import { ImportManager } from "./imports";
@@ -45,6 +48,7 @@ import {
 import { DockerStatsPoller } from "./metrics-collector";
 import { Nt4AutoChooserBridge } from "./nt4-auto";
 import { RunManager } from "./runs";
+import type { ServerUpdateDeps } from "./server-update";
 import { createStorage } from "./storage";
 import { deleteUserAndWorkspace } from "./user-deletion";
 
@@ -127,6 +131,7 @@ export async function createApp(
 		portAvailable,
 		blockDevices,
 		upstreamFetch: configuredUpstreamFetch,
+		serverUpdateFetch,
 		runCommandFactory,
 		halsimWebSocketFactory,
 		nt4AutoWebSocketFactory,
@@ -184,6 +189,26 @@ export async function createApp(
 		},
 	});
 	idle.start();
+	// Fire-and-forget: frees the Gradle caches of long-idle workspaces without
+	// delaying boot (decision 049). Demo mode keeps caches in named volumes.
+	const pruneDays = storage.config.gradleCachePruneDays;
+	if (!configuredRuntimeProvider && !storage.config.demo && pruneDays > 0) {
+		pruneIdleGradleCaches({
+			dataDir: storage.config.dataDir,
+			days: pruneDays,
+			lastAccessedAt: (id) =>
+				storage.findWorkspaceById(id as WorkspaceId)?.last_accessed_at ?? null,
+			isRunning: (id) => containers.isCodeContainerRunning(id as WorkspaceId),
+		})
+			.then(({ pruned }) =>
+				bootLog.info("pruned idle Gradle caches", {
+					cutoffDays: pruneDays,
+					count: pruned.length,
+					workspaceIds: pruned,
+				}),
+			)
+			.catch((err) => bootLog.warn("Gradle cache prune failed", { err }));
+	}
 	const dockerStatsPoller = new DockerStatsPoller({ containers });
 	dockerStatsPoller.start();
 
@@ -216,11 +241,34 @@ export async function createApp(
 		stopWorkspace,
 	};
 
+	const serverUpdate: ServerUpdateDeps = {
+		config: storage.config,
+		dockerRunner: dockerRunner ?? defaultDockerRunner,
+		fetch: serverUpdateFetch,
+		// Running workspace containers with recent activity: the students an
+		// update would interrupt. Mirrors the admin dashboard's idle cutoff.
+		activity: () => {
+			const cutoff = Date.now() - storage.config.idleStopMinutes * 60_000;
+			const activeWorkspaces = storage
+				.listAllWorkspacesWithLeases()
+				.filter(
+					(entry) =>
+						entry.lease?.code_state === "running" &&
+						Date.parse(entry.workspace.last_accessed_at) >= cutoff,
+				).length;
+			return { activeWorkspaces, activeBuilds: runs.activeBuildCount() };
+		},
+		// Compose sets the container hostname to its short ID, so this names
+		// the running control container for `docker inspect` and the updater.
+		selfContainerId:
+			Bun.env.CODERUNNER_CONTROL_CONTAINER?.trim() || osHostname(),
+	};
 	const adminCtx = {
 		storage,
 		runs,
 		runtimeProvider,
 		closeWorkspaceSockets: websocket.closeWorkspaceSockets,
+		serverUpdate,
 	};
 	const classroomSweeper = new ClassroomSweeper({
 		storage,

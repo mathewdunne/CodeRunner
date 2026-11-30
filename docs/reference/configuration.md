@@ -101,12 +101,16 @@ These variables are consumed by `docker compose` itself (interpolated into `dock
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `CODERUNNER_TAG` | `latest` | Image tag to run for both the control and workspace images (a release tag like `v2.5.0`, or `latest`). |
+| `CODERUNNER_TAG` | `latest` | **Legacy pin.** Image tag for both the control and workspace images. Leave unset: Compose then runs the local `:latest` images, which Admin → Update points at whatever it deploys. When set, Compose runs that tag and Admin → Update keeps the line current; GCE's render-env sets it. |
+| `CODERUNNER_ASCOPE_PREBUILT` | on | Set to `0` to always compile AdvantageScope Lite when building the control image. By default `bun run docker:build:control` reuses an identical earlier build (`.cache/ascope-dist/`) or a release's `ascope-dist.tar.gz`, skipping the emsdk image and its ~30-minute compile. |
+| `CODERUNNER_ASCOPE_RELEASE_REPO` | `mathewdunne/CodeRunner` | GitHub `owner/repo` checked, after this checkout's `origin`, for a release whose AdvantageScope build can be reused. |
 | `CODERUNNER_IMAGE_NS` | `ghcr.io/mathewdunne` | Registry + owner for both coderunner images. Forks publishing their own images set this once. Unlike the other variables in this table it is also read by the control plane and the image build/pull script, so the same `.env` line covers every consumer. |
 | `CODERUNNER_HOST_DATA_DIR` | `./data` (in the checkout) | Host path of the data directory, bind-mounted into the control container at `/data`. Compose resolves `./data` against the project directory. Set this to relocate the data directory (for example, onto a mounted disk); the control plane derives the matching `FRC_HOST_DATA_DIR` itself by inspecting its own container, so this variable does not need to be passed through by hand. |
 | `CODERUNNER_UID` | `1000` | uid the **control container** runs as (compose `user:`). Should own `CODERUNNER_HOST_DATA_DIR` so `./data` stays host-owned rather than root-owned. The `1000` default is correct for the first user on most single-user hosts. Distinct from `FRC_CONTAINER_USER`, which governs the workspace siblings. |
 | `CODERUNNER_GID` | `1000` | gid the control container runs as (paired with `CODERUNNER_UID` in compose `user:`). |
 | `CODERUNNER_DOCKER_GID` | `0` | Gid owning the bind-mounted Docker socket, added to the non-root control process as a supplementary group (compose `group_add:`) so it can reach it. The `0` default matches Docker Desktop on macOS and native Windows, whose socket is root-owned, so neither needs a setting here. **Linux and WSL2** own the socket by the `docker` group instead and must set this — that includes Docker Desktop's WSL2 integration, which behaves like a native Linux host. Find it with `stat -c '%g' /var/run/docker.sock` (stock Debian/Ubuntu installs often use `999`/`998`). |
+| `CODERUNNER_UPDATE_REPO_DIR` | compose `working_dir`, or cwd from source | Host path of the CodeRunner checkout used by **Admin → Update**. Auto-detected from the control container's Compose labels, or from the process working directory when running `dev:control`/`start` from the checkout root. In from-source runs the displayed repo/commit/tag also come from that checkout's git and `.env` (read-only). Set it explicitly only when neither default is right. |
+| `GITHUB_TOKEN` | none | Optional. Raises GitHub's API rate limit for the admin Update tab (version list, release notes, commit comparisons). Anonymous access works; responses are cached. |
 | `COMPOSE_FILE` | none | Production VM only: selects the prod stack (`docker-compose.yml:docker-compose.prod.yml`) so a plain `docker compose up -d` runs Caddy + Alloy too. |
 
 ## Run Lifecycle
@@ -128,6 +132,7 @@ The idle manager periodically checks active containers and stops those that have
 |----------|---------|---------|
 | `IDLE_STOP_MINUTES` | `30` | Stop a workspace container after this many minutes of inactivity. |
 | `IDLE_CHECK_INTERVAL_MS` | `60000` | How often (ms) the idle sweep runs. |
+| `GRADLE_CACHE_PRUNE_DAYS` | `14` | At each control-plane start, delete the Gradle cache (`home/.gradle/caches`, ~1–2 GB) of every workspace unused for longer than this many days. The workspace re-seeds it from the image on its next start. `0` disables. Not applied in demo mode. |
 
 ## Admin and Metrics
 

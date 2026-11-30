@@ -27,6 +27,11 @@ services:
     # $HOSTNAME) is unaffected; the service name still resolves on the network
     # for Caddy.
     container_name: coderunner-control
+    # `latest` here means "what this server runs": Admin → Update re-tags the
+    # release it pulls or the branch it builds as :latest, so a plain
+    # `docker compose up -d` redeploys the local images. `docker compose pull`
+    # fetches the newest published release. CODERUNNER_TAG in .env (legacy)
+    # pins a specific tag instead.
     image: ${CODERUNNER_IMAGE_NS:-ghcr.io/mathewdunne}/coderunner-control:${CODERUNNER_TAG:-latest}
     restart: unless-stopped
     # Run as the host owner of the data dir (keeps ./data host-owned, drops

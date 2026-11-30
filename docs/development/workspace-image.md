@@ -67,8 +67,8 @@ prereleases, as are tags with prerelease suffixes on any branch. Only tags
 without a suffix whose commits are in `main` update `latest`. Classification
 uses `main` ancestry when the workflow runs; Git tags do not record a source
 branch. All releases run verification and publish both architectures.
-To test one, set `CODERUNNER_TAG` in `.env`
-to the full tag and follow the [update steps](../deploying/local.md#updating-coderunner-to-a-new-release).
+To test one, pick it in **Admin → Update**, or check out the tag and follow
+the [update steps](../deploying/local.md#updating-coderunner-to-a-new-release).
 
 ## When to rebuild
 

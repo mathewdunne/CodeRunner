@@ -429,23 +429,179 @@ export const lessonModuleSubdirSchema = z
 		"Subdir must be a relative path made of safe path segments.",
 	);
 
-export const lessonModuleSchema = z.object({
-	id: z.string().min(1),
-	title: z.string().min(1),
-	description: z.string(),
-	subdir: lessonModuleSubdirSchema,
-	kind: lessonModuleKindSchema,
-	order: z.number().int(),
-});
+/**
+ * A module may be stored in the catalog repo (`subdir`) or be a standalone git
+ * repo whose root is the module (`repo`). The shorthand `owner/repo` form is
+ * accepted and normalized to an HTTPS clone URL at load time.
+ */
+export const lessonModuleRepoSchema = z
+	.string()
+	.min(1)
+	.max(300)
+	.regex(
+		/^(?:https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\.git)?|[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/,
+		"Repo must be an https://github.com/owner/repo URL or owner/repo shorthand.",
+	)
+	.refine(
+		(repo) =>
+			!repo
+				.replace(/^https:\/\/github\.com\//, "")
+				.split("/")
+				.some((segment) => /^\.+$/.test(segment)),
+		"Repo owner and name cannot be only dots.",
+	);
 
-export const lessonCatalogSchema = z.object({
-	schemaVersion: z.number().int(),
-	modules: z.array(lessonModuleSchema),
-});
+/** Display label for a folder in the Switch Project picker. */
+export const lessonFolderNameSchema = z
+	.string()
+	.trim()
+	.min(1)
+	.max(80)
+	.regex(/^[^/\\\p{Cc}]+$/u, "Folder must be a single path segment.");
+
+export const lessonModuleSchema = z
+	.object({
+		id: z.string().min(1),
+		title: z.string().min(1),
+		description: z.string(),
+		subdir: lessonModuleSubdirSchema.optional(),
+		repo: lessonModuleRepoSchema.optional(),
+		/** Keep the module repo's `.git` in the workspace (history and origin). */
+		preserveGit: z.boolean().default(false),
+		kind: lessonModuleKindSchema,
+		order: z.number().int(),
+	})
+	.superRefine((module, ctx) => {
+		const hasSubdir = module.subdir !== undefined;
+		const hasRepo = module.repo !== undefined;
+		if (hasSubdir === hasRepo) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "A lesson module must define exactly one of subdir or repo.",
+				path: [hasSubdir ? "repo" : "subdir"],
+			});
+		}
+		if (module.preserveGit && !hasRepo) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: "preserveGit is only valid for repo modules.",
+				path: ["preserveGit"],
+			});
+		}
+	});
+
+/** A folder entry in the catalog tree. Folders may contain modules or folders. */
+export interface LessonFolder {
+	folder: string;
+	/** Optional one-line summary shown under the folder name in the picker. */
+	description?: string | undefined;
+	/** Display position among siblings, sharing one scale with modules. */
+	order: number;
+	modules: LessonCatalogEntry[];
+}
+
+export type LessonCatalogEntry = LessonModule | LessonFolder;
+
+export const lessonFolderSchema: z.ZodType<LessonFolder> = z.lazy(() =>
+	z.object({
+		folder: lessonFolderNameSchema,
+		description: z.string().optional(),
+		order: z.number().int(),
+		modules: z.array(lessonCatalogEntrySchema),
+	}),
+);
+
+// An entry with a `folder` key is a folder; anything else is a module. Picking
+// the schema up front (instead of a union) keeps unknown keys ignored, as they
+// were before folders, and reports errors against the one schema that applies.
+export const lessonCatalogEntrySchema: z.ZodType<LessonCatalogEntry> = z.lazy(
+	() =>
+		z.unknown().transform((value, ctx) => {
+			const schema =
+				typeof value === "object" && value !== null && "folder" in value
+					? lessonFolderSchema
+					: lessonModuleSchema;
+			const result = schema.safeParse(value);
+			if (result.success) return result.data;
+			for (const issue of result.error.issues) {
+				ctx.addIssue(issue as Parameters<typeof ctx.addIssue>[0]);
+			}
+			return z.NEVER;
+		}),
+);
+
+export function isLessonFolder(
+	entry: LessonCatalogEntry,
+): entry is LessonFolder {
+	return "folder" in entry;
+}
+
+/** Depth-first module list in catalog order. Folder structure is discarded. */
+export function flattenLessonModules(
+	entries: LessonCatalogEntry[],
+): LessonModule[] {
+	const modules: LessonModule[] = [];
+	for (const entry of entries) {
+		if (isLessonFolder(entry)) {
+			modules.push(...flattenLessonModules(entry.modules));
+		} else {
+			modules.push(entry);
+		}
+	}
+	return modules;
+}
+
+function validateCatalogTree(
+	entries: LessonCatalogEntry[],
+	ctx: z.RefinementCtx,
+	path: (string | number)[],
+	moduleIds: Set<string>,
+): void {
+	const folders = new Set<string>();
+	for (const [index, entry] of entries.entries()) {
+		if (isLessonFolder(entry)) {
+			if (folders.has(entry.folder)) {
+				ctx.addIssue({
+					code: z.ZodIssueCode.custom,
+					message: `Duplicate folder "${entry.folder}" in the same folder.`,
+					path: [...path, index, "folder"],
+				});
+			} else {
+				folders.add(entry.folder);
+			}
+			validateCatalogTree(
+				entry.modules,
+				ctx,
+				[...path, index, "modules"],
+				moduleIds,
+			);
+			continue;
+		}
+
+		if (moduleIds.has(entry.id)) {
+			ctx.addIssue({
+				code: z.ZodIssueCode.custom,
+				message: `Duplicate module id "${entry.id}".`,
+				path: [...path, index, "id"],
+			});
+		} else {
+			moduleIds.add(entry.id);
+		}
+	}
+}
+
+export const lessonCatalogSchema = z
+	.object({
+		schemaVersion: z.number().int(),
+		modules: z.array(lessonCatalogEntrySchema),
+	})
+	.superRefine((catalog, ctx) => {
+		validateCatalogTree(catalog.modules, ctx, ["modules"], new Set());
+	});
 
 export const lessonCatalogResponseSchema = z.object({
 	ok: z.literal(true),
-	modules: z.array(lessonModuleSchema),
+	modules: z.array(lessonCatalogEntrySchema),
 	error: z.string().nullable().optional(),
 });
 
@@ -455,6 +611,8 @@ export const lessonLoadRequestSchema = z.object({
 
 export type LessonModuleKind = z.infer<typeof lessonModuleKindSchema>;
 export type LessonModuleSubdir = z.infer<typeof lessonModuleSubdirSchema>;
+export type LessonModuleRepo = z.infer<typeof lessonModuleRepoSchema>;
+export type LessonFolderName = z.infer<typeof lessonFolderNameSchema>;
 export type LessonModule = z.infer<typeof lessonModuleSchema>;
 export type LessonCatalog = z.infer<typeof lessonCatalogSchema>;
 export type LessonCatalogResponse = z.infer<typeof lessonCatalogResponseSchema>;
@@ -623,4 +781,172 @@ export type PreviewDocumentKind = z.infer<typeof previewDocumentKindSchema>;
 export type PreviewDocument = z.infer<typeof previewDocumentSchema>;
 export type PreviewDocumentsResponse = z.infer<
 	typeof previewDocumentsResponseSchema
+>;
+
+/** Server self-update (decision 052). A ref is either a release tag whose
+ * prebuilt images are pulled, or a branch that is built from the host's own
+ * checkout of the CodeRunner repo. */
+export const serverUpdateKindSchema = z.enum(["tag", "branch"]);
+
+export const SERVER_UPDATE_REF_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$/u;
+
+export const serverUpdateRequestSchema = z.object({
+	kind: serverUpdateKindSchema,
+	ref: z.string().regex(SERVER_UPDATE_REF_PATTERN),
+});
+
+export const serverUpdateJobStateSchema = z.enum([
+	"idle",
+	"starting",
+	"running",
+	"succeeded",
+	"failed",
+]);
+
+export const serverUpdateStepSchema = z.object({
+	label: z.string(),
+	state: z.enum(["pending", "running", "done", "failed"]),
+	detail: z.string().nullable().optional(),
+});
+
+export const serverUpdateCommitSchema = z.object({
+	sha: z.string(),
+	/** First line of the commit message. */
+	title: z.string(),
+	author: z.string().nullable(),
+	date: z.string().nullable(),
+	url: z.string().nullable(),
+});
+
+export const serverUpdateRepoSchema = z.object({
+	/** `org.opencontainers.image.source` from the running image. */
+	url: z.string().nullable(),
+	/** GitHub owner/repo parsed from `url`, when it is a GitHub URL. */
+	slug: z.string().nullable(),
+	commit: z.string().nullable(),
+	version: z.string().nullable(),
+	image: z.string().nullable(),
+	imageNamespace: z.string().nullable(),
+	mode: z.enum(["prebuilt", "source", "unknown"]),
+	/** Container labels when deployed; local git/.env when running from source. */
+	source: z.enum(["container", "local"]),
+	/** Host-side checkout directory, discovered from the compose working_dir label. */
+	hostDir: z.string().nullable(),
+	/**
+	 * False on hosts with no checkout (e.g. a plain `docker run`) or on a
+	 * control image without the updater helper. The tab stays read-only then.
+	 */
+	updatable: z.boolean(),
+	/**
+	 * Legacy deployments pin `CODERUNNER_TAG` in `.env`. The updater keeps that
+	 * line current; new deployments take the version from the checkout instead.
+	 */
+	versionPinnedInEnv: z.boolean(),
+	/**
+	 * Git branch the running build came from (the image's
+	 * `coderunner.git.branch` label, or the checkout when running from
+	 * source). Null for release images and for builds made before the label.
+	 */
+	branch: z.string().nullable(),
+	/** The running commit's title/date from GitHub, when it could be looked up. */
+	commitInfo: serverUpdateCommitSchema.nullable(),
+});
+
+export const serverUpdateLogEntrySchema = z.object({
+	at: z.string(),
+	kind: z.enum(["command", "output", "error"]),
+	text: z.string(),
+});
+
+export const serverUpdateStatusResponseSchema = z.object({
+	ok: z.literal(true),
+	/** Demo mode returns canned, read-only sample data. */
+	demo: z.boolean(),
+	repo: serverUpdateRepoSchema,
+	refs: z.object({
+		tags: z.array(z.string()),
+		branches: z.array(z.string()),
+		/** Commit SHA for each `tag:<name>` / `branch:<name>` key. */
+		commits: z.record(z.string(), z.string()),
+		error: z.string().nullable(),
+		/** When the list was last fetched from GitHub. */
+		checkedAt: z.string().nullable(),
+	}),
+	job: z.object({
+		id: z.string().nullable(),
+		state: serverUpdateJobStateSchema,
+		kind: serverUpdateKindSchema.nullable(),
+		ref: z.string().nullable(),
+		/** Commit the selected ref resolves to, when it could be determined. */
+		commit: z.string().nullable(),
+		startedAt: z.string().nullable(),
+		finishedAt: z.string().nullable(),
+		message: z.string().nullable(),
+		/** Email of the admin who started the update. */
+		requestedBy: z.string().nullable(),
+		steps: z.array(serverUpdateStepSchema),
+		/** Tail of the helper's command/output log, oldest first. */
+		log: z.array(serverUpdateLogEntrySchema),
+	}),
+	/** True while the control container is expected to restart mid-update. */
+	restartExpected: z.boolean(),
+	/** Who an update would interrupt right now. */
+	activity: z.object({
+		activeWorkspaces: z.number().int().nonnegative(),
+		activeBuilds: z.number().int().nonnegative(),
+	}),
+});
+
+/** Details for one selectable ref, fetched when the admin picks it. */
+export const serverUpdateRefDetailsSchema = z.object({
+	ok: z.literal(true),
+	kind: serverUpdateKindSchema,
+	ref: z.string(),
+	commit: serverUpdateCommitSchema.nullable(),
+	release: z
+		.object({
+			name: z.string(),
+			/** Release notes as written on GitHub (Markdown source). */
+			notes: z.string(),
+			publishedAt: z.string().nullable(),
+			prerelease: z.boolean(),
+			url: z.string(),
+		})
+		.nullable(),
+	/** How the selected ref relates to the running commit. */
+	compare: z
+		.object({
+			status: z.enum(["ahead", "behind", "identical", "diverged"]),
+			aheadBy: z.number().int().nonnegative(),
+			behindBy: z.number().int().nonnegative(),
+			/** Newest first; capped, see `aheadBy` for the full count. */
+			commits: z.array(serverUpdateCommitSchema),
+			url: z.string().nullable(),
+		})
+		.nullable(),
+	error: z.string().nullable(),
+});
+
+export const serverUpdateAcceptedSchema = z.object({
+	ok: z.literal(true),
+	jobId: z.string(),
+	ref: z.string(),
+	kind: serverUpdateKindSchema,
+	image: z.string(),
+	message: z.string(),
+});
+
+export type ServerUpdateKind = z.infer<typeof serverUpdateKindSchema>;
+export type ServerUpdateRequest = z.infer<typeof serverUpdateRequestSchema>;
+export type ServerUpdateJobState = z.infer<typeof serverUpdateJobStateSchema>;
+export type ServerUpdateStep = z.infer<typeof serverUpdateStepSchema>;
+export type ServerUpdateLogEntry = z.infer<typeof serverUpdateLogEntrySchema>;
+export type ServerUpdateRepo = z.infer<typeof serverUpdateRepoSchema>;
+export type ServerUpdateStatusResponse = z.infer<
+	typeof serverUpdateStatusResponseSchema
+>;
+export type ServerUpdateAccepted = z.infer<typeof serverUpdateAcceptedSchema>;
+export type ServerUpdateCommit = z.infer<typeof serverUpdateCommitSchema>;
+export type ServerUpdateRefDetails = z.infer<
+	typeof serverUpdateRefDetailsSchema
 >;
