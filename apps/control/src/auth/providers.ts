@@ -9,6 +9,7 @@ import { APIError } from "better-auth/api";
 import { auth0, genericOAuth } from "better-auth/plugins/generic-oauth";
 import type { ControlConfig } from "../config";
 import { getLogger } from "../logging";
+import { setAuth0Role } from "./auth0-role";
 
 const log = getLogger("auth");
 
@@ -124,6 +125,8 @@ export function buildAuth0Plugin(config: ControlConfig) {
 				// `permissions` claim says what they may do. Better Auth's default
 				// only reads the ID token, so merge the permissions in here for
 				// mapProfileToUser. Set last so an ID-token claim can't supply them.
+				// Better Auth has already verified the ID token (signature against
+				// the tenant's JWKS, issuer, audience, nonce) before this runs.
 				getUserInfo: async (tokens) => {
 					const id = tokens.idToken ? decodeJwtPayload(tokens.idToken) : null;
 					if (typeof id?.sub !== "string" || typeof id.email !== "string") {
@@ -144,10 +147,11 @@ export function buildAuth0Plugin(config: ControlConfig) {
 				},
 				// Runs once per callback with the claims of the identity signing in,
 				// before Better Auth creates, links, or updates anything. No role
-				// means denied here; otherwise the role is written on every sign-in
-				// so the user row (and the session cookie cache built from it)
-				// carries the current Auth0 role.
-				// `role` is our additional field; the type only lists core fields.
+				// means denied here. Otherwise the role goes to the request's
+				// carrier (auth0-role.ts): Better Auth drops profile values for
+				// `input: false` fields, so the user.create/update.before hooks
+				// write it, on every sign-in, and the session cookie cache built
+				// from that row carries the current Auth0 role.
 				mapProfileToUser: (profile) => {
 					const role = resolveAuth0Role(profile, profile.email ?? "", config);
 					if (!role) {
@@ -161,7 +165,8 @@ export function buildAuth0Plugin(config: ControlConfig) {
 							location: `/login?error=${encodeURIComponent(error)}`,
 						});
 					}
-					return { role } as Record<string, unknown>;
+					setAuth0Role(role);
+					return {};
 				},
 			},
 		],

@@ -16,6 +16,7 @@ import type { AuditEventInput } from "../audit";
 import type { ControlConfig } from "../config";
 import { getLogger } from "../logging";
 import { isEmailAllowed, reloadAllowlist } from "./allowlist";
+import { getAuth0Role } from "./auth0-role";
 import { classroomPlugin } from "./classroom-plugin";
 import { buildAuth0Plugin, buildSocialProviders } from "./providers";
 
@@ -24,7 +25,7 @@ const log = getLogger("auth");
 const ROSTER_MESSAGE =
 	"Your email is not on the roster. Ask your coach to add you.";
 
-/** True for the genericOAuth callback of the Auth0 provider. */
+/** True for the OAuth callback of the Auth0 provider. */
 function isAuth0Callback(
 	ctx:
 		| {
@@ -34,10 +35,7 @@ function isAuth0Callback(
 		| null
 		| undefined,
 ): boolean {
-	return (
-		ctx?.path === "/oauth2/callback/:providerId" &&
-		ctx.params?.providerId === "auth0"
-	);
+	return ctx?.path === "/callback/:id" && ctx.params?.id === "auth0";
 }
 
 /**
@@ -159,10 +157,19 @@ export function createAuth(
 						}
 						const slug = slugFromEmail(user.email);
 						if (isAuth0Callback(ctx)) {
-							// Auth0 vets the user; the role claim replaces the allowlist.
+							// Auth0 vets the user; RBAC permissions replace the allowlist.
 							// The Auth0 profile mapper already denied users with no role
-							// and put the role on `user`.
-							const role = (user as { role?: string }).role;
+							// and left the role in the request's carrier. Fail closed
+							// rather than fall back to the `student` default.
+							const role = getAuth0Role();
+							if (!role) {
+								log.error("auth0 user creation reached without a role", {
+									email: user.email,
+								});
+								throw new Error(
+									"Auth0 sign-in reached user creation without a role",
+								);
+							}
 							log.info("creating new auth0 user", {
 								email: user.email,
 								slug,
@@ -191,6 +198,17 @@ export function createAuth(
 								role,
 							},
 						};
+					},
+				},
+				update: {
+					// An Auth0 sign-in (or link) updates the user row on every
+					// callback; write the role its permissions resolved to. Other
+					// updates leave the carrier empty and pass through untouched.
+					before: async (data) => {
+						const role = getAuth0Role();
+						if (role) {
+							return { data: { ...data, role } };
+						}
 					},
 				},
 			},

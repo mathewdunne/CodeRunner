@@ -23,6 +23,7 @@ import type {
 } from "./app/types";
 import { createWebSocketHandlers } from "./app/websocket";
 import { handleWorkspaceRoute } from "./app/workspace-routes";
+import { runWithAuthRequest } from "./auth/auth0-role";
 import { getDemoSessionResponseBody, seedDemoUser } from "./auth/demo";
 import { getSessionFromRequest, requireAdmin } from "./auth/middleware";
 import { getEnabledAuthProviders } from "./auth/providers";
@@ -436,7 +437,7 @@ export async function createApp(
 			) {
 				return jsonResponse(null);
 			}
-			return storage.auth.handler(request);
+			return runWithAuthRequest(() => storage.auth.handler(request));
 		}
 
 		if (url.pathname === "/" && request.method === "GET") {

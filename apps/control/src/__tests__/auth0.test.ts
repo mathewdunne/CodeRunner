@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { exportJWK, generateKeyPair, type JWK, SignJWT } from "jose";
 import type { ControlApp } from "../app";
 import { resolveAuth0Role } from "../auth/providers";
 import { loadControlConfig } from "../config";
@@ -22,16 +23,52 @@ function unsignedJwt(claims: Record<string, unknown>): string {
 	return `${encode({ alg: "none", typ: "JWT" })}.${encode(claims)}.`;
 }
 
-// Claims the fake Auth0 token endpoint puts in the next ID token it issues,
-// and the permissions it puts in the next access token (undefined: the
-// opaque, non-JWT access token Auth0 issues when no audience is requested).
-let nextIdTokenClaims: Record<string, unknown> = {};
-let nextPermissions: unknown;
+type PendingLogin = {
+	claims: Record<string, unknown>;
+	/** Undefined: the opaque, non-JWT access token Auth0 issues when no audience is requested. */
+	permissions?: unknown;
+	nonce: string;
+	/** False: issue an unsigned ID token, which a real tenant never does. */
+	signed: boolean;
+};
+
+// What the fake Auth0 token endpoint issues for each authorization code.
+// Keyed by code so concurrent sign-ins don't share state.
+const pendingLogins = new Map<string, PendingLogin>();
+const KEY_ID = "test-key";
+let signingKey: CryptoKey;
+let publicJwk: JWK;
 const realFetch = globalThis.fetch;
 
-beforeAll(() => {
-	// Stand in for the Auth0 tenant: discovery + token endpoint. Better Auth
-	// talks to these over fetch; everything else passes through.
+async function idTokenFor(login: PendingLogin): Promise<string> {
+	if (!login.signed) {
+		return unsignedJwt({
+			iss: `${AUTH0_ORIGIN}/`,
+			aud: auth0Options.auth0ClientId,
+			nonce: login.nonce,
+			...login.claims,
+		});
+	}
+	return new SignJWT({ ...login.claims, nonce: login.nonce })
+		.setProtectedHeader({ alg: "RS256", kid: KEY_ID })
+		.setIssuer(`${AUTH0_ORIGIN}/`)
+		.setAudience(auth0Options.auth0ClientId)
+		.setIssuedAt()
+		.setExpirationTime("5m")
+		.sign(signingKey);
+}
+
+beforeAll(async () => {
+	const keys = await generateKeyPair("RS256");
+	signingKey = keys.privateKey;
+	publicJwk = {
+		...(await exportJWK(keys.publicKey)),
+		kid: KEY_ID,
+		alg: "RS256",
+		use: "sig",
+	};
+	// Stand in for the Auth0 tenant: discovery, JWKS, and token endpoint.
+	// Better Auth talks to these over fetch; everything else passes through.
 	globalThis.fetch = (async (
 		input: Parameters<typeof fetch>[0],
 		init?: Parameters<typeof fetch>[1],
@@ -48,26 +85,32 @@ beforeAll(() => {
 				authorization_endpoint: `${AUTH0_ORIGIN}/authorize`,
 				token_endpoint: `${AUTH0_ORIGIN}/oauth/token`,
 				userinfo_endpoint: `${AUTH0_ORIGIN}/userinfo`,
+				jwks_uri: `${AUTH0_ORIGIN}/.well-known/jwks.json`,
+				id_token_signing_alg_values_supported: ["RS256"],
 			});
 		}
+		if (url.pathname === "/.well-known/jwks.json") {
+			return Response.json({ keys: [publicJwk] });
+		}
 		if (url.pathname === "/oauth/token") {
+			const code = new URLSearchParams(String(init?.body)).get("code") ?? "";
+			const login = pendingLogins.get(code);
+			if (!login) {
+				return Response.json({ error: "invalid_grant" }, { status: 400 });
+			}
 			return Response.json({
 				access_token:
-					nextPermissions === undefined
+					login.permissions === undefined
 						? "opaque-access-token"
 						: unsignedJwt({
 								iss: `${AUTH0_ORIGIN}/`,
 								aud: [AUDIENCE, `${AUTH0_ORIGIN}/userinfo`],
-								sub: nextIdTokenClaims.sub,
-								permissions: nextPermissions,
+								sub: login.claims.sub,
+								permissions: login.permissions,
 							}),
 				token_type: "Bearer",
 				expires_in: 3600,
-				id_token: unsignedJwt({
-					iss: `${AUTH0_ORIGIN}/`,
-					aud: auth0Options.auth0ClientId,
-					...nextIdTokenClaims,
-				}),
+				id_token: await idTokenFor(login),
 			});
 		}
 		return new Response("not found", { status: 404 });
@@ -83,15 +126,14 @@ async function auth0Login(
 	app: ControlApp,
 	claims: Record<string, unknown>,
 	permissions?: unknown,
+	{ signed = true }: { signed?: boolean } = {},
 ): Promise<Response> {
-	nextIdTokenClaims = claims;
-	nextPermissions = permissions;
 	const signIn = await app.fetch(
-		new Request(`${BASE_URL}/api/auth/sign-in/oauth2`, {
+		new Request(`${BASE_URL}/api/auth/sign-in/social`, {
 			method: "POST",
 			headers: { "content-type": "application/json", origin: BASE_URL },
 			body: JSON.stringify({
-				providerId: "auth0",
+				provider: "auth0",
 				callbackURL: "/",
 				errorCallbackURL: "/login",
 			}),
@@ -99,15 +141,22 @@ async function auth0Login(
 	);
 	expect(signIn.status).toBe(200);
 	const { url } = (await signIn.json()) as { url: string };
-	expect(new URL(url).searchParams.get("audience")).toBe(AUDIENCE);
-	const state = new URL(url).searchParams.get("state");
+	const params = new URL(url).searchParams;
+	expect(params.get("audience")).toBe(AUDIENCE);
+	const code = crypto.randomUUID();
+	pendingLogins.set(code, {
+		claims,
+		permissions,
+		nonce: params.get("nonce") ?? "",
+		signed,
+	});
 	const cookies = signIn.headers
 		.getSetCookie()
 		.map((cookie) => cookie.split(";")[0])
 		.join("; ");
 	return app.fetch(
 		new Request(
-			`${BASE_URL}/api/auth/oauth2/callback/auth0?code=auth-code&state=${state}`,
+			`${BASE_URL}/api/auth/callback/auth0?code=${code}&state=${params.get("state")}`,
 			{ headers: { cookie: cookies } },
 		),
 	);
@@ -366,6 +415,71 @@ describe("Auth0 sign-in", () => {
 			);
 			expect(other.headers.get("location")).toContain("/login?error=");
 			expect(userRow(app, "other@team.test")).toBeNull();
+		}, auth0Options);
+	});
+	test("an unsigned ID token is rejected and creates no user", async () => {
+		await withApp(async (app) => {
+			const response = await auth0Login(
+				app,
+				auth0User("auth0|unsigned", "unsigned@team.test"),
+				["coderunner:admin"],
+				{ signed: false },
+			);
+			expect(response.headers.get("location")).toContain("error=");
+			expect(userRow(app, "unsigned@team.test")).toBeNull();
+		}, auth0Options);
+	});
+
+	test("accounts are keyed by provider id and Auth0 subject, as in 1.6", async () => {
+		await withApp(async (app) => {
+			expectSignedIn(
+				await auth0Login(app, auth0User("auth0|keyed", "keyed@team.test"), [
+					"coderunner:user",
+				]),
+			);
+			const account = app.storage.db
+				.query("SELECT providerId, accountId FROM account WHERE userId = ?")
+				.get(userRow(app, "keyed@team.test")?.id ?? "");
+			expect(account).toEqual({
+				providerId: "auth0",
+				accountId: "auth0|keyed",
+			});
+		}, auth0Options);
+	});
+
+	test("a second linked Auth0 identity's permission sets the role", async () => {
+		await withApp(async (app) => {
+			const email = "linker@team.test";
+			expectSignedIn(
+				await auth0Login(app, auth0User("auth0|linker", email), [
+					"coderunner:user",
+				]),
+			);
+			const linked = await auth0Login(
+				app,
+				auth0User("google-oauth2|linker", email),
+				["coderunner:admin"],
+			);
+			expectSignedIn(linked);
+			expect(userRow(app, email)?.role).toBe("admin");
+			expect(await sessionRole(app, linked)).toBe("admin");
+		}, auth0Options);
+	});
+
+	test("concurrent sign-ins each get their own role", async () => {
+		await withApp(async (app) => {
+			const [student, admin] = await Promise.all([
+				auth0Login(app, auth0User("auth0|par-s", "par-s@team.test"), [
+					"coderunner:user",
+				]),
+				auth0Login(app, auth0User("auth0|par-a", "par-a@team.test"), [
+					"coderunner:admin",
+				]),
+			]);
+			expect(await sessionRole(app, student)).toBe("student");
+			expect(await sessionRole(app, admin)).toBe("admin");
+			expect(userRow(app, "par-s@team.test")?.role).toBe("student");
+			expect(userRow(app, "par-a@team.test")?.role).toBe("admin");
 		}, auth0Options);
 	});
 });
