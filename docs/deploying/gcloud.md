@@ -129,7 +129,7 @@ echo -n '<your-google-client-id>'     | gcloud secrets versions add coderunner-g
 echo -n '<your-google-client-secret>' | gcloud secrets versions add coderunner-google-client-secret --data-file=-
 
 # Optional: Auth0 SSO. Skip these four to keep Auth0 off.
-# Callback URL: https://<your-domain>/api/auth/oauth2/callback/auth0
+# Callback URL: https://<your-domain>/api/auth/callback/auth0
 echo -n '<your-tenant>.us.auth0.com'  | gcloud secrets versions add coderunner-auth0-domain --data-file=-
 echo -n '<your-auth0-client-id>'      | gcloud secrets versions add coderunner-auth0-client-id --data-file=-
 echo -n '<your-auth0-client-secret>'  | gcloud secrets versions add coderunner-auth0-client-secret --data-file=-

@@ -35,7 +35,7 @@ Every OAuth app registration asks for a homepage/origin URL and a redirect
   | --- | --- |
   | GitHub | `<BETTER_AUTH_URL>/api/auth/callback/github` |
   | Google | `<BETTER_AUTH_URL>/api/auth/callback/google` |
-  | Auth0 | `<BETTER_AUTH_URL>/api/auth/oauth2/callback/auth0` |
+  | Auth0 | `<BETTER_AUTH_URL>/api/auth/callback/auth0` |
 
 For local development that is `http://localhost:4000/api/auth/callback/github`
 and `.../google`. For the cloud VM it is
@@ -75,6 +75,18 @@ token for a CodeRunner API and reads the user's permissions on that API at
 every sign-in. Because the permissions belong to that one API, they don't
 overlap with what the same users can do in your tenant's other apps.
 
+:::warning[Upgrading from v1.0.5 or earlier]
+The Auth0 callback URL changed from `/api/auth/oauth2/callback/auth0` to
+`/api/auth/callback/auth0`. **Before** you update, add
+`<BETTER_AUTH_URL>/api/auth/callback/auth0` to the Auth0 application's
+**Allowed Callback URLs**. The field takes a comma-separated list, so keep the
+old URL there until the update is done, then remove it. Until the new URL is
+listed, Auth0 sign-in fails with a callback URL mismatch.
+
+CodeRunner now also checks the ID token's signature against your tenant's
+published keys. Standard Auth0 tenants need no change for this.
+:::
+
 | Permissions on the CodeRunner API | CodeRunner result |
 | --- | --- |
 | Has the admin permission (`AUTH0_ADMIN_PERMISSION`, default `coderunner:admin`) | Signs in as an admin |
@@ -93,7 +105,7 @@ In the Auth0 dashboard:
 
 1. **Applications → Applications → Create Application**, type **Regular Web
    Application**. In its **Settings**, set **Allowed Callback URLs** to
-   `<BETTER_AUTH_URL>/api/auth/oauth2/callback/auth0`. Note the **Domain**,
+   `<BETTER_AUTH_URL>/api/auth/callback/auth0`. Note the **Domain**,
    **Client ID**, and **Client Secret**.
 2. **Applications → APIs → Create API**. Give it a name (e.g. `CodeRunner`)
    and an **Identifier**, e.g. `https://coderunner.example.com/api`. The
