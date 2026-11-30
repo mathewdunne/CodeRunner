@@ -15,6 +15,7 @@ const TOP_LEVEL_PROXIED = [
 	"/healthz",
 	"/metrics",
 	"/scope/",
+	"/pathplanner/",
 ];
 
 // Backend subpaths under /u/<slug>/ that go to the origin.

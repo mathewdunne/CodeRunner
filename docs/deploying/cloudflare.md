@@ -27,6 +27,7 @@ are only adding a Cloudflare layer in front.
                          │ /api/* /admin/*                       │
                          │ /u/<slug>/{api,ws,vscode,sim,assets}  │
                          │ /healthz /metrics /scope/*            │
+                         │ /pathplanner/*                        │
                          └──────┬────────────────────────────────┘
                                 │ yes                 no (shell / static)
                                 ▼                          ▼

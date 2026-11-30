@@ -61,6 +61,27 @@ describe("Cloudflare Pages catch-all function", () => {
 		);
 	});
 
+	test("proxies the PathPlanner web build to BACKEND_ORIGIN", async () => {
+		const proxiedRequests: Request[] = [];
+		globalThis.fetch = (async (input: Request | string | URL) => {
+			const request = input instanceof Request ? input : new Request(input);
+			proxiedRequests.push(request);
+			return new Response("origin");
+		}) as typeof fetch;
+
+		await onRequest({
+			request: new Request(
+				"https://coderunner.example.test/pathplanner/?ws=alice",
+			),
+			env: testEnv(),
+		});
+
+		expect(proxiedRequests).toHaveLength(1);
+		expect(proxiedRequests[0]?.url).toBe(
+			"https://origin.example.test/pathplanner/?ws=alice",
+		);
+	});
+
 	test("proxies workspace WebSocket paths to BACKEND_ORIGIN", async () => {
 		const proxiedRequests: Request[] = [];
 		globalThis.fetch = (async (input: Request | string | URL) => {
