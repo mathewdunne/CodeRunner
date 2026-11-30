@@ -135,6 +135,13 @@ export function buildAuth0Plugin(config: ControlConfig) {
 					const access = tokens.accessToken
 						? decodeJwtPayload(tokens.accessToken)
 						: null;
+					// The browser can add authorize-URL params (better-auth 1.7
+					// `additionalParams`), including `audience`. Only permissions on
+					// the CodeRunner API count, so the token must be for it.
+					const audiences = Array.isArray(access?.aud)
+						? access.aud
+						: [access?.aud];
+					const forCodeRunner = audiences.includes(config.auth0Audience);
 					return {
 						...id,
 						id: id.sub,
@@ -142,7 +149,7 @@ export function buildAuth0Plugin(config: ControlConfig) {
 						emailVerified: id.email_verified === true,
 						name: typeof id.name === "string" ? id.name : undefined,
 						image: typeof id.picture === "string" ? id.picture : undefined,
-						permissions: access?.permissions,
+						permissions: forCodeRunner ? access?.permissions : undefined,
 					};
 				},
 				// Runs once per callback with the claims of the identity signing in,

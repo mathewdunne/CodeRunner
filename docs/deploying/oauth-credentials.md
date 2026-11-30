@@ -84,7 +84,9 @@ old URL there until the update is done, then remove it. Until the new URL is
 listed, Auth0 sign-in fails with a callback URL mismatch.
 
 CodeRunner now also checks the ID token's signature against your tenant's
-published keys. Standard Auth0 tenants need no change for this.
+published keys, which only works for **RS256**, Auth0's default. If you changed
+the application's **Advanced Settings → OAuth → JSON Web Token (JWT) Signature
+Algorithm** to HS256, set it back to RS256, or every Auth0 sign-in will fail.
 :::
 
 | Permissions on the CodeRunner API | CodeRunner result |
@@ -105,7 +107,8 @@ In the Auth0 dashboard:
 
 1. **Applications → Applications → Create Application**, type **Regular Web
    Application**. In its **Settings**, set **Allowed Callback URLs** to
-   `<BETTER_AUTH_URL>/api/auth/callback/auth0`. Note the **Domain**,
+   `<BETTER_AUTH_URL>/api/auth/callback/auth0`. Leave **Advanced Settings →
+   OAuth → JSON Web Token (JWT) Signature Algorithm** at RS256. Note the **Domain**,
    **Client ID**, and **Client Secret**.
 2. **Applications → APIs → Create API**. Give it a name (e.g. `CodeRunner`)
    and an **Identifier**, e.g. `https://coderunner.example.com/api`. The

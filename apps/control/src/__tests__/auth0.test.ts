@@ -28,6 +28,8 @@ type PendingLogin = {
 	/** Undefined: the opaque, non-JWT access token Auth0 issues when no audience is requested. */
 	permissions?: unknown;
 	nonce: string;
+	/** The `audience` the authorize URL asked for; Auth0 stamps it on the access token. */
+	audience: string | null;
 	/** False: issue an unsigned ID token, which a real tenant never does. */
 	signed: boolean;
 };
@@ -104,7 +106,7 @@ beforeAll(async () => {
 						? "opaque-access-token"
 						: unsignedJwt({
 								iss: `${AUTH0_ORIGIN}/`,
-								aud: [AUDIENCE, `${AUTH0_ORIGIN}/userinfo`],
+								aud: [login.audience, `${AUTH0_ORIGIN}/userinfo`],
 								sub: login.claims.sub,
 								permissions: login.permissions,
 							}),
@@ -126,7 +128,10 @@ async function auth0Login(
 	app: ControlApp,
 	claims: Record<string, unknown>,
 	permissions?: unknown,
-	{ signed = true }: { signed?: boolean } = {},
+	{
+		signed = true,
+		additionalParams,
+	}: { signed?: boolean; additionalParams?: Record<string, string> } = {},
 ): Promise<Response> {
 	const signIn = await app.fetch(
 		new Request(`${BASE_URL}/api/auth/sign-in/social`, {
@@ -136,18 +141,22 @@ async function auth0Login(
 				provider: "auth0",
 				callbackURL: "/",
 				errorCallbackURL: "/login",
+				additionalParams,
 			}),
 		}),
 	);
 	expect(signIn.status).toBe(200);
 	const { url } = (await signIn.json()) as { url: string };
 	const params = new URL(url).searchParams;
-	expect(params.get("audience")).toBe(AUDIENCE);
+	if (!additionalParams?.audience) {
+		expect(params.get("audience")).toBe(AUDIENCE);
+	}
 	const code = crypto.randomUUID();
 	pendingLogins.set(code, {
 		claims,
 		permissions,
 		nonce: params.get("nonce") ?? "",
+		audience: params.get("audience"),
 		signed,
 	});
 	const cookies = signIn.headers
@@ -481,5 +490,45 @@ describe("Auth0 sign-in", () => {
 			expect(userRow(app, "par-s@team.test")?.role).toBe("student");
 			expect(userRow(app, "par-a@team.test")?.role).toBe("admin");
 		}, auth0Options);
+	});
+	test("permissions for another API in the tenant grant nothing", async () => {
+		await withApp(async (app) => {
+			// The browser can add authorize-URL params; asking Auth0 for a token
+			// for another API (where the user is admin) must not carry over.
+			const response = await auth0Login(
+				app,
+				auth0User("auth0|crossapi", "crossapi@team.test"),
+				["coderunner:admin"],
+				{
+					additionalParams: { audience: "https://staging.coderunner.test/api" },
+				},
+			);
+			expect(response.headers.get("location")).toContain("/login?error=");
+			expect(userRow(app, "crossapi@team.test")).toBeNull();
+		}, auth0Options);
+	});
+	test("signing in with a bare ID token is refused", async () => {
+		await withApp(
+			async (app) => {
+				// 1.7 offers ID-token sign-in for providers with a JWKS. Auth0 must
+				// only come through the redirect flow, where permissions are read.
+				const token = await idTokenFor({
+					claims: auth0User("auth0|bare", "bare@team.test"),
+					nonce: "",
+					audience: null,
+					signed: true,
+				});
+				const response = await app.fetch(
+					new Request(`${BASE_URL}/api/auth/sign-in/social`, {
+						method: "POST",
+						headers: { "content-type": "application/json", origin: BASE_URL },
+						body: JSON.stringify({ provider: "auth0", idToken: { token } }),
+					}),
+				);
+				expect(response.status).toBe(400);
+				expect(userRow(app, "bare@team.test")).toBeNull();
+			},
+			{ ...auth0Options, adminEmails: ["bare@team.test"] },
+		);
 	});
 });

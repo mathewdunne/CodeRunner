@@ -59,6 +59,26 @@ verifies the ID token's signature, issuer, audience, and nonce before our
 `getUserInfo` runs. The access token is still trusted as delivered by the
 token endpoint, over TLS and in exchange for the code and client secret.
 
+Operators also need the application's ID token signature algorithm at RS256,
+Auth0's default. An HS256 token can't verify against the JWKS. The docs say so.
+
+**Two new 1.7 entry points are closed.**
+
+- **Client-chosen `audience`.** `/sign-in/social` takes client
+  `additionalParams`, and the generic plugin merges them over our
+  `authorizationUrlParams`. A user could ask Auth0 for a token for another API
+  in the tenant where they hold a `coderunner:admin`-named permission. 048's
+  per-API scoping relied on the audience being ours. `getUserInfo` now reads
+  `permissions` only when the access token's `aud` includes `AUTH0_AUDIENCE`,
+  and otherwise denies. The request isn't rewritten: the check sits where the
+  permissions are read.
+- **Bare ID-token sign-in.** 1.7 accepts `POST /sign-in/social` with an
+  `idToken` for providers that have a JWKS. That path carries no access token,
+  so no permissions; it has optional, client-supplied nonce binding; and it
+  skips workspace creation. A `hooks.before` refuses `idToken` for
+  `provider: "auth0"` on `/sign-in/social` and `/link-social` (400). Auth0
+  comes only through the redirect flow, as in 1.6.
+
 Existing Auth0 users keep matching their account rows: `providerId = "auth0"`
 and `accountId = <sub>`. The account schema is unchanged from 1.6 as of 1.7.3.
 
@@ -77,8 +97,14 @@ and `accountId = <sub>`. The account schema is unchanged from 1.6 as of 1.7.3.
   - accounts are keyed `auth0` / `sub` as in 1.6;
   - a second linked Auth0 identity's permission sets the role in both the row
     and the session;
-  - two concurrent sign-ins each get their own role.
+  - two concurrent sign-ins each get their own role;
+  - an access token for another API (client-overridden `audience`) is denied;
+  - a bare ID-token sign-in is refused.
 - `apps/web/src/routes/LoginPage.test.tsx` covers the client call.
 
-`bun run verify` passes. A real Auth0 tenant round trip has not been run; do
-one before tagging.
+`bun run verify` passes. A real Auth0 tenant round trip has not been run. Do
+one before tagging, with the application on RS256:
+
+- user permission → `student`;
+- add the admin permission, sign in again → `admin` at once;
+- no permission → the `/login?error=…` message.
