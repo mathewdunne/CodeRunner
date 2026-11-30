@@ -12,7 +12,7 @@
 #
 # See docs/decisions/031-containerized-control-plane.md.
 
-ARG BUN_VERSION=1.3.13
+ARG BUN_VERSION=1.4.4
 ARG COMPOSE_VERSION=5.8.1
 ARG DOCKER_VERSION=29.10.1
 ARG BUILDX_VERSION=0.39.1

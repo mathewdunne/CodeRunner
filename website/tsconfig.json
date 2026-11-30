@@ -4,8 +4,13 @@
 {
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    "baseUrl": ".",
-    "ignoreDeprecations": "6.0",
+    // @docusaurus/tsconfig 3.x sets baseUrl, which TypeScript 7 removed
+    // (TS5102). Clear it and resolve @site/* relative to this file instead,
+    // as @docusaurus/tsconfig v4 does.
+    "baseUrl": null,
+    "paths": {
+      "@site/*": ["./*"]
+    },
     "strict": true
   },
   "exclude": [".docusaurus", "build"]
