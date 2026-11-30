@@ -2,9 +2,11 @@
 
 ## Decision
 
-Upgrade `better-auth` from the exact `1.6.20` pin (#34) to `^1.7.29` (gh #38),
-for the security fixes since 1.6.21. Two changes were needed to keep Auth0
-sign-in behaving as decisions 044 and 048 describe.
+Upgrade `better-auth` from the exact `1.6.20` pin (#34) to the exact `1.7.29`
+pin (gh #38), for the security fixes since 1.6.21. It stays pinned exactly
+because a patch release (1.6.21) silently broke Auth0 roles. Bump it on
+purpose, and run `auth0.test.ts` when you do. Two changes were needed to keep
+Auth0 sign-in behaving as decisions 044 and 048 describe.
 
 **The role reaches the user row through database hooks, not
 `mapProfileToUser`.** Since 1.6.21 better-auth drops provider-profile values

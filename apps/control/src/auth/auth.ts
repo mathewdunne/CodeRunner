@@ -231,7 +231,7 @@ export function createAuth(
 			after: createAuthMiddleware(async (ctx) => {
 				const auth0 = isAuth0Callback(ctx);
 
-				if (ctx.path === "/callback/:id" || auth0) {
+				if (ctx.path === "/callback/:id") {
 					const newSession = ctx.context.newSession;
 					// Enforce allowlist on returning users (social OAuth callback).
 					// Auth0 users were checked against their role claim instead.
