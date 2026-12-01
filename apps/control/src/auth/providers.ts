@@ -18,10 +18,10 @@ const AUTH0_NO_ROLE_MESSAGE =
 
 /**
  * Payload of a JWT, unverified, or null if `token` isn't a JWT (e.g. the
- * opaque access token Auth0 issues when no audience is requested). Both
- * tokens come straight from Auth0's token endpoint over TLS, authenticated
- * with the client secret, so they are trusted without a signature check —
- * the same way Better Auth treats the ID token.
+ * opaque access token Auth0 issues when no audience is requested). This does
+ * no signature check. The ID token was already verified by Better Auth; the
+ * access token comes straight from Auth0's token endpoint over TLS,
+ * authenticated with the client secret, so it is trusted as received.
  */
 function decodeJwtPayload(token: string): Record<string, unknown> | null {
 	const payload = token.split(".")[1];

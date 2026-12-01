@@ -166,9 +166,9 @@ export function createAuth(
 								log.error("auth0 user creation reached without a role", {
 									email: user.email,
 								});
-								throw new Error(
-									"Auth0 sign-in reached user creation without a role",
-								);
+								throw new APIError("FORBIDDEN", {
+									message: "Auth0 sign-in reached user creation without a role",
+								});
 							}
 							log.info("creating new auth0 user", {
 								email: user.email,
