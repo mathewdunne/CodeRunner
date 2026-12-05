@@ -16,6 +16,7 @@ import type { AuditEventInput } from "../audit";
 import type { ControlConfig } from "../config";
 import { getLogger } from "../logging";
 import { isEmailAllowed, reloadAllowlist } from "./allowlist";
+import { getAuth0Role } from "./auth0-role";
 import { classroomPlugin } from "./classroom-plugin";
 import { buildAuth0Plugin, buildSocialProviders } from "./providers";
 
@@ -24,7 +25,7 @@ const log = getLogger("auth");
 const ROSTER_MESSAGE =
 	"Your email is not on the roster. Ask your coach to add you.";
 
-/** True for the genericOAuth callback of the Auth0 provider. */
+/** True for the OAuth callback of the Auth0 provider. */
 function isAuth0Callback(
 	ctx:
 		| {
@@ -34,10 +35,7 @@ function isAuth0Callback(
 		| null
 		| undefined,
 ): boolean {
-	return (
-		ctx?.path === "/oauth2/callback/:providerId" &&
-		ctx.params?.providerId === "auth0"
-	);
+	return ctx?.path === "/callback/:id" && ctx.params?.id === "auth0";
 }
 
 /**
@@ -159,10 +157,19 @@ export function createAuth(
 						}
 						const slug = slugFromEmail(user.email);
 						if (isAuth0Callback(ctx)) {
-							// Auth0 vets the user; the role claim replaces the allowlist.
+							// Auth0 vets the user; RBAC permissions replace the allowlist.
 							// The Auth0 profile mapper already denied users with no role
-							// and put the role on `user`.
-							const role = (user as { role?: string }).role;
+							// and left the role in the request's carrier. Fail closed
+							// rather than fall back to the `student` default.
+							const role = getAuth0Role();
+							if (!role) {
+								log.error("auth0 user creation reached without a role", {
+									email: user.email,
+								});
+								throw new APIError("FORBIDDEN", {
+									message: "Auth0 sign-in reached user creation without a role",
+								});
+							}
 							log.info("creating new auth0 user", {
 								email: user.email,
 								slug,
@@ -193,13 +200,48 @@ export function createAuth(
 						};
 					},
 				},
+				update: {
+					// An Auth0 sign-in (or link) updates the user row on every
+					// callback; write the role its permissions resolved to. Other
+					// updates leave the carrier empty and pass through untouched.
+					before: async (data) => {
+						const role = getAuth0Role();
+						if (role) {
+							return { data: { ...data, role } };
+						}
+					},
+				},
 			},
 		},
 		hooks: {
+			// Sign-in comes only through the redirect flow, where the callback
+			// after-hook checks the allowlist and creates the workspace.
+			// - better-auth 1.7 accepts a bare ID token for providers with a
+			//   JWKS; that path skips the callback.
+			// - Client `additionalParams` are merged over the Auth0 authorize
+			//   params, so `audience` or `organization` could change which
+			//   permissions the access token carries.
+			// - Auth0 linking is unused and would carry a role onto the
+			//   linking user.
+			before: createAuthMiddleware(async (ctx) => {
+				if (ctx.path !== "/sign-in/social" && ctx.path !== "/link-social") {
+					return;
+				}
+				const auth0 = ctx.body?.provider === "auth0";
+				if (
+					ctx.body?.idToken ||
+					(auth0 && ctx.body?.additionalParams) ||
+					(auth0 && ctx.path === "/link-social")
+				) {
+					throw new APIError("BAD_REQUEST", {
+						message: "Sign in through the redirect flow.",
+					});
+				}
+			}),
 			after: createAuthMiddleware(async (ctx) => {
 				const auth0 = isAuth0Callback(ctx);
 
-				if (ctx.path === "/callback/:id" || auth0) {
+				if (ctx.path === "/callback/:id") {
 					const newSession = ctx.context.newSession;
 					// Enforce allowlist on returning users (social OAuth callback).
 					// Auth0 users were checked against their role claim instead.

@@ -85,13 +85,16 @@ export function classroomPlugin(options: ClassroomPluginOptions) {
 								});
 							}
 							try {
-								await ctx.context.internalAdapter.createUser({
-									email: `guest-${randomBytes(12).toString("hex")}@${GUEST_EMAIL_DOMAIN}`,
-									emailVerified: false,
-									name: displayName,
-									classroomId: classroom.id,
-									guestNameKey: nameKey,
-								});
+								await ctx.context.internalAdapter.createUser(
+									{
+										email: `guest-${randomBytes(12).toString("hex")}@${GUEST_EMAIL_DOMAIN}`,
+										emailVerified: false,
+										name: displayName,
+										classroomId: classroom.id,
+										guestNameKey: nameKey,
+									},
+									{ method: "classroom" },
+								);
 							} catch (error) {
 								// A concurrent join with the same name won the unique index
 								// (idx_user_classroom_guest); treat it like an existing name.

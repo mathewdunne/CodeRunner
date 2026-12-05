@@ -113,20 +113,11 @@ export function LoginPage() {
 		setLoading(true);
 		setSignInError(null);
 		try {
-			if (provider === "auth0") {
-				// Auth0 is a genericOAuth provider, not a Better Auth social one.
-				await authClient.signIn.oauth2({
-					providerId: "auth0",
-					callbackURL: "/",
-					errorCallbackURL: "/login",
-				});
-			} else {
-				await authClient.signIn.social({
-					provider,
-					callbackURL: "/",
-					errorCallbackURL: "/login",
-				});
-			}
+			await authClient.signIn.social({
+				provider,
+				callbackURL: "/",
+				errorCallbackURL: "/login",
+			});
 		} catch (error) {
 			setLoading(false);
 			setSignInError(

@@ -11,6 +11,7 @@ import {
 	type WorkspaceId,
 } from "@frc-coderunner/contracts";
 import { type AuditActor, recordAuditEvent } from "../audit";
+import { runWithAuthRequest } from "../auth/auth0-role";
 import { getSessionFromRequest } from "../auth/middleware";
 import { cleanupClassroom } from "../classroom-sweeper";
 import {
@@ -101,7 +102,9 @@ export async function handleClassroomJoin(
 	}
 
 	const previous = await getSessionFromRequest(storage, request);
-	const response = await storage.auth.handler(request);
+	const response = await runWithAuthRequest(() =>
+		storage.auth.handler(request),
+	);
 
 	if (response.ok && previous) {
 		const body = (await response

@@ -9,6 +9,7 @@ import { APIError } from "better-auth/api";
 import { auth0, genericOAuth } from "better-auth/plugins/generic-oauth";
 import type { ControlConfig } from "../config";
 import { getLogger } from "../logging";
+import { setAuth0Role } from "./auth0-role";
 
 const log = getLogger("auth");
 
@@ -17,10 +18,10 @@ const AUTH0_NO_ROLE_MESSAGE =
 
 /**
  * Payload of a JWT, unverified, or null if `token` isn't a JWT (e.g. the
- * opaque access token Auth0 issues when no audience is requested). Both
- * tokens come straight from Auth0's token endpoint over TLS, authenticated
- * with the client secret, so they are trusted without a signature check —
- * the same way Better Auth treats the ID token.
+ * opaque access token Auth0 issues when no audience is requested). This does
+ * no signature check. The ID token was already verified by Better Auth; the
+ * access token comes straight from Auth0's token endpoint over TLS,
+ * authenticated with the client secret, so it is trusted as received.
  */
 function decodeJwtPayload(token: string): Record<string, unknown> | null {
 	const payload = token.split(".")[1];
@@ -117,13 +118,19 @@ export function buildAuth0Plugin(config: ControlConfig) {
 					clientSecret: config.auth0ClientSecret!,
 				}),
 				overrideUserInfo: true,
+				// Skip the provider rather than accept unverified ID tokens if
+				// discovery ever lacks jwks_uri/issuer.
+				requireIdTokenVerification: true,
 				// Ask for an access token for the CodeRunner API, so it carries the
-				// user's RBAC permissions for that API (and no other app's).
+				// user's RBAC permissions for that API (and no other app's). The
+				// client can't override it: auth.ts refuses `additionalParams`.
 				authorizationUrlParams: { audience: config.auth0Audience! },
 				// The ID token says who the user is; the access token's
 				// `permissions` claim says what they may do. Better Auth's default
 				// only reads the ID token, so merge the permissions in here for
 				// mapProfileToUser. Set last so an ID-token claim can't supply them.
+				// Better Auth has already verified the ID token (signature against
+				// the tenant's JWKS, issuer, audience, nonce) before this runs.
 				getUserInfo: async (tokens) => {
 					const id = tokens.idToken ? decodeJwtPayload(tokens.idToken) : null;
 					if (typeof id?.sub !== "string" || typeof id.email !== "string") {
@@ -144,10 +151,11 @@ export function buildAuth0Plugin(config: ControlConfig) {
 				},
 				// Runs once per callback with the claims of the identity signing in,
 				// before Better Auth creates, links, or updates anything. No role
-				// means denied here; otherwise the role is written on every sign-in
-				// so the user row (and the session cookie cache built from it)
-				// carries the current Auth0 role.
-				// `role` is our additional field; the type only lists core fields.
+				// means denied here. Otherwise the role goes to the request's
+				// carrier (auth0-role.ts): Better Auth drops profile values for
+				// `input: false` fields, so the user.create/update.before hooks
+				// write it, on every sign-in, and the session cookie cache built
+				// from that row carries the current Auth0 role.
 				mapProfileToUser: (profile) => {
 					const role = resolveAuth0Role(profile, profile.email ?? "", config);
 					if (!role) {
@@ -161,7 +169,8 @@ export function buildAuth0Plugin(config: ControlConfig) {
 							location: `/login?error=${encodeURIComponent(error)}`,
 						});
 					}
-					return { role } as Record<string, unknown>;
+					setAuth0Role(role);
+					return {};
 				},
 			},
 		],

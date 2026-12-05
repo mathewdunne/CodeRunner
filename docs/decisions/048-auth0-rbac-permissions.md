@@ -1,5 +1,7 @@
 # 048 — Auth0 roles from RBAC permissions
 
+> The "neither token's signature is checked" point is superseded for the ID token by [053](./053-better-auth-1-7.md), which also moves the role write into database hooks.
+
 ## Decision
 
 Auth0 sign-ins get their CodeRunner role from Auth0 RBAC permissions in an

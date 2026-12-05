@@ -99,11 +99,15 @@ container, and `ClassroomSweeper` deletes guests of ended/expired
 classrooms. See `docs/decisions/043-classroom-join-codes.md`.
 
 **Auth0 SSO (post-V2):** optional third login provider (`AUTH0_*` env) via
-Better Auth's `genericOAuth`. Auth0 users skip the allowlist; their role comes
+Better Auth's `genericOAuth` (on the social-provider path since 1.7; callback
+`/api/auth/callback/auth0`). Auth0 users skip the allowlist; their role comes
 from RBAC `permissions` in an access token for the `AUTH0_AUDIENCE` API,
 re-read at every sign-in. Users with no permission are rejected in
-`mapProfileToUser` (after-hook throws are lost behind the callback redirect).
-See `docs/decisions/044-auth0-sso.md` and `048-auth0-rbac-permissions.md`.
+`mapProfileToUser` (after-hook throws are lost behind the callback redirect);
+the role reaches the user row through a request-scoped carrier and
+`user.create`/`update.before` hooks, since better-auth drops `input: false`
+fields from provider profiles. See `docs/decisions/044-auth0-sso.md`,
+`048-auth0-rbac-permissions.md`, and `053-better-auth-1-7.md`.
 
 **Sim debugging (post-V2):** Start is a split button with **Debug** and
 **Build** run modes (`mode` on `POST /api/sim/run`, `SIM_MODE` into
@@ -181,7 +185,7 @@ container is confirmed gone is marked failed. See
 ## Key References
 
 - `docs/` + `website/` — docs site content and Docusaurus config; published at `https://mathewdunne.github.io/CodeRunner/`; run `bun run docs:dev` to browse locally, `bun run docs:build` to build.
-- `docs/decisions/` — all architecture decision logs (011–052 active; 001–010 archived under `docs/decisions/archive/`).
+- `docs/decisions/` — all architecture decision logs (011–053 active; 001–010 archived under `docs/decisions/archive/`).
 - Pinned AdvantageScope submodule: `vendor/AdvantageScope` at tag `v26.0.2`.
 
 ## Commands
