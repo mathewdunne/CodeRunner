@@ -214,17 +214,27 @@ export function createAuth(
 			},
 		},
 		hooks: {
-			// better-auth 1.7 accepts a bare ID token for providers with a JWKS.
-			// Auth0 users must come through the redirect flow, where the access
-			// token's permissions are read and the workspace is created.
+			// Sign-in comes only through the redirect flow, where the callback
+			// after-hook checks the allowlist and creates the workspace.
+			// - better-auth 1.7 accepts a bare ID token for providers with a
+			//   JWKS; that path skips the callback.
+			// - Client `additionalParams` are merged over the Auth0 authorize
+			//   params, so `audience` or `organization` could change which
+			//   permissions the access token carries.
+			// - Auth0 linking is unused and would carry a role onto the
+			//   linking user.
 			before: createAuthMiddleware(async (ctx) => {
+				if (ctx.path !== "/sign-in/social" && ctx.path !== "/link-social") {
+					return;
+				}
+				const auth0 = ctx.body?.provider === "auth0";
 				if (
-					(ctx.path === "/sign-in/social" || ctx.path === "/link-social") &&
-					ctx.body?.provider === "auth0" &&
-					ctx.body?.idToken
+					ctx.body?.idToken ||
+					(auth0 && ctx.body?.additionalParams) ||
+					(auth0 && ctx.path === "/link-social")
 				) {
 					throw new APIError("BAD_REQUEST", {
-						message: "Sign in to Auth0 through the redirect flow.",
+						message: "Sign in through the redirect flow.",
 					});
 				}
 			}),

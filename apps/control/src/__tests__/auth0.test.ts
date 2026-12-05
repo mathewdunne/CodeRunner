@@ -128,10 +128,7 @@ async function auth0Login(
 	app: ControlApp,
 	claims: Record<string, unknown>,
 	permissions?: unknown,
-	{
-		signed = true,
-		additionalParams,
-	}: { signed?: boolean; additionalParams?: Record<string, string> } = {},
+	{ signed = true }: { signed?: boolean } = {},
 ): Promise<Response> {
 	const signIn = await app.fetch(
 		new Request(`${BASE_URL}/api/auth/sign-in/social`, {
@@ -141,16 +138,13 @@ async function auth0Login(
 				provider: "auth0",
 				callbackURL: "/",
 				errorCallbackURL: "/login",
-				additionalParams,
 			}),
 		}),
 	);
 	expect(signIn.status).toBe(200);
 	const { url } = (await signIn.json()) as { url: string };
 	const params = new URL(url).searchParams;
-	if (!additionalParams?.audience) {
-		expect(params.get("audience")).toBe(AUDIENCE);
-	}
+	expect(params.get("audience")).toBe(AUDIENCE);
 	const code = crypto.randomUUID();
 	pendingLogins.set(code, {
 		claims,
@@ -491,20 +485,39 @@ describe("Auth0 sign-in", () => {
 			expect(userRow(app, "par-a@team.test")?.role).toBe("admin");
 		}, auth0Options);
 	});
-	test("permissions for another API in the tenant grant nothing", async () => {
+	test("client-chosen authorize params are refused", async () => {
 		await withApp(async (app) => {
-			// The browser can add authorize-URL params; asking Auth0 for a token
-			// for another API (where the user is admin) must not carry over.
-			const response = await auth0Login(
-				app,
-				auth0User("auth0|crossapi", "crossapi@team.test"),
-				["coderunner:admin"],
-				{
-					additionalParams: { audience: "https://staging.coderunner.test/api" },
-				},
+			// They would merge over our `audience` (or add `organization`) and
+			// change which permissions the access token carries.
+			for (const additionalParams of [
+				{ audience: "https://staging.coderunner.test/api" },
+				{ organization: "org_other" },
+			]) {
+				const response = await app.fetch(
+					new Request(`${BASE_URL}/api/auth/sign-in/social`, {
+						method: "POST",
+						headers: { "content-type": "application/json", origin: BASE_URL },
+						body: JSON.stringify({
+							provider: "auth0",
+							callbackURL: "/",
+							additionalParams,
+						}),
+					}),
+				);
+				expect(response.status).toBe(400);
+			}
+		}, auth0Options);
+	});
+	test("linking an Auth0 identity is refused", async () => {
+		await withApp(async (app) => {
+			const response = await app.fetch(
+				new Request(`${BASE_URL}/api/auth/link-social`, {
+					method: "POST",
+					headers: { "content-type": "application/json", origin: BASE_URL },
+					body: JSON.stringify({ provider: "auth0", callbackURL: "/" }),
+				}),
 			);
-			expect(response.headers.get("location")).toContain("/login?error=");
-			expect(userRow(app, "crossapi@team.test")).toBeNull();
+			expect(response.status).toBe(400);
 		}, auth0Options);
 	});
 	test("signing in with a bare ID token is refused", async () => {
@@ -529,6 +542,29 @@ describe("Auth0 sign-in", () => {
 				expect(userRow(app, "bare@team.test")).toBeNull();
 			},
 			{ ...auth0Options, adminEmails: ["bare@team.test"] },
+		);
+	});
+	test("a bare ID token is refused for social providers too", async () => {
+		await withApp(
+			async (app) => {
+				// Google's ID-token path would skip the callback's allowlist check
+				// for returning users.
+				const response = await app.fetch(
+					new Request(`${BASE_URL}/api/auth/sign-in/social`, {
+						method: "POST",
+						headers: { "content-type": "application/json", origin: BASE_URL },
+						body: JSON.stringify({
+							provider: "google",
+							idToken: { token: "header.payload.signature" },
+						}),
+					}),
+				);
+				expect(response.status).toBe(400);
+			},
+			{
+				googleClientId: "google-client-id",
+				googleClientSecret: "google-secret",
+			},
 		);
 	});
 });

@@ -58,28 +58,34 @@ social-provider path:
 **Trust model.** 048 said neither token's signature was checked. That changes
 for the ID token: Auth0's discovery document publishes `jwks_uri`, so 1.7
 verifies the ID token's signature, issuer, audience, and nonce before our
-`getUserInfo` runs. The access token is still trusted as delivered by the
+`getUserInfo` runs. `requireIdTokenVerification: true` makes that a
+requirement: if discovery ever lacks `jwks_uri` or `issuer`, the provider is
+skipped instead of falling back to unverified tokens. The access token is still trusted as delivered by the
 token endpoint, over TLS and in exchange for the code and client secret.
 
 Operators also need the application's ID token signature algorithm at RS256,
 Auth0's default. An HS256 token can't verify against the JWKS. The docs say so.
 
-**Two new 1.7 entry points are closed.**
+**New 1.7 entry points are closed.** One `hooks.before` on `/sign-in/social`
+and `/link-social` answers 400 to each of these, so sign-in comes only through
+the redirect flow, as in 1.6:
 
-- **Client-chosen `audience`.** `/sign-in/social` takes client
+- **Client-chosen authorize params (auth0).** `/sign-in/social` takes client
   `additionalParams`, and the generic plugin merges them over our
-  `authorizationUrlParams`. A user could ask Auth0 for a token for another API
-  in the tenant where they hold a `coderunner:admin`-named permission. 048's
-  per-API scoping relied on the audience being ours. `getUserInfo` now reads
-  `permissions` only when the access token's `aud` includes `AUTH0_AUDIENCE`,
-  and otherwise denies. The request isn't rewritten: the check sits where the
-  permissions are read.
-- **Bare ID-token sign-in.** 1.7 accepts `POST /sign-in/social` with an
-  `idToken` for providers that have a JWKS. That path carries no access token,
-  so no permissions; it has optional, client-supplied nonce binding; and it
-  skips workspace creation. A `hooks.before` refuses `idToken` for
-  `provider: "auth0"` on `/sign-in/social` and `/link-social` (400). Auth0
-  comes only through the redirect flow, as in 1.6.
+  `authorizationUrlParams`. A user could swap `audience` for another API in
+  the tenant where they hold a `coderunner:admin`-named permission, or add
+  `organization` to get one org's RBAC permissions. 048's per-API scoping
+  relied on the audience being ours. The client never sends them.
+- **Bare ID-token sign-in (every provider).** 1.7 accepts
+  `POST /sign-in/social` with an `idToken` for providers that have a JWKS
+  (Auth0 and Google). That path never reaches the callback, so it
+  skips the returning-user allowlist check and workspace creation; for Auth0
+  it also carries no access token, so no permissions.
+- **Auth0 linking.** `/link-social` with auth0 is unused. It is harmless today
+  (`updateUserInfoOnLink` is off, and linking requires matching emails, which
+  guests' `@classroom.invalid` addresses never have), but enabling that option
+  would let the role carrier write an Auth0 role onto the linking user, guests
+  included.
 
 Existing Auth0 users keep matching their account rows: `providerId = "auth0"`
 and `accountId = <sub>`. The account schema is unchanged from 1.6 as of 1.7.3.
@@ -100,8 +106,9 @@ and `accountId = <sub>`. The account schema is unchanged from 1.6 as of 1.7.3.
   - a second linked Auth0 identity's permission sets the role in both the row
     and the session;
   - two concurrent sign-ins each get their own role;
-  - an access token for another API (client-overridden `audience`) is denied;
-  - a bare ID-token sign-in is refused.
+  - client `additionalParams` (`audience`, `organization`) are refused;
+  - a bare ID-token sign-in is refused, for auth0 and for Google;
+  - linking an Auth0 identity is refused.
 - `apps/web/src/routes/LoginPage.test.tsx` covers the client call.
 
 `bun run verify` passes. A real Auth0 tenant round trip has not been run. Do

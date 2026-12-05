@@ -118,8 +118,12 @@ export function buildAuth0Plugin(config: ControlConfig) {
 					clientSecret: config.auth0ClientSecret!,
 				}),
 				overrideUserInfo: true,
+				// Skip the provider rather than accept unverified ID tokens if
+				// discovery ever lacks jwks_uri/issuer.
+				requireIdTokenVerification: true,
 				// Ask for an access token for the CodeRunner API, so it carries the
-				// user's RBAC permissions for that API (and no other app's).
+				// user's RBAC permissions for that API (and no other app's). The
+				// client can't override it: auth.ts refuses `additionalParams`.
 				authorizationUrlParams: { audience: config.auth0Audience! },
 				// The ID token says who the user is; the access token's
 				// `permissions` claim says what they may do. Better Auth's default
@@ -135,13 +139,6 @@ export function buildAuth0Plugin(config: ControlConfig) {
 					const access = tokens.accessToken
 						? decodeJwtPayload(tokens.accessToken)
 						: null;
-					// The browser can add authorize-URL params (better-auth 1.7
-					// `additionalParams`), including `audience`. Only permissions on
-					// the CodeRunner API count, so the token must be for it.
-					const audiences = Array.isArray(access?.aud)
-						? access.aud
-						: [access?.aud];
-					const forCodeRunner = audiences.includes(config.auth0Audience);
 					return {
 						...id,
 						id: id.sub,
@@ -149,7 +146,7 @@ export function buildAuth0Plugin(config: ControlConfig) {
 						emailVerified: id.email_verified === true,
 						name: typeof id.name === "string" ? id.name : undefined,
 						image: typeof id.picture === "string" ? id.picture : undefined,
-						permissions: forCodeRunner ? access?.permissions : undefined,
+						permissions: access?.permissions,
 					};
 				},
 				// Runs once per callback with the claims of the identity signing in,
