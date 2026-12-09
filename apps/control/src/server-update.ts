@@ -97,6 +97,8 @@ type RefsResult = {
 	branches: string[];
 	/** Keyed by `tag:<name>` / `branch:<name>` so the updater can report a commit. */
 	commits: Record<string, string>;
+	/** Tag of GitHub's "Latest" release (never a pre-release). */
+	latest: string | null;
 	error: string | null;
 	checkedAt: string | null;
 };
@@ -166,6 +168,7 @@ const DEMO_STATUS: ServerUpdateStatusResponse = {
 			"tag:v2.5.0": "demo0000000000000000000000000000000000000",
 			"branch:dev": "demo0000000000000000000000000000000000000",
 		},
+		latest: "v2.5.0",
 		error: null,
 		checkedAt: null,
 	},
@@ -550,6 +553,7 @@ export async function listRemoteRefs(
 			tags: [],
 			branches: [],
 			commits: {},
+			latest: null,
 			error: url
 				? "Available refs are listed for GitHub repository URLs only."
 				: null,
@@ -573,7 +577,7 @@ export async function listRemoteRefs(
 	}
 
 	try {
-		const [tags, branches] = await Promise.all([
+		const [tags, branches, latestRelease] = await Promise.all([
 			githubJson<Array<{ name?: string; commit?: { sha?: string } }>>(
 				fetchImpl,
 				`/repos/${slug}/tags?per_page=100`,
@@ -584,6 +588,16 @@ export async function listRemoteRefs(
 				`/repos/${slug}/branches?per_page=100`,
 				{ fresh: forced },
 			),
+			// GitHub's "Latest" release, which the release workflow only ever
+			// sets on stable tags; a repo with no releases answers 404.
+			githubJson<{ tag_name?: string }>(
+				fetchImpl,
+				`/repos/${slug}/releases/latest`,
+				{ fresh: forced },
+			).catch((error: unknown) => {
+				if (error instanceof GitHubError && error.status === 404) return null;
+				throw error;
+			}),
 		]);
 		const commits: Record<string, string> = {};
 		for (const tag of tags) {
@@ -595,15 +609,18 @@ export async function listRemoteRefs(
 				commits[`branch:${branch.name}`] = branch.commit.sha;
 			}
 		}
+		const tagNames = sortTagsNewestFirst(
+			tags.map((tag) => tag.name ?? "").filter(Boolean),
+		).slice(0, MAX_REFS);
+		const latest = latestRelease?.tag_name ?? null;
 		const result: RefsResult = {
-			tags: sortTagsNewestFirst(
-				tags.map((tag) => tag.name ?? "").filter(Boolean),
-			).slice(0, MAX_REFS),
+			tags: tagNames,
 			branches: branches
 				.map((branch) => branch.name ?? "")
 				.filter(Boolean)
 				.slice(0, MAX_REFS),
 			commits,
+			latest: latest && tagNames.includes(latest) ? latest : null,
 			error: null,
 			checkedAt: new Date(now).toISOString(),
 		};
@@ -616,6 +633,7 @@ export async function listRemoteRefs(
 			tags: cached?.value.tags ?? [],
 			branches: cached?.value.branches ?? [],
 			commits: cached?.value.commits ?? {},
+			latest: cached?.value.latest ?? null,
 			error: `Couldn't list refs from GitHub: ${message}`,
 			checkedAt: cached?.value.checkedAt ?? null,
 		};

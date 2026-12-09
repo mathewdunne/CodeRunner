@@ -39,6 +39,7 @@ const status: ServerUpdateStatusResponse = {
 			"tag:v2.4.0": "abc123def456",
 			"branch:dev": "branchcommit00000000000000000000000000001",
 		},
+		latest: "v2.5.0",
 		error: null,
 		checkedAt: new Date(Date.now() - 120_000).toISOString(),
 	},
@@ -248,6 +249,68 @@ describe("ServerUpdate", () => {
 		expect(window.confirm).toHaveBeenCalledWith(
 			expect.stringContaining("branch dev"),
 		);
+	});
+
+	test("recommends the newest stable release, never a pre-release", async () => {
+		const user = userEvent.setup();
+		mockFetch({
+			status: () => ({
+				...status,
+				refs: {
+					...status.refs,
+					// v2.6.0 was tagged off main, so GitHub published it as a
+					// pre-release and Latest stays on v2.5.0.
+					tags: ["v2.6.0", "v2.6.0-rc.1", "v2.5.0", "v2.4.0"],
+				},
+			}),
+		});
+		render(<ServerUpdate />);
+
+		expect(await screen.findByTestId("update-available")).toHaveTextContent(
+			"Update available: v2.5.0",
+		);
+		await waitFor(() =>
+			expect(screen.getByTestId("update-ref-picker")).toHaveTextContent(
+				"v2.5.0",
+			),
+		);
+		await user.click(screen.getByTestId("update-ref-picker"));
+		// Still listed, so they can be chosen deliberately, but not marked Latest.
+		expect(
+			screen.getByRole("option", { name: /v2\.6\.0-rc\.1/u }),
+		).not.toHaveTextContent("Latest");
+		expect(
+			screen.getByRole("option", { name: /^v2\.6\.0\b(?!-)/u }),
+		).not.toHaveTextContent("Latest");
+		expect(screen.getByRole("option", { name: /v2\.5\.0/u })).toHaveTextContent(
+			"Latest",
+		);
+	});
+
+	test("is up to date on the newest stable release despite a newer pre-release", async () => {
+		mockFetch({
+			status: () => ({
+				...status,
+				repo: {
+					...status.repo,
+					version: "v2.5.0",
+					image: "ghcr.io/mathewdunne/coderunner-control:v2.5.0",
+				},
+				refs: {
+					...status.refs,
+					tags: ["v2.6.0-rc.1", "v2.5.0", "v2.4.0"],
+					commits: {
+						...status.refs.commits,
+						"tag:v2.5.0": "abc123def456",
+						"tag:v2.4.0": "oldcommit",
+					},
+				},
+			}),
+		});
+		render(<ServerUpdate />);
+
+		expect(await screen.findByText("Up to date")).toBeInTheDocument();
+		expect(screen.queryByTestId("update-available")).toBeNull();
 	});
 
 	test("warns about a downgrade and about active students", async () => {
@@ -625,6 +688,57 @@ describe("ServerUpdate", () => {
 				(call) => String(call[0]) === "/admin/server-update?refresh=1",
 			),
 		).toBe(true);
+	});
+
+	test("moves off a selected tag that a check for updates no longer lists", async () => {
+		const user = userEvent.setup();
+		let deleted = false;
+		mockFetch({
+			status: () =>
+				deleted
+					? status
+					: {
+							...status,
+							refs: {
+								...status.refs,
+								tags: ["v9.0.5", ...status.refs.tags],
+								latest: "v9.0.5",
+							},
+						},
+		});
+		render(<ServerUpdate />);
+		await waitFor(() =>
+			expect(screen.getByTestId("update-ref-picker")).toHaveTextContent(
+				"v9.0.5",
+			),
+		);
+
+		deleted = true;
+		await user.click(screen.getByTestId("update-check"));
+		await waitFor(() =>
+			expect(screen.getByTestId("update-ref-picker")).toHaveTextContent(
+				"v2.5.0",
+			),
+		);
+	});
+
+	test("keeps a selection that is still listed after a check", async () => {
+		const user = userEvent.setup();
+		mockFetch();
+		render(<ServerUpdate />);
+		await waitFor(() =>
+			expect(screen.getByTestId("update-ref-picker")).toHaveTextContent(
+				"v2.5.0",
+			),
+		);
+		await user.click(screen.getByTestId("update-ref-picker"));
+		await user.click(screen.getByRole("option", { name: /^dev/u }));
+
+		await user.click(screen.getByTestId("update-check"));
+		await waitFor(() =>
+			expect(screen.getByTestId("update-check")).not.toBeDisabled(),
+		);
+		expect(screen.getByTestId("update-ref-picker")).toHaveTextContent("dev");
 	});
 
 	test("keeps the branch plan to one short line", async () => {

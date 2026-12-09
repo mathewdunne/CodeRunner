@@ -868,6 +868,11 @@ export const serverUpdateStatusResponseSchema = z.object({
 		branches: z.array(z.string()),
 		/** Commit SHA for each `tag:<name>` / `branch:<name>` key. */
 		commits: z.record(z.string(), z.string()),
+		/**
+		 * Tag of GitHub's "Latest" release: the newest stable one. Pre-releases
+		 * stay in `tags` but are never recommended. Null when there is none.
+		 */
+		latest: z.string().nullable(),
 		error: z.string().nullable(),
 		/** When the list was last fetched from GitHub. */
 		checkedAt: z.string().nullable(),

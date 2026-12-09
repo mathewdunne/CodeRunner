@@ -196,8 +196,9 @@ cap and active container count with an inline editor.
 
 ## Server updates
 
-**Admin → Update** shows what is running, whether a newer release exists, and,
-for any release or branch you pick from its searchable list, the release notes
+**Admin → Update** shows what is running, whether a newer stable release
+exists (GitHub's **Latest** release; pre-releases stay in the list but are
+never offered as the update), and, for any release or branch you pick from its searchable list, the release notes
 and the commits it would add or remove. It also shows how many students are
 active right now and who ran the last update. A release pulls prebuilt images;
 a branch is built on the server. The update recreates the control container,

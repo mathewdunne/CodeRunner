@@ -60,7 +60,13 @@ A local `:latest` was chosen over two alternatives:
    branches come from the GitHub API for the `source` repo, cached per repo for
    five minutes (failures for 30 s; **Check for updates** forces a refresh at
    most every 15 s), because the page polls and anonymous access is 60
-   requests/hour. Tags are sorted newest release first. The response also
+   requests/hour. Tags are sorted newest release first. The recommended
+   version (`refs.latest`, behind "Update available", the Latest badge, and
+   the default selection) is GitHub's **Latest** release, not the first tag:
+   the release workflow marks every suffixed or off-`main` tag a pre-release
+   and never makes one Latest (decision 035), so a newer pre-release or a
+   stray tag without a release is still pickable but never recommended. The
+   response also
    carries the running commit's title/author/date, whether `.env` pins the
    version, the last job (including who started it), and how many students
    are active (running workspace containers inside the idle cutoff, plus
