@@ -56,6 +56,9 @@ function githubFetch(url: string): Promise<Response> {
 				)
 			: Promise.resolve(new Response("Not Found", { status: 404 }));
 	}
+	if (url.includes("/releases/latest")) {
+		return Promise.resolve(Response.json({ tag_name: "v2.5.0" }));
+	}
 	if (url.includes("/compare/")) {
 		return Promise.resolve(
 			Response.json({
@@ -282,9 +285,53 @@ describe("server update helpers", () => {
 				"branch:dev": "branchcommit00000000000000000000000000002",
 				"branch:feature/my-branch": "branchcommit00000000000000000000000000003",
 			},
+			latest: "v2.5.0",
 			error: null,
 			checkedAt: expect.any(String),
 		});
+	});
+
+	test("recommends GitHub's Latest release, not the newest tag", async () => {
+		clearRefsCache();
+		// A newer tag cut off main is published as a pre-release, so GitHub's
+		// Latest stays on v2.4.0 even though v2.5.0 sorts first.
+		const result = await listRemoteRefs(
+			imageLabels["org.opencontainers.image.source"],
+			(url: string) =>
+				url.includes("/releases/latest")
+					? Promise.resolve(Response.json({ tag_name: "v2.4.0" }))
+					: githubFetch(url),
+		);
+		expect(result.tags[0]).toBe("v2.5.0");
+		expect(result.latest).toBe("v2.4.0");
+	});
+
+	test("recommends nothing when the repository has no releases", async () => {
+		clearRefsCache();
+		const result = await listRemoteRefs(
+			imageLabels["org.opencontainers.image.source"],
+			(url: string) =>
+				url.includes("/releases/latest")
+					? Promise.resolve(new Response("Not Found", { status: 404 }))
+					: githubFetch(url),
+		);
+		expect(result.error).toBeNull();
+		expect(result.tags).toEqual(["v2.5.0", "v2.4.0"]);
+		expect(result.latest).toBeNull();
+	});
+
+	test("still lists refs when only the Latest release lookup fails", async () => {
+		clearRefsCache();
+		const result = await listRemoteRefs(
+			imageLabels["org.opencontainers.image.source"],
+			(url: string) =>
+				url.includes("/releases/latest")
+					? Promise.resolve(new Response("Bad Gateway", { status: 502 }))
+					: githubFetch(url),
+		);
+		expect(result.error).toBeNull();
+		expect(result.tags).toEqual(["v2.5.0", "v2.4.0"]);
+		expect(result.latest).toBeNull();
 	});
 
 	test("reports a useful error for non-GitHub image provenance", async () => {
@@ -902,9 +949,9 @@ describe("update details for the admin page", () => {
 		};
 		await listRemoteRefs("https://github.com/mathewdunne/CodeRunner", counting);
 		await listRemoteRefs("https://github.com/mathewdunne/CodeRunner", counting);
-		expect(calls).toBe(2);
+		expect(calls).toBe(3);
 		await listRemoteRefs("https://github.com/someone/Fork", counting);
-		expect(calls).toBe(4);
+		expect(calls).toBe(6);
 	});
 
 	test("records who started an update", async () => {
@@ -943,8 +990,8 @@ describe("update details for the admin page", () => {
 				force: true,
 			},
 		);
-		expect(urls).toHaveLength(4);
-		expect(urls.slice(2).every((url) => /[?&]_=\d+/u.test(url))).toBe(true);
-		expect(urls.slice(0, 2).some((url) => url.includes("_="))).toBe(false);
+		expect(urls).toHaveLength(6);
+		expect(urls.slice(3).every((url) => /[?&]_=\d+/u.test(url))).toBe(true);
+		expect(urls.slice(0, 3).some((url) => url.includes("_="))).toBe(false);
 	});
 });

@@ -64,6 +64,8 @@ type Props = {
 	commits: Record<string, string>;
 	/** Key (`tag:<name>` / `branch:<name>`) of the version running now. */
 	currentKey: string | null;
+	/** Tag to badge Latest: the newest stable release, never a pre-release. */
+	latest?: string | null;
 	value: RefChoice | null;
 	onChange: (choice: RefChoice) => void;
 	disabled?: boolean;
@@ -81,6 +83,7 @@ export function RefPicker({
 	branches,
 	commits,
 	currentKey,
+	latest = null,
 	value,
 	onChange,
 	disabled = false,
@@ -110,7 +113,7 @@ export function RefPicker({
 						key,
 						commit: commits[key] ?? null,
 						current: key === currentKey,
-						latest: kind === "tag" && name === tags[0],
+						latest: kind === "tag" && name === latest,
 					};
 				});
 		return [
@@ -121,7 +124,7 @@ export function RefPicker({
 				options: build("branch", branches),
 			},
 		];
-	}, [query, tags, branches, commits, currentKey]);
+	}, [query, tags, branches, commits, currentKey, latest]);
 	const flat = useMemo(
 		() => sections.flatMap((section) => section.options),
 		[sections],

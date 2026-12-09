@@ -525,11 +525,17 @@ export function ServerUpdate() {
 		return () => clearInterval(timer);
 	}, [active]);
 
-	// Default to the newest release, then the first branch, once refs arrive.
+	// Default to the latest stable release, then the newest tag, then the first
+	// branch, once refs arrive, and again if a check drops the selected ref.
 	useEffect(() => {
-		if (choice || !data) return;
+		if (!data) return;
+		const listed = choice?.kind === "tag" ? data.refs.tags : data.refs.branches;
+		if (choice && listed.includes(choice.ref)) return;
 		if (data.refs.tags.length > 0) {
-			setChoice({ kind: "tag", ref: data.refs.tags[0]! });
+			setChoice({
+				kind: "tag",
+				ref: data.refs.latest ?? data.refs.tags[0]!,
+			});
 		} else if (data.refs.branches.length > 0) {
 			setChoice({ kind: "branch", ref: data.refs.branches[0]! });
 		}
@@ -632,10 +638,18 @@ export function ServerUpdate() {
 	const refsAvailable = refs.tags.length > 0 || refs.branches.length > 0;
 	const running = describeRunning(data);
 	const currentKey = running.key;
-	const latestTag = refs.tags[0] ?? null;
+	// GitHub's Latest release, never a pre-release that sorts above it.
+	const latestTag = refs.latest ?? null;
 	const isBranchBuild = running.kind === "branch";
+	// Tags are listed newest first; a running pre-release newer than Latest
+	// must not be offered Latest as an "update".
+	const runningIndex = repo.version ? refs.tags.indexOf(repo.version) : -1;
+	const latestIsNewer =
+		latestTag !== null &&
+		(runningIndex === -1 || refs.tags.indexOf(latestTag) < runningIndex);
 	const updateAvailable = Boolean(
 		latestTag &&
+			latestIsNewer &&
 			!isBranchBuild &&
 			currentKey !== `tag:${latestTag}` &&
 			repo.version &&
@@ -867,6 +881,7 @@ export function ServerUpdate() {
 							branches={refs.branches}
 							commits={refs.commits ?? {}}
 							currentKey={currentKey}
+							latest={latestTag}
 							value={choice}
 							onChange={setChoice}
 							disabled={!repo.updatable || !refsAvailable || busy || active}
