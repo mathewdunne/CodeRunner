@@ -313,6 +313,32 @@ describe("ServerUpdate", () => {
 		expect(screen.queryByTestId("update-available")).toBeNull();
 	});
 
+	test("does not offer Latest as an update to a newer running pre-release", async () => {
+		mockFetch({
+			status: () => ({
+				...status,
+				repo: {
+					...status.repo,
+					version: "v2.6.0-rc.1",
+					image: "ghcr.io/mathewdunne/coderunner-control:v2.6.0-rc.1",
+				},
+				refs: {
+					...status.refs,
+					tags: ["v2.6.0-rc.1", "v2.5.0", "v2.4.0"],
+					commits: {
+						...status.refs.commits,
+						"tag:v2.6.0-rc.1": "abc123def456",
+						"tag:v2.5.0": "stablecommit",
+					},
+				},
+			}),
+		});
+		render(<ServerUpdate />);
+
+		expect(await screen.findByText("Release")).toBeInTheDocument();
+		expect(screen.queryByTestId("update-available")).toBeNull();
+	});
+
 	test("warns about a downgrade and about active students", async () => {
 		const user = userEvent.setup();
 		mockFetch({

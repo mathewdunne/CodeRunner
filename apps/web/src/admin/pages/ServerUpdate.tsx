@@ -641,8 +641,15 @@ export function ServerUpdate() {
 	// GitHub's Latest release, never a pre-release that sorts above it.
 	const latestTag = refs.latest ?? null;
 	const isBranchBuild = running.kind === "branch";
+	// Tags are listed newest first; a running pre-release newer than Latest
+	// must not be offered Latest as an "update".
+	const runningIndex = repo.version ? refs.tags.indexOf(repo.version) : -1;
+	const latestIsNewer =
+		latestTag !== null &&
+		(runningIndex === -1 || refs.tags.indexOf(latestTag) < runningIndex);
 	const updateAvailable = Boolean(
 		latestTag &&
+			latestIsNewer &&
 			!isBranchBuild &&
 			currentKey !== `tag:${latestTag}` &&
 			repo.version &&

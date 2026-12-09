@@ -589,15 +589,14 @@ export async function listRemoteRefs(
 				{ fresh: forced },
 			),
 			// GitHub's "Latest" release, which the release workflow only ever
-			// sets on stable tags; a repo with no releases answers 404.
+			// sets on stable tags; a repo with no releases answers 404. It only
+			// drives the recommendation, so any failure means "no Latest" rather
+			// than failing the listing (and with it, starting an update).
 			githubJson<{ tag_name?: string }>(
 				fetchImpl,
 				`/repos/${slug}/releases/latest`,
 				{ fresh: forced },
-			).catch((error: unknown) => {
-				if (error instanceof GitHubError && error.status === 404) return null;
-				throw error;
-			}),
+			).catch(() => null),
 		]);
 		const commits: Record<string, string> = {};
 		for (const tag of tags) {

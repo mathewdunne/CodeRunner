@@ -320,6 +320,20 @@ describe("server update helpers", () => {
 		expect(result.latest).toBeNull();
 	});
 
+	test("still lists refs when only the Latest release lookup fails", async () => {
+		clearRefsCache();
+		const result = await listRemoteRefs(
+			imageLabels["org.opencontainers.image.source"],
+			(url: string) =>
+				url.includes("/releases/latest")
+					? Promise.resolve(new Response("Bad Gateway", { status: 502 }))
+					: githubFetch(url),
+		);
+		expect(result.error).toBeNull();
+		expect(result.tags).toEqual(["v2.5.0", "v2.4.0"]);
+		expect(result.latest).toBeNull();
+	});
+
 	test("reports a useful error for non-GitHub image provenance", async () => {
 		const result = await listRemoteRefs(
 			"https://git.example.com/acme/cr",
