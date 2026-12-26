@@ -131,6 +131,7 @@ export async function createApp(
 		dockerRunner,
 		portAvailable,
 		blockDevices,
+		editorFetch,
 		upstreamFetch: configuredUpstreamFetch,
 		serverUpdateFetch,
 		runCommandFactory,
@@ -150,6 +151,7 @@ export async function createApp(
 			dockerRunner,
 			portAvailable,
 			blockDevices,
+			editorFetch,
 		});
 	const containers = runtimeProvider as LocalDockerRuntimeProvider;
 	if (!configuredRuntimeProvider) {
@@ -279,6 +281,7 @@ export async function createApp(
 	const workspaceCtx = {
 		storage,
 		runs,
+		imports,
 		runtimeProvider,
 		halsim,
 		gamepad,

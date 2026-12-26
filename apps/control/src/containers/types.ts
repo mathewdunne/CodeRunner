@@ -1,4 +1,5 @@
 import type { ContainersStatusResponse } from "@frc-coderunner/contracts";
+import type { HttpFetch } from "../app/types";
 import type { ExecResult } from "../runtime";
 
 export type DockerCommandResult = ExecResult;
@@ -10,6 +11,8 @@ export type ContainerOrchestratorOptions = {
 	portAvailable?: ((port: number) => Promise<boolean>) | undefined;
 	/** Host block devices for `--device-read-bps`; default: auto-detected. */
 	blockDevices?: string[] | undefined;
+	/** Transport for checking that a workspace's editor is up. */
+	editorFetch?: HttpFetch | undefined;
 };
 
 export type CodeContainerStatus = ContainersStatusResponse["code"];

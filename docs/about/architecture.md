@@ -100,7 +100,7 @@ A Run is a two-phase operation inside the student's own container:
    browser console. If the build fails, the Run stops and the error is shown.
 2. **Simulate.** The control plane launches the robot program in WPILib's
    simulator. The program exposes a **HALSim WebSocket** (so the browser's
-   Driver Station can enable/disable the robot and set teleop/auto/test modes)
+   Driver Station can enable/disable the robot and set teleop/auto/utility modes)
    and a **NetworkTables (NT4)** server (so telemetry can be visualized).
 
 The control plane watches the program's output and reports the Run as

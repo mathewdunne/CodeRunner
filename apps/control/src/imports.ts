@@ -7,7 +7,10 @@ import type {
 import { lessonModuleSubdirSchema } from "@frc-coderunner/contracts";
 import { IMAGE_CATALOG_DIR } from "./catalog";
 import { getLogger } from "./logging";
-import type { WorkspaceRuntimeProvider } from "./runtime";
+import {
+	WORKSPACE_NOT_READY_MESSAGE,
+	type WorkspaceRuntimeProvider,
+} from "./runtime";
 import type { AppStorage, WorkspaceRow } from "./storage";
 
 const log = getLogger("imports");
@@ -113,6 +116,14 @@ export class ImportRateLimiter {
 	}
 }
 
+/** Thrown when a run is requested while the project is being replaced. */
+export class ProjectLoadingError extends Error {
+	constructor() {
+		super("A project is still loading. Start the robot once it finishes.");
+		this.name = "ProjectLoadingError";
+	}
+}
+
 export class RateLimitError extends Error {
 	constructor() {
 		super(`Rate limit exceeded: max ${MAX_IMPORTS_PER_HOUR} imports per hour.`);
@@ -178,6 +189,13 @@ export class ImportManager {
 
 	isImporting(workspaceId: WorkspaceId): boolean {
 		return this.activeImports.has(workspaceId);
+	}
+
+	/** A build must not start on files that are being deleted or copied. */
+	assertNotImporting(workspaceId: WorkspaceId): void {
+		if (this.isImporting(workspaceId)) {
+			throw new ProjectLoadingError();
+		}
 	}
 
 	async run(ctx: ImportContext): Promise<void> {
@@ -254,7 +272,7 @@ export class ImportManager {
 			stage: "container",
 			detail: "Ensuring workspace runtime is running…",
 		});
-		await this.ensureRunning(workspace.id);
+		await this.ensureReady(workspace.id, send);
 
 		try {
 			// 2. All-branches shallow clone of the repo root (D8). Keeps `.git`/origin.
@@ -335,7 +353,7 @@ export class ImportManager {
 			stage: "container",
 			detail: "Ensuring workspace runtime is running…",
 		});
-		await this.ensureRunning(workspace.id);
+		await this.ensureReady(workspace.id, send);
 
 		let projectRoot: string;
 		try {
@@ -462,13 +480,27 @@ export class ImportManager {
 		send({ type: "progress", stage: "complete", detail: "Lesson loaded." });
 	}
 
-	private async ensureRunning(workspaceId: WorkspaceId): Promise<void> {
+	private async ensureReady(
+		workspaceId: WorkspaceId,
+		send: ImportSend,
+	): Promise<void> {
 		const runtime =
 			await this.runtimeProvider.ensureWorkspaceRunning(workspaceId);
 		if (runtime.state !== "running") {
 			throw new ImportError(
 				runtime.error ?? "Workspace runtime is not running.",
 			);
+		}
+		const ready = await this.runtimeProvider.waitUntilReady(runtime, {
+			onWaiting: () =>
+				send({
+					type: "progress",
+					stage: "container",
+					detail: "Preparing workspace…",
+				}),
+		});
+		if (!ready) {
+			throw new ImportError(WORKSPACE_NOT_READY_MESSAGE);
 		}
 	}
 
@@ -529,10 +561,16 @@ export class ImportManager {
 			detail: "Replacing project files…",
 		});
 
+		// Wait for the robot to be gone: a live Gradle would write the old
+		// project's outputs into the new one.
+		await this.runtimeExec(workspaceId, ["/usr/local/bin/stop-sim.sh"]);
+
 		// Remove existing contents inside /workspace/project (not the mount point).
+		// The Java extension or a terminal build may add a file mid-delete, which
+		// fails it, so try again before giving up.
 		await this.replaceFilesOrThrow(
 			workspaceId,
-			"find /workspace/project -mindepth 1 -delete",
+			"for attempt in 1 2 3; do find /workspace/project -mindepth 1 -delete && exit 0; sleep 1; done; exit 1",
 		);
 
 		// Copy the new project contents into the existing mount point.

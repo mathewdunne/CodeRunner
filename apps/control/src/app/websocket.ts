@@ -496,6 +496,7 @@ export function createWebSocketHandlers(ctx: WebSocketHandlerContext) {
 					JSON.parse(socketMessageText(message)),
 				);
 				if (parsed.type === "start") {
+					imports.assertNotImporting(ws.data.workspace.id);
 					halsim.disconnect(ws.data.workspace.id);
 					nt4Auto.disconnect(ws.data.workspace.id);
 					const runId = runs.start(ws.data.workspace, ws.data.connection);

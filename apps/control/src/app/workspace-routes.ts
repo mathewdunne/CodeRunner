@@ -17,7 +17,13 @@ import type { CatalogSource } from "../catalog";
 import { findGuestClassroom } from "../classrooms";
 import type { GamepadSessions } from "../gamepad";
 import type { HalSimBridge } from "../halsim";
-import { ImportError, parseGitHubUrl, RateLimitError } from "../imports";
+import {
+	ImportError,
+	type ImportManager,
+	ProjectLoadingError,
+	parseGitHubUrl,
+	RateLimitError,
+} from "../imports";
 import { getLogger } from "../logging";
 import type { Nt4AutoChooserBridge } from "../nt4-auto";
 import type { RunManager } from "../runs";
@@ -95,6 +101,7 @@ function upgradeWebSocket(
 export type WorkspaceRouteContext = {
 	storage: AppStorage;
 	runs: RunManager;
+	imports: ImportManager;
 	runtimeProvider: WorkspaceRuntimeProvider;
 	halsim: HalSimBridge;
 	gamepad: GamepadSessions;
@@ -119,6 +126,7 @@ export async function handleWorkspaceRoute(
 	const {
 		storage,
 		runs,
+		imports,
 		runtimeProvider,
 		halsim,
 		gamepad,
@@ -379,6 +387,7 @@ export async function handleWorkspaceRoute(
 				nt4Auto.disconnect(auth.workspace.id);
 				gamepad.reset(auth.workspace.id);
 			} else {
+				imports.assertNotImporting(auth.workspace.id);
 				halsim.disconnect(auth.workspace.id);
 				nt4Auto.disconnect(auth.workspace.id);
 				gamepad.reset(auth.workspace.id);
@@ -404,7 +413,10 @@ export async function handleWorkspaceRoute(
 				error instanceof Error
 					? error.message
 					: "Invalid simulation run command.";
-			return jsonResponse({ error: message }, { status: 400 });
+			return jsonResponse(
+				{ error: message },
+				{ status: error instanceof ProjectLoadingError ? 409 : 400 },
+			);
 		}
 	}
 
@@ -493,6 +505,12 @@ export async function handleWorkspaceRoute(
 	}
 
 	if (suffix === "/api/run" && request.method === "POST") {
+		if (imports.isImporting(auth.workspace.id)) {
+			return jsonResponse(
+				{ error: new ProjectLoadingError().message },
+				{ status: 409 },
+			);
+		}
 		halsim.disconnect(auth.workspace.id);
 		nt4Auto.disconnect(auth.workspace.id);
 		gamepad.reset(auth.workspace.id);

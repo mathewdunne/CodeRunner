@@ -1,5 +1,6 @@
 import { EDITOR_STATE_HEADER } from "@frc-coderunner/contracts";
 import { requireWebSocketOrigin } from "../auth/middleware";
+import { waitForEditor } from "../editor-ready";
 import { getLogger } from "../logging";
 import { proxyUpstreamDuration } from "../metrics";
 import type { WorkspaceRuntimeProvider } from "../runtime";
@@ -60,30 +61,6 @@ export function stripHopByHopHeaders(source: Headers): Headers {
 	return stripped;
 }
 
-async function probeVscodeReady(
-	httpBaseUrl: string,
-	basePath: string,
-	timeoutMs: number,
-	upstreamFetch: HttpFetch,
-): Promise<boolean> {
-	const deadline = Date.now() + timeoutMs;
-	const probeUrl = `${httpBaseUrl}${basePath}`;
-	while (Date.now() < deadline) {
-		try {
-			const response = await upstreamFetch(probeUrl, {
-				signal: AbortSignal.timeout(500),
-			});
-			if (response.status >= 200 && response.status < 500) {
-				return true;
-			}
-		} catch {
-			// Connection refused or aborted; keep retrying.
-		}
-		await new Promise((resolveSleep) => setTimeout(resolveSleep, 250));
-	}
-	return false;
-}
-
 export async function vscodeHttpProxyResponse(
 	storage: AppStorage,
 	runtimeProvider: WorkspaceRuntimeProvider,
@@ -110,12 +87,12 @@ export async function vscodeHttpProxyResponse(
 	}
 
 	if (
-		!(await probeVscodeReady(
-			vscode.httpBaseUrl,
-			vscode.basePath,
-			30_000,
-			upstreamFetch,
-		))
+		!(await waitForEditor({
+			httpBaseUrl: vscode.httpBaseUrl,
+			basePath: vscode.basePath,
+			timeoutMs: 30_000,
+			fetch: upstreamFetch,
+		}))
 	) {
 		log.warn("vscode upstream did not become ready", {
 			workspaceId: auth.workspace.id,
@@ -203,12 +180,12 @@ export async function vscodeWebSocketResponse(
 	}
 
 	if (
-		!(await probeVscodeReady(
-			vscode.httpBaseUrl,
-			vscode.basePath,
-			30_000,
-			upstreamFetch,
-		))
+		!(await waitForEditor({
+			httpBaseUrl: vscode.httpBaseUrl,
+			basePath: vscode.basePath,
+			timeoutMs: 30_000,
+			fetch: upstreamFetch,
+		}))
 	) {
 		return new Response("Editor upstream did not become ready.", {
 			status: 503,

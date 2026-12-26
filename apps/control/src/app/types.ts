@@ -53,6 +53,8 @@ export type ControlAppOptions = ControlConfigInput & {
 	portAvailable?: ((port: number) => Promise<boolean>) | undefined;
 	blockDevices?: string[] | undefined;
 	upstreamFetch?: HttpFetch | undefined;
+	/** Transport for checking that a workspace's editor is up. */
+	editorFetch?: HttpFetch | undefined;
 	/** Fake GitHub API transport for admin server-update tests. */
 	serverUpdateFetch?: HttpFetch | undefined;
 	runCommandFactory?: RunCommandFactory | undefined;

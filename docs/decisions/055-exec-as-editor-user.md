@@ -21,8 +21,15 @@ Stop, lesson loads and GitHub imports.
 - Imports stage in `/tmp`. `/workspace` keeps the owner it got at image build
   time, while `abc`'s uid is assigned at runtime, so `abc` cannot write there.
 - Imports no longer chown the project afterwards.
+- Runs and imports wait until the editor answers before running anything
+  (`waitUntilReady`). Container start repairs ownership and replaces the Gradle
+  cache, and the editor service starts only after that. A marker file would not
+  do: it would survive a container restart.
+- Runs are refused while a project loads, and an import stops the robot right
+  before it deletes the old project, so no build writes into the new one.
 - Deleting the old project or copying the new one now fails the load when it
-  fails. As root those steps could not hit a permission error; now they can.
+  fails. As root those steps could not hit a permission error; now they can. The
+  delete is retried, since the Java extension may add a file while it runs.
 
 ## Consequences
 
@@ -31,6 +38,7 @@ Stop, lesson loads and GitHub imports.
   chown could be made conditional; that is separate work.
 - Files or a sim left by an older version belong to root, so `abc` cannot
   replace or stop them. Each release ships a new workspace image, and the
-  control plane recreates a container on an outdated image, which clears both.
+  control plane recreates a container on an outdated image, which clears both
+  before the workspace counts as ready.
   Running a new control plane against an unchanged image needs a manual restart
   of containers that were already running.

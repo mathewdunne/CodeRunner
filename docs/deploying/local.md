@@ -153,6 +153,15 @@ Starting with v2027, the first number is the WPILib year a release supports. The
 rest is CodeRunner's own: CodeRunner v2027.1.0 does not mean WPILib 2027.1.0.
 Each release's notes name its WPILib version.
 
+If you try v2027 and go back to `v0.7.x`, workspaces opened on v2027 keep
+settings for a Java version that v0.7 does not have. With those workspaces
+stopped, for each one under `data/users/<workspaceId>/`:
+
+- remove `java.import.gradle.java.home` and `java.configuration.runtimes` from
+  `home/data/Machine/settings.json`, and from `project/.vscode/settings.json` if
+  it exists. v0.7 adds its own values the next time the workspace starts;
+- delete `home/.gradle/caches`, which v0.7 then replaces with its own.
+
 When you do move to v2027, student files are kept, but a 2026 project no longer
 runs until it is [converted](../lessons/team-import.md#wpilib-2027-is-required).
 The first start of each workspace takes longer while its Gradle cache is

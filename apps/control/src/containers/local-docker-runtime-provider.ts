@@ -3,12 +3,15 @@ import type {
 	ContainersStatusResponse,
 	WorkspaceId,
 } from "@frc-coderunner/contracts";
+import type { HttpFetch } from "../app/types";
+import { waitForEditor } from "../editor-ready";
 import { getLogger } from "../logging";
 import { containerStartDuration } from "../metrics";
 import type {
 	ExecOptions,
 	ExecResult,
 	ManagedWorkspaceRuntime,
+	WaitUntilReadyOptions,
 	WorkspaceRuntime,
 	WorkspaceRuntimeCommand,
 	WorkspaceRuntimeProvider,
@@ -64,12 +67,15 @@ const log = getLogger("containers");
 const CODE_IMAGE_ID_LABEL = "frc-sim.image-id";
 /** How long a "running" ensure result is reused before Docker is asked again. */
 const RUNNING_STATUS_TTL_MS = 2_000;
+/** Generous: the first start after an update replaces a ~1 GB Gradle cache. */
+const WORKSPACE_READY_TIMEOUT_MS = 180_000;
 
 export class LocalDockerRuntimeProvider implements WorkspaceRuntimeProvider {
 	private readonly dockerRunner: DockerRunner;
 	private readonly customDockerRunner: DockerRunner | null;
 	private readonly portAvailable: (port: number) => Promise<boolean>;
 	private readonly blockDevices: string[];
+	private readonly editorFetch: HttpFetch;
 	private readonly activeEnsures = new Map<
 		string,
 		Promise<CodeContainerStatus>
@@ -105,6 +111,7 @@ export class LocalDockerRuntimeProvider implements WorkspaceRuntimeProvider {
 			options.dockerRunner ??
 			((args) => runDockerCli(this.storage.config.dockerPath, args));
 		this.portAvailable = options.portAvailable ?? portIsFree;
+		this.editorFetch = options.editorFetch ?? globalThis.fetch;
 		this.blockDevices =
 			this.storage.config.codeDiskReadLimit === null
 				? []
@@ -170,6 +177,21 @@ export class LocalDockerRuntimeProvider implements WorkspaceRuntimeProvider {
 			code.state,
 			code.error,
 		);
+	}
+
+	async waitUntilReady(
+		runtime: WorkspaceRuntime,
+		options: WaitUntilReadyOptions = {},
+	): Promise<boolean> {
+		const editor = runtime.endpoints.vscode;
+		if (!editor) return false;
+		return waitForEditor({
+			...options,
+			httpBaseUrl: editor.httpBaseUrl,
+			basePath: editor.basePath,
+			timeoutMs: WORKSPACE_READY_TIMEOUT_MS,
+			fetch: this.editorFetch,
+		});
 	}
 
 	async stopWorkspace(workspaceId: WorkspaceId): Promise<void> {

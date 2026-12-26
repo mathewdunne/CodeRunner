@@ -15,6 +15,7 @@ import type {
 	WorkspaceRuntimeCommand,
 	WorkspaceRuntimeProvider,
 } from "./runtime";
+import { WORKSPACE_NOT_READY_MESSAGE } from "./runtime";
 import type { AppStorage, WorkspaceRow } from "./storage";
 
 const log = getLogger("runs");
@@ -390,10 +391,21 @@ export class RunManager {
 				});
 				throw new Error(runtime.error ?? "Workspace runtime is not running.");
 			}
+			const ready = await this.runtimeProvider.waitUntilReady(runtime, {
+				onWaiting: () => {
+					void this.recordLog(job, "stdout", "Preparing workspace…");
+				},
+				isCanceled: () => job.canceled,
+			});
 			if (job.canceled) {
 				this.finishJob(job, "stopped", null);
 				return;
 			}
+			if (!ready) {
+				throw new Error(WORKSPACE_NOT_READY_MESSAGE);
+			}
+			// Time spent waiting is not build time.
+			job.buildStartedAtMs = performance.now();
 
 			const command = this.commandFactory({
 				workspace: job.workspace,

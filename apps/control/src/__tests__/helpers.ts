@@ -10,6 +10,7 @@ import type { RunCommandFactory } from "../runs";
 import type {
 	ExecResult,
 	ManagedWorkspaceRuntime,
+	WaitUntilReadyOptions,
 	WorkspaceRuntime,
 	WorkspaceRuntimeCommand,
 	WorkspaceRuntimeProvider,
@@ -201,6 +202,10 @@ export async function withApp<T>(
 		idleStopMinutes: 30,
 		containerAutoStart: false,
 		portAvailable: options.dockerRunner ? async () => true : undefined,
+		// A fake Docker has no editor to wait for.
+		editorFetch: options.dockerRunner
+			? async () => new Response("ok")
+			: undefined,
 		...options,
 	});
 
@@ -560,6 +565,18 @@ export class MockWorkspaceRuntimeProvider implements WorkspaceRuntimeProvider {
 		};
 		this.runtimes.set(workspaceId, running);
 		return running;
+	}
+
+	/** Set to hold runs and imports back, as a starting container would. */
+	ready: Promise<boolean> | null = null;
+
+	async waitUntilReady(
+		_runtime: WorkspaceRuntime,
+		options: WaitUntilReadyOptions = {},
+	): Promise<boolean> {
+		if (!this.ready) return true;
+		options.onWaiting?.();
+		return this.ready;
 	}
 
 	async stopWorkspace(workspaceId: WorkspaceId): Promise<void> {

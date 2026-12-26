@@ -62,8 +62,27 @@ export type ManagedWorkspaceRuntime = {
 	memoryPercent: number | null;
 };
 
+export type WaitUntilReadyOptions = {
+	/** Called once if the workspace is not ready yet. */
+	onWaiting?: (() => void) | undefined;
+	isCanceled?: (() => boolean) | undefined;
+};
+
+export const WORKSPACE_NOT_READY_MESSAGE =
+	"Your workspace did not finish starting. Try again in a minute, or ask an admin to restart it.";
+
 export interface WorkspaceRuntimeProvider {
 	ensureWorkspaceRunning(workspaceId: WorkspaceId): Promise<WorkspaceRuntime>;
+	/**
+	 * Wait until a running workspace has finished starting. Before that its files
+	 * may belong to the wrong user and its Gradle cache may be half copied, so
+	 * nothing may build in it or replace its project. False if it never got ready
+	 * or `isCanceled` returned true.
+	 */
+	waitUntilReady(
+		runtime: WorkspaceRuntime,
+		options?: WaitUntilReadyOptions,
+	): Promise<boolean>;
 	stopWorkspace(workspaceId: WorkspaceId): Promise<void>;
 	restartWorkspace(workspaceId: WorkspaceId): Promise<WorkspaceRuntime>;
 	removeWorkspace(workspaceId: WorkspaceId): Promise<void>;
