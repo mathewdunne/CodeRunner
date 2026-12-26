@@ -67,6 +67,25 @@ describe("websocket message router", () => {
 			});
 		});
 
+		test.each([[["a", "a"]], [["a b"]]])(
+			"proxy open closes the client when its subprotocols %p are invalid",
+			async (protocols) => {
+				await withApp(async (app) => {
+					const ws = fakeSocket({
+						kind: "vscode",
+						upstreamUrl: "ws://127.0.0.1:1/",
+						protocols,
+						upstreamOpen: false,
+						pendingMessages: [],
+					});
+
+					app.websocket.open(ws);
+
+					expect(ws.closes.map((close) => close.code)).toEqual([1002]);
+				});
+			},
+		);
+
 		test("import and lesson-load open are no-ops", async () => {
 			await withApp(async (app) => {
 				await login(app, "Alice");

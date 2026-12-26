@@ -206,10 +206,21 @@ export function createWebSocketHandlers(ctx: WebSocketHandlerContext) {
 			return;
 		}
 		const upstreamUrl = ws.data.upstreamUrl;
-		const upstream = new WebSocket(
-			upstreamUrl,
-			protocols && protocols.length > 0 ? protocols : undefined,
-		);
+		let upstream: WebSocket;
+		try {
+			upstream = new WebSocket(
+				upstreamUrl,
+				protocols && protocols.length > 0 ? protocols : undefined,
+			);
+		} catch (error) {
+			// The client chose the subprotocols, and invalid ones throw here.
+			log.debug("ws upstream rejected", {
+				label,
+				err: error instanceof Error ? error : new Error(String(error)),
+			});
+			ws.close(1002, `${label} subprotocols are invalid.`);
+			return;
+		}
 		ws.data.upstream = upstream;
 		upstream.binaryType = "arraybuffer";
 
