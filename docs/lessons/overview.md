@@ -89,8 +89,9 @@ The bundled catalog ships with two modules that exercise the main workflows:
 
 - **Hello, World**: a bare-bones Java project to make sure everything works. 
   The student uses the editor's **Run** button; no robot simulation is involved.
-- **Robot Starter**: a minimal WPILib command-based robot project. The student
-  can edit code, run a simulation, inspect telemetry, and open PathPlanner.
+- **Robot Starter**: a minimal WPILib 2027 robot project with a teleop and an
+  autonomous op mode, using Commands v3 and AdvantageKit. The student can edit
+  code, run a simulation, and inspect telemetry.
 
 ![The bundled lesson catalog: Hello, World and Robot Starter modules](../../website/static/img/screenshots/lesson-catalog-modules.png)
 

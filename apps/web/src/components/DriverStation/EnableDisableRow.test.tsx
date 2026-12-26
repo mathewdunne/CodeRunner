@@ -7,6 +7,7 @@ describe("EnableDisableRow", () => {
 		render(
 			<EnableDisableRow
 				enabled={false}
+				blockedReason={null}
 				canEnable={true}
 				onSetEnabled={() => {}}
 			/>,
@@ -20,6 +21,7 @@ describe("EnableDisableRow", () => {
 		render(
 			<EnableDisableRow
 				enabled={false}
+				blockedReason={null}
 				canEnable={true}
 				onSetEnabled={onSetEnabled}
 			/>,
@@ -33,6 +35,7 @@ describe("EnableDisableRow", () => {
 		render(
 			<EnableDisableRow
 				enabled={true}
+				blockedReason={null}
 				canEnable={true}
 				onSetEnabled={onSetEnabled}
 			/>,
@@ -45,6 +48,7 @@ describe("EnableDisableRow", () => {
 		render(
 			<EnableDisableRow
 				enabled={false}
+				blockedReason={null}
 				canEnable={false}
 				onSetEnabled={() => {}}
 			/>,
@@ -52,10 +56,26 @@ describe("EnableDisableRow", () => {
 		expect(screen.getByTestId("ds-enable")).toBeDisabled();
 	});
 
+	test("enable button says why it is blocked", () => {
+		render(
+			<EnableDisableRow
+				enabled={false}
+				canEnable={false}
+				blockedReason="select-op-mode"
+				onSetEnabled={() => {}}
+			/>,
+		);
+		expect(screen.getByTestId("ds-enable")).toHaveAttribute(
+			"title",
+			"Select an op mode first",
+		);
+	});
+
 	test("disable button disabled when not enabled", () => {
 		render(
 			<EnableDisableRow
 				enabled={false}
+				blockedReason={null}
 				canEnable={true}
 				onSetEnabled={() => {}}
 			/>,

@@ -29,6 +29,11 @@ No. Each student gets an isolated workspace container with their own VSCodium in
 
 Yes, if they are working on a team-imported project. When a student uses the **Switch Project** surface to import a repository from a GitHub team, the workspace retains the `.git` directory and the student can push changes using the VS Code source control panel or the `gh` CLI bundled in the container. Bundled catalog lessons do not have a Git remote attached.
 
+### Where is PathPlanner?
+
+The PathPlanner tab is hidden until PathPlanner supports WPILib 2027. The files
+in your project are untouched.
+
 ### Where does PathPlanner save changes?
 
 PathPlanner writes to `src/main/deploy/pathplanner/` in the current project.
@@ -38,9 +43,10 @@ the same behavior as the desktop PathPlanner app.
 
 ### What WPILib and Java version does CodeRunner use?
 
-The bundled robot starter uses **GradleRIO 2026.2.1** and Temurin **17.0.15**
-for Gradle, project compilation, and simulation. The editor includes the
-**wpilibsuite.vscode-wpilib 2026.1.1** extension. Students do not need Java or
+CodeRunner supports **WPILib 2027** projects only. The bundled robot starter uses
+**GradleRIO 2027.1-1.0-beta** and Temurin **25.0.5.1**, and the editor includes the
+**wpilibsuite.vscode-wpilib 2027.1.1-beta-1** extension. To keep running 2026
+projects, [stay on a 2026 release](../deploying/local.md#staying-on-wpilib-2026). Students do not need Java or
 VS Code installed on their own devices.
 
 ### Can I build, debug, or start a simulation from the WPILib extension?
@@ -50,7 +56,7 @@ or **Build** from the **▾** beside the main button, then click the button to r
 that mode. The extension's commands may work technically, but do not use them
 in CodeRunner. The Driver Station uses CodeRunner's supported headless
 simulation path and connects the controls and telemetry. When robot code and
-communications are ready, choose a mode and click **Enable**.
+communications are ready, choose a mode and op mode and click **Enable**.
 
 ### Do students need accounts? What if I just want to try it?
 

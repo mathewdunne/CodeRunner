@@ -157,6 +157,14 @@ host ports for workspace containers, so exhaustion here means
 
 ---
 
+## Start fails with "this is a WPILib 2026 project"
+
+**Cause.** The project's `build.gradle` uses the 2026 GradleRIO plugin. This
+version of CodeRunner supports WPILib 2027 projects only.
+
+**Fix.** [Convert the project](../lessons/team-import.md#wpilib-2027-is-required),
+load a 2027 lesson, or [stay on a 2026 release](../deploying/local.md#staying-on-wpilib-2026).
+
 ## PathPlanner does not load or misses external edits
 
 **PathPlanner shows a 503.** Its web artifact is missing. In a source checkout,

@@ -78,19 +78,26 @@ async function verifyPatchFiles(): Promise<void> {
 	}
 }
 
+/** The bundles live under a per-build directory named in build.json. */
+async function stagedBundlesPath(): Promise<string> {
+	const { buildId } = JSON.parse(
+		await readFile(resolve(distDir, "build.json"), "utf8"),
+	);
+	return `v/${buildId}/bundles`;
+}
+
 async function verifyStagedBundle(): Promise<void> {
 	assert(
 		await exists(resolve(distDir, "index.html")),
 		"dist/advantagescope/index.html is missing. Run bun run build:ascope.",
 	);
-	assert(
-		await exists(resolve(distDir, "bundles", "main.js")),
-		"dist/advantagescope/bundles/main.js is missing. Run bun run build:ascope.",
-	);
-	assert(
-		await exists(resolve(distDir, "bundles", "hub.js")),
-		"dist/advantagescope/bundles/hub.js is missing. Run bun run build:ascope.",
-	);
+	const bundlesPath = await stagedBundlesPath();
+	for (const file of ["main.js", "hub.js", "wpilogIndexer.wasm"]) {
+		assert(
+			await exists(resolve(distDir, bundlesPath, file)),
+			`dist/advantagescope/${bundlesPath}/${file} is missing. Run bun run build:ascope.`,
+		);
+	}
 
 	const indexHtml = await readFile(resolve(distDir, "index.html"), "utf8");
 	assert(
@@ -99,11 +106,11 @@ async function verifyStagedBundle(): Promise<void> {
 	);
 
 	const mainBundle = await readFile(
-		resolve(distDir, "bundles", "main.js"),
+		resolve(distDir, bundlesPath, "main.js"),
 		"utf8",
 	);
 	const hubBundle = await readFile(
-		resolve(distDir, "bundles", "hub.js"),
+		resolve(distDir, bundlesPath, "hub.js"),
 		"utf8",
 	);
 	assert(
@@ -164,13 +171,9 @@ async function verifyScopeServing(): Promise<void> {
 			"/scope/ did not serve HTML.",
 		);
 
-		const main = await app.fetch(
-			new Request("http://localhost/scope/bundles/main.js"),
-		);
-		assert(
-			main.status === 200,
-			`/scope/bundles/main.js returned ${main.status}.`,
-		);
+		const mainPath = `/scope/${await stagedBundlesPath()}/main.js`;
+		const main = await app.fetch(new Request(`http://localhost${mainPath}`));
+		assert(main.status === 200, `${mainPath} returned ${main.status}.`);
 		assert(
 			(main.headers.get("content-type") ?? "").includes("text/javascript"),
 			"main.js content type is wrong.",
@@ -184,18 +187,6 @@ async function verifyScopeServing(): Promise<void> {
 		assert(
 			manifest !== null && typeof manifest === "object",
 			"/scope/assets did not return an asset manifest.",
-		);
-
-		const redirect = await app.fetch(
-			new Request("http://localhost/scope/www/www/textures/example.png"),
-		);
-		assert(
-			redirect.status === 302,
-			`/scope/www/www/* redirect returned ${redirect.status}.`,
-		);
-		assert(
-			redirect.headers.get("location") === "/scope/www/textures/example.png",
-			"/scope/www/www/* redirect target is wrong.",
 		);
 	} finally {
 		app.close();

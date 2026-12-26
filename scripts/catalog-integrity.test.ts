@@ -61,13 +61,39 @@ describe("bundled lesson catalog", () => {
 			expectCatalogFile(
 				"modules/robot-starter/gradle/wrapper/gradle-wrapper.jar",
 			),
-			expectCatalogFile(
-				"modules/robot-starter/vendordeps/WPILibNewCommands.json",
-			),
+			expectCatalogFile("modules/robot-starter/vendordeps/CommandsV3.json"),
 			expectCatalogFile("modules/robot-starter/README.md"),
 			expectCatalogFile(
-				"modules/robot-starter/src/main/java/frc/robot/Robot.java",
+				"modules/robot-starter/src/main/java/first/robot/Robot.java",
 			),
 		]);
+	});
+
+	test("robot-starter pins the WPILib 2027 toolchain", async () => {
+		const root = resolve(catalogRoot, "modules/robot-starter");
+		const read = (path: string) => Bun.file(resolve(root, path)).text();
+
+		const build = await read("build.gradle");
+		expect(build).toContain(
+			'id "org.wpilib.GradleRIO" version "2027.1-1.0-beta"',
+		);
+		expect(build).toContain("sourceCompatibility = JavaVersion.VERSION_25");
+		expect(await read("gradle/wrapper/gradle-wrapper.properties")).toContain(
+			"gradle-9.4.1-bin.zip",
+		);
+
+		expect((await readdir(resolve(root, "vendordeps"))).sort()).toEqual([
+			"AdvantageKit.json",
+			"CommandsV3.json",
+		]);
+		expect(JSON.parse(await read("vendordeps/AdvantageKit.json")).version).toBe(
+			"27.0.0-beta-1",
+		);
+
+		const files = await readdir(root, { recursive: true });
+		for (const file of files) {
+			if (!/\.(java|gradle|json|md)$/u.test(file)) continue;
+			expect(await read(file)).not.toContain("edu.wpi.first");
+		}
 	});
 });

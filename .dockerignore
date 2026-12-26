@@ -3,13 +3,13 @@
 #   containers/control/Dockerfile needs package.json, bun.lock, tsconfig*,
 #     apps/, packages/, scripts/, catalog/, vendor/, patches/, and the
 #     submodule gitdir .git/modules/vendor/AdvantageScope (for the
-#     AdvantageScope patch/symlink steps).
+#     AdvantageScope patch step).
 
 # Git metadata, except the AdvantageScope submodule gitdir.
 .git
 !.git/modules/vendor/AdvantageScope
 # ...but only the parts the AdvantageScope build reads (HEAD, config, index,
-# refs, objects; build-ascope-lite.ts lists symlinks with `git ls-files`). The
+# refs, objects; apply-ascope-patches.ts runs `git apply` there). The
 # rest changes without the code changing (reflogs on every checkout,
 # FETCH_HEAD, editor/GUI tool folders) and would invalidate the cached wasm
 # compile. scripts/image.ts usually skips that stage entirely by reusing a

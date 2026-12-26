@@ -38,33 +38,24 @@ Code*, *Debug Robot Code*, or *Build Robot Code* commands in CodeRunner.
 
 ![The Driver Station ready to enable, with Comms and Robot Code green](../website/static/img/screenshots/using-coderunner-ready.png)
 
-3. Select **Teleop**, **Auto**, or **Test**, then click **Enable**.
-4. Click **Stop** when you are finished, or **Restart** to stop the code and re-run with any changes you've made.
+3. Select **Teleop**, **Auto**, or **Utility**. If the robot code defines op
+   modes, also pick one under **Op mode**. A mode's only op mode is picked for
+   you, and your last pick is kept when you restart the code.
+4. Click **Enable**. If the button is off, hover over it to see why.
+5. Click **Stop** when you are finished, or **Restart** to stop the code and re-run with any changes you've made.
 
 Build output and robot output appear in the **Console** tab. Use the top-bar
-**AdvantageScope**, **PathPlanner** and **Preview** tabs to switch the tool
+**AdvantageScope** and **Preview** tabs to switch the tool
 beside the editor. AdvantageScope opens by default, and switching tabs does not
-reload any of them.
+reload either of them.
 
 Drag the dividers to resize panes. Use the caret buttons or **User menu → Layout**
 to change the layout.
 
 ## PathPlanner
 
-For robot lessons and imported projects, the **PathPlanner** tab opens the path
-editor. For path and auto editing basics, see the
-[official PathPlanner guide](https://pathplanner.dev/gui-editing-paths-and-autos.html).
-
-![Pathplanner open alongside the editor, with a path being edited](../website/static/img/screenshots/pathplanner-overview.png)
-
-PathPlanner writes to `src/main/deploy/pathplanner/**` in the current project.
-Files under `src/main/deploy/choreo/**` are visible but read-only.
-If you edit a PathPlanner file directly in VSCodium, refresh the CodeRunner page
-before looking for that change in PathPlanner. Switching or resetting the
-project reloads PathPlanner with the new project's files.
-
-PathPlanner robot telemetry and hot reload are not connected. Use AdvantageScope
-for simulated robot telemetry.
+The PathPlanner tab is hidden until PathPlanner supports WPILib 2027. Files under
+`src/main/deploy/pathplanner/**` stay in your project.
 
 ## Preview
 
@@ -86,6 +77,6 @@ The top bar still offers a **Preview** button for instructions and reports.
 ## Explore more
 
 While a robot simulation is running, explore the Driver Station's **Auto** and
-**Controls** tabs. **Auto** appears when the robot code publishes an autonomous
-chooser; **Controls** lets you select a gamepad or keyboard input to control the
+**Controls** tabs. **Auto** appears when the robot code publishes a chooser
+(`Selectable`); **Controls** lets you select a gamepad or keyboard input to control the
 simulation.

@@ -15,7 +15,7 @@ interface AutoPanelProps {
 	onSelectAuto: (patch: AutoChooserPatch) => void;
 }
 
-const DEFAULT_CHOOSER_KEY = "SmartDashboard/Auto Choices";
+const DEFAULT_CHOOSER_KEY = "Tunables/Auto Choices";
 
 function preferredChooser(
 	choosers: AutoChooser[],

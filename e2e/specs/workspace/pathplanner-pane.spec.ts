@@ -59,6 +59,10 @@ function pathplannerTab(page: Page) {
 	return page.getByRole("tab", { name: "PathPlanner" });
 }
 
+// The tab is hidden while PATHPLANNER_ENABLED (apps/web/src/lib/features.ts) is
+// off. Remove this line when it is turned back on.
+test.skip(true, "PathPlanner is hidden until it supports WPILib 2027");
+
 test("AdvantageScope is selected first, with PathPlanner mounted but hidden", async ({
 	page,
 	app,

@@ -1,10 +1,10 @@
 import type { DsMode } from "@/lib/contracts";
 import { cn } from "@/lib/utils";
 
-const MODE_LABELS: Record<DsMode, string> = {
+export const MODE_LABELS: Record<DsMode, string> = {
 	teleop: "Teleop",
 	auto: "Auto",
-	test: "Test",
+	utility: "Utility",
 };
 
 const MODE_CLASSES: Record<DsMode, { active: string }> = {
@@ -14,7 +14,7 @@ const MODE_CLASSES: Record<DsMode, { active: string }> = {
 	auto: {
 		active: "border-orange-400/60 bg-orange-500/20 text-orange-100",
 	},
-	test: {
+	utility: {
 		active: "border-purple-400/60 bg-purple-500/20 text-purple-100",
 	},
 };

@@ -3,8 +3,11 @@ import type {
 	BridgeConnection,
 	DriverStationPatch,
 	DsMode,
+	EnableBlockedReason,
+	OpMode,
 	WorkspaceId,
 } from "@frc-coderunner/contracts";
+import { opModeSchema } from "@frc-coderunner/contracts";
 import { getLogger } from "./logging";
 import { type BridgeEntryBase, ReconnectingWsBridge } from "./ws-bridge";
 
@@ -19,6 +22,8 @@ type HalSimMessage = {
 export type DriverStationState = {
 	enabled: boolean;
 	mode: DsMode;
+	opModes: OpMode[];
+	opModeId: string | null;
 	eStopped: boolean;
 	alliance: AllianceStation;
 };
@@ -36,6 +41,8 @@ export type HalSimWebSocketFactory = (url: string) => WebSocket;
 
 type BridgeEntry = HalSimBridgeSnapshot &
 	BridgeEntryBase<WorkspaceId> & {
+		/** The last op mode picked in each mode, kept across robot restarts. */
+		opModePicks: Partial<Record<DsMode, string>>;
 		reconnectTimer: ReturnType<typeof setTimeout> | null;
 		reconnectBackoffMs: number;
 		shouldReconnect: boolean;
@@ -54,6 +61,19 @@ export class HalSimBridgeUnavailableError extends Error {
 	}
 }
 
+export class OpModeRequiredError extends Error {
+	readonly status = 409;
+
+	constructor(reason: EnableBlockedReason) {
+		super(
+			reason === "select-op-mode"
+				? "Select an op mode before enabling."
+				: "This robot has no op modes for the current mode.",
+		);
+		this.name = "OpModeRequiredError";
+	}
+}
+
 const DRIVER_STATION_TYPE = "DriverStation";
 const JOYSTICK_TYPE = "Joystick";
 const DEFAULT_BACKOFF_MS = 500;
@@ -68,6 +88,8 @@ export type JoystickWireState = {
 const DEFAULT_DRIVER_STATION: DriverStationState = {
 	enabled: false,
 	mode: "teleop",
+	opModes: [],
+	opModeId: null,
 	eStopped: false,
 	alliance: "blue1",
 };
@@ -94,15 +116,55 @@ function parseStation(value: unknown): AllianceStation {
 	return "blue1";
 }
 
-function parseDsMode(
-	autonomous: unknown,
-	test: unknown,
-	current: DsMode,
-): DsMode {
-	if (test === true) return "test";
-	if (autonomous === true) return "auto";
-	if (autonomous === false && test === false) return "teleop";
-	return current;
+/** WPILib's RobotMode numbers. 0 means "none chosen", which we never send. */
+const ROBOT_MODE_VALUES: Record<DsMode, number> = {
+	auto: 1,
+	teleop: 2,
+	utility: 3,
+};
+
+function parseOpModes(value: unknown): OpMode[] {
+	if (!Array.isArray(value)) return [];
+	return value.flatMap((option) => {
+		const mode = (Object.keys(ROBOT_MODE_VALUES) as DsMode[]).find(
+			(candidate) => ROBOT_MODE_VALUES[candidate] === option?.robotMode,
+		);
+		const parsed = opModeSchema.safeParse({ ...option, mode });
+		return parsed.success ? [parsed.data] : [];
+	});
+}
+
+/** The pick for this mode if the robot still offers it, else the only option. */
+function resolveOpMode(
+	mode: DsMode,
+	opModes: OpMode[],
+	pick: string | undefined,
+): string | null {
+	const options = opModes.filter((option) => option.mode === mode);
+	if (options.some((option) => option.id === pick)) return pick ?? null;
+	return options.length === 1 ? (options[0]?.id ?? null) : null;
+}
+
+/**
+ * A robot with op modes silently does nothing when it is enabled without one,
+ * so enabling is refused instead. Robots that list none (TimedRobot) don't
+ * need one.
+ */
+export function enableBlockedReason(
+	state: Pick<DriverStationState, "mode" | "opModes" | "opModeId">,
+): EnableBlockedReason | null {
+	if (state.opModes.length === 0 || state.opModeId !== null) return null;
+	return state.opModes.some((option) => option.mode === state.mode)
+		? "select-op-mode"
+		: "no-op-modes";
+}
+
+/** Mode and op mode always travel together so the robot never sees a mismatch. */
+function modeFields(state: DriverStationState): Record<string, unknown> {
+	return {
+		">robotMode": ROBOT_MODE_VALUES[state.mode],
+		">opMode": state.opModeId ?? "",
+	};
 }
 
 function readDsField(
@@ -155,6 +217,7 @@ export class HalSimBridge extends ReconnectingWsBridge<
 			reconnectTimer: null,
 			reconnectBackoffMs: DEFAULT_BACKOFF_MS,
 			shouldReconnect: true,
+			opModePicks: {},
 		};
 	}
 
@@ -205,19 +268,34 @@ export class HalSimBridge extends ReconnectingWsBridge<
 		}
 
 		const next = { ...entry.driverStation };
-		const modeChanged = patch.mode !== undefined && patch.mode !== next.mode;
-		if (modeChanged && next.enabled) {
-			this.sendDs(entry, { ">enabled": false, ">new_data": true });
-			next.enabled = false;
+		const picks = { ...entry.opModePicks };
+		next.mode = patch.mode ?? next.mode;
+		if (patch.opModeId !== undefined) {
+			const available = next.opModes.some(
+				(option) => option.id === patch.opModeId && option.mode === next.mode,
+			);
+			if (!available) {
+				throw new Error("That op mode is not available in the current mode.");
+			}
+			picks[next.mode] = patch.opModeId;
+		}
+		next.opModeId = resolveOpMode(next.mode, next.opModes, picks[next.mode]);
+
+		const blocked = enableBlockedReason(next);
+		if (patch.enabled && blocked) {
+			throw new OpModeRequiredError(blocked);
 		}
 
-		if (patch.mode !== undefined) {
-			next.mode = patch.mode;
-			this.sendDs(entry, {
-				">autonomous": patch.mode === "auto",
-				">test": patch.mode === "test",
-				">new_data": true,
-			});
+		entry.opModePicks = picks;
+		if (
+			next.mode !== entry.driverStation.mode ||
+			next.opModeId !== entry.driverStation.opModeId
+		) {
+			if (next.enabled) {
+				this.sendDs(entry, { ">enabled": false, ">new_data": true });
+				next.enabled = false;
+			}
+			this.sendDs(entry, { ...modeFields(next), ">new_data": true });
 		}
 
 		if (patch.alliance !== undefined) {
@@ -244,8 +322,7 @@ export class HalSimBridge extends ReconnectingWsBridge<
 			next.enabled = patch.enabled && !next.eStopped;
 			this.sendDs(entry, {
 				">enabled": next.enabled,
-				">autonomous": next.mode === "auto",
-				">test": next.mode === "test",
+				...modeFields(next),
 				">new_data": true,
 			});
 		}
@@ -327,6 +404,12 @@ export class HalSimBridge extends ReconnectingWsBridge<
 			clearTimeout(entry.reconnectTimer);
 			entry.reconnectTimer = null;
 		}
+		// The next robot program lists its own op modes.
+		entry.driverStation = {
+			...entry.driverStation,
+			opModes: [],
+			opModeId: null,
+		};
 		super.disconnect(workspaceId);
 	}
 
@@ -343,7 +426,12 @@ export class HalSimBridge extends ReconnectingWsBridge<
 		entry.stale = false;
 		entry.error = null;
 		entry.reconnectBackoffMs = DEFAULT_BACKOFF_MS;
-		this.sendDs(entry, { ">ds": true, ">fms": false, ">new_data": true });
+		this.sendDs(entry, {
+			">ds": true,
+			">fms": false,
+			...modeFields(entry.driverStation),
+			">new_data": true,
+		});
 	}
 
 	protected onSocketMessage(entry: BridgeEntry, data: unknown): void {
@@ -421,11 +509,6 @@ export class HalSimBridge extends ReconnectingWsBridge<
 		if (typeof enabledValue === "boolean") {
 			next.enabled = enabledValue;
 		}
-		const auto = readDsField(data, "autonomous");
-		const test = readDsField(data, "test");
-		if (typeof auto === "boolean" || typeof test === "boolean") {
-			next.mode = parseDsMode(auto, test, next.mode);
-		}
 		const eStopValue = readDsField(data, "estop", "eStop");
 		if (typeof eStopValue === "boolean") {
 			next.eStopped = eStopValue;
@@ -436,6 +519,26 @@ export class HalSimBridge extends ReconnectingWsBridge<
 		const stationValue = readDsField(data, "station", "allianceStationId");
 		if (stationValue !== undefined) {
 			next.alliance = parseStation(stationValue);
+		}
+
+		// The mode is ours to set, so what the robot reports for it is ignored. Its
+		// list of op modes is the one thing only it knows.
+		const opModes = readDsField(data, "opModes");
+		if (opModes !== undefined) {
+			next.opModes = parseOpModes(opModes);
+			next.opModeId = resolveOpMode(
+				next.mode,
+				next.opModes,
+				entry.opModePicks[next.mode],
+			);
+			const changed = next.opModeId !== entry.driverStation.opModeId;
+			if (next.enabled && (changed || enableBlockedReason(next) !== null)) {
+				this.sendDs(entry, { ">enabled": false, ">new_data": true });
+				next.enabled = false;
+			}
+			if (changed) {
+				this.sendDs(entry, { ...modeFields(next), ">new_data": true });
+			}
 		}
 
 		entry.driverStation = next;

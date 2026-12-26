@@ -3,6 +3,11 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
+import {
+	enableBlockedReason,
+	HalSimBridge,
+} from "../../../apps/control/src/halsim";
+import { dockerRunScript } from "../../../apps/control/src/runs";
 
 const repoRoot = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const dockerPath = process.env.FRC_DOCKER_PATH ?? "docker";
@@ -68,6 +73,10 @@ async function waitFor<T>(
 	);
 }
 
+/**
+ * `initialMachineSettings` also makes the home folder look like one left behind
+ * by an older image: a Gradle cache with no CodeRunner stamp.
+ */
 async function startWorkspace(
 	moduleId: string,
 	initialMachineSettings?: Record<string, unknown>,
@@ -82,11 +91,12 @@ async function startWorkspace(
 	await Promise.all([
 		rm(join(project, "build"), { force: true, recursive: true }),
 		rm(join(project, ".gradle"), { force: true, recursive: true }),
-		rm(join(project, "src/main/java/frc/robot/BuildConstants.java"), {
+		rm(join(project, "src/main/java/first/robot/BuildConstants.java"), {
 			force: true,
 		}),
 	]);
 	if (initialMachineSettings) {
+		await mkdir(join(config, ".gradle/caches/8.11"), { recursive: true });
 		const machineSettingsDirectory = join(config, "data/Machine");
 		await mkdir(machineSettingsDirectory, { recursive: true });
 		await writeFile(
@@ -183,6 +193,36 @@ async function openJavaFile(
 	}
 }
 
+/**
+ * Types `Logger.` in a comment-free spot of the open Robot.java, expects
+ * `member` in the suggestions, then undoes the edit.
+ */
+async function expectCompletion(page: Page, member: string) {
+	await goToText(page, "counter++;");
+	await page.keyboard.press("End");
+	// The popup only renders the first few matches, so narrow it to the member.
+	const typed = `Logger.${member.slice(0, 6)}`;
+	await page.keyboard.type(typed, { delay: 50 });
+	const suggestions = page.locator(".suggest-widget");
+	await expect(suggestions).toContainText(member, { timeout: 60_000 });
+	await page.keyboard.press("Escape");
+	for (let i = 0; i < typed.length; i += 1) {
+		await page.keyboard.press("Backspace");
+	}
+	await page.keyboard.press("Control+S");
+}
+
+/** Moves the editor cursor to the first match of `text`. */
+async function goToText(page: Page, text: string) {
+	await page.locator(".monaco-editor .view-lines").first().click();
+	await page.keyboard.press("Control+Home");
+	await page.keyboard.press("Control+F");
+	await page.keyboard.press("Control+A");
+	await page.keyboard.type(text);
+	await page.keyboard.press("Enter");
+	await page.keyboard.press("Escape");
+}
+
 async function runCommand(page: Page, label: string) {
 	await page.keyboard.press("Control+Shift+P");
 	const palette = page.locator(".quick-input-widget");
@@ -247,7 +287,7 @@ async function wpilibBuildEvidence(name: string): Promise<string> {
 				name,
 				"bash",
 				"-lc",
-				"cat /config/wpilib/2026/logs/wpilibtoollog.txt 2>/dev/null || true; find /config/.gradle/daemon -type f -name '*.out.log' -exec cat {} + 2>/dev/null || true; test -f /workspace/project/build/classes/java/main/frc/robot/Main.class && echo CODERUNNER_ROBOT_CLASS_PRESENT || true; pgrep -af '[o]rg.gradle.wrapper.GradleWrapperMain build' >/dev/null || echo CODERUNNER_WPILIB_BUILD_IDLE",
+				"cat /config/.local/state/VSCodium/*/exthost*/wpilibsuite.vscode-wpilib/WPILib.log 2>/dev/null || true; find /config/.gradle/daemon -type f -name '*.out.log' -exec cat {} + 2>/dev/null || true; test -f /workspace/project/build/classes/java/main/first/Main.class && echo CODERUNNER_ROBOT_CLASS_PRESENT || true; pgrep -af '[o]rg.gradle.wrapper.GradleWrapperMain build' >/dev/null || echo CODERUNNER_WPILIB_BUILD_IDLE",
 			],
 			{ allowFailure: true },
 		)
@@ -256,13 +296,13 @@ async function wpilibBuildEvidence(name: string): Promise<string> {
 
 async function waitForWpilibEditorBuild(name: string): Promise<string> {
 	return waitFor(
-		"WPILib editor Java 17 build",
+		"WPILib editor Java 25 build",
 		() => wpilibBuildEvidence(name),
 		(evidence) =>
-			/_commandLine.*\.\/gradlew build.*org\.gradle\.java\.home=\\?"\/usr\/lib\/jvm\/jdk-17\\?"/.test(
+			/_commandLine.*\.\/gradlew build.*org\.gradle\.java\.home=\\?"\/usr\/lib\/jvm\/jdk-25\\?"/.test(
 				evidence,
 			) &&
-			/javaHome=\/usr\/lib\/jvm\/jdk-17[^,]*/.test(evidence) &&
+			/javaHome=\/usr\/lib\/jvm\/jdk-25[^,]*/.test(evidence) &&
 			evidence.includes("BUILD SUCCESSFUL") &&
 			evidence.includes("CODERUNNER_ROBOT_CLASS_PRESENT") &&
 			evidence.includes("CODERUNNER_WPILIB_BUILD_IDLE"),
@@ -270,10 +310,100 @@ async function waitForWpilibEditorBuild(name: string): Promise<string> {
 	);
 }
 
+/** The command the control plane uses for Run. */
+function runArgs(name: string): string[] {
+	return [
+		"exec",
+		"--user",
+		"abc",
+		"--env",
+		"HOME=/config",
+		name,
+		"bash",
+		"-lc",
+		dockerRunScript("run"),
+	];
+}
+
+/**
+ * Runs the starter the way the control plane does and drives it through the
+ * real HALSim bridge: logs stream, op modes appear, enabling starts one.
+ */
+async function expectRobotRuns(workspace: WorkspaceContainer) {
+	const port = (
+		await docker(["port", workspace.name, "3300/tcp"])
+	).stdout.trim();
+	const url = `ws://${port}/wpilibws`;
+	const id = "ws_0123456789abcdef0123456789abcdef" as const;
+	const bridge = new HalSimBridge();
+	const run = Bun.spawn([dockerPath, ...runArgs(workspace.name)], {
+		stdout: "pipe",
+		stderr: "pipe",
+	});
+	let streamed = "";
+	void (async () => {
+		const decoder = new TextDecoder();
+		for await (const chunk of run.stdout) streamed += decoder.decode(chunk);
+	})();
+	try {
+		await waitFor(
+			"streamed robot startup",
+			async () => streamed,
+			(log) => log.includes("Robot program startup complete"),
+			180_000,
+		);
+		expect(streamed).toContain("BUILD SUCCESSFUL");
+
+		bridge.ensureConnected(id, url);
+		const state = await waitFor(
+			"op modes",
+			async () => bridge.getSnapshot(id).driverStation,
+			(ds) => ds.opModes.length > 0,
+			15_000,
+		);
+		expect(state.opModes.map((opMode) => opMode.name).sort()).toEqual([
+			"Drive Teleop",
+			"Example Auto",
+		]);
+		expect(
+			enableBlockedReason({ ...state, mode: "utility", opModeId: null }),
+		).toBe("no-op-modes");
+		expect(() =>
+			bridge.applyDriverStationPatch(id, url, {
+				mode: "utility",
+				enabled: true,
+			}),
+		).toThrow("no op modes");
+		bridge.applyDriverStationPatch(id, url, { mode: "auto", enabled: true });
+		await waitFor(
+			"op mode start",
+			async () => streamed,
+			(log) => log.includes("Starting OpMode Example Auto"),
+			15_000,
+		);
+	} finally {
+		bridge.close();
+		await docker(
+			[
+				"exec",
+				"--user",
+				"abc",
+				"--env",
+				"HOME=/config",
+				workspace.name,
+				"/usr/local/bin/stop-sim.sh",
+			],
+			{ allowFailure: true },
+		);
+	}
+	// The streaming command must end once the robot has stopped.
+	expect(await Promise.race([run.exited, Bun.sleep(15_000)])).toBeDefined();
+}
+
 test.describe("real workspace Java tooling", () => {
 	test.describe.configure({ mode: "serial" });
 
-	test("runs plain Java and imports/builds/simulates a Java 17 robot", async ({
+	test("runs plain Java and imports/builds/simulates a Java 25 robot", async ({
 		page,
 	}) => {
 		test.setTimeout(600_000);
@@ -293,9 +423,8 @@ test.describe("real workspace Java tooling", () => {
 				"ps -eo args= | grep '[o]rg.eclipse.jdt.ls.core'",
 			]);
 			expect(jdtProcess.stdout).toMatch(
-				/\/usr\/lib\/jvm\/jdk-21(?:[.0-9+_-]+)?\/bin\/java/,
+				/\/usr\/lib\/jvm\/jdk-25(?:[.0-9+_-]+)?\/bin\/java/,
 			);
-			expect(jdtProcess.stdout).not.toContain("/usr/lib/jvm/jdk-17");
 			console.log("[java-smoke] Java ready; launching Run Main");
 			await page.keyboard.press("F5");
 			await waitFor(
@@ -335,12 +464,17 @@ test.describe("real workspace Java tooling", () => {
 			console.log("[java-smoke] starting robot-starter workspace");
 			robotWorkspace = await startWorkspace("robot-starter", {
 				"java.jdt.ls.java.home": "/usr/lib/jvm/jdk-21",
+				"java.import.gradle.java.home": "/usr/lib/jvm/jdk-17",
+				"java.configuration.runtimes": [
+					{ name: "JavaSE-17", path: "/usr/lib/jvm/jdk-17", default: true },
+					{ name: "JavaSE-21", path: "/usr/lib/jvm/jdk-21" },
+				],
 				"student.preserved.setting": true,
 			});
 			await openJavaFile(
 				page,
 				robotWorkspace,
-				"src/main/java/frc/robot/Robot.java",
+				"src/main/java/first/robot/Robot.java",
 				false,
 				true,
 			);
@@ -357,20 +491,34 @@ test.describe("real workspace Java tooling", () => {
 				).stdout,
 			);
 			expect(migratedSettings["java.jdt.ls.java.home"]).toBeUndefined();
+			expect(migratedSettings["java.import.gradle.java.home"]).toBe(
+				"/usr/lib/jvm/jdk-25",
+			);
 			expect(migratedSettings["student.preserved.setting"]).toBe(true);
+			const staleCache = await docker(
+				[
+					"exec",
+					robotWorkspace.name,
+					"test",
+					"-e",
+					"/config/.gradle/caches/8.11",
+				],
+				{ allowFailure: true },
+			);
+			expect(staleCache.exitCode).not.toBe(0);
+
+			console.log("[java-smoke] checking completion on a WPILib type");
+			await expectCompletion(page, "recordOutput");
 			console.log(
 				"[java-smoke] Gradle import complete; running WPILib: Build Robot Code",
 			);
 			await runCommand(page, "WPILib: Build Robot Code");
 			const build = await waitForWpilibEditorBuild(robotWorkspace.name);
-			expect(build).not.toContain(
-				'-Dorg.gradle.java.home=\\"/usr/lib/jvm/jdk-21\\"',
-			);
 			expect(build).not.toContain("BUILD FAILED");
 			expect(build).not.toMatch(/google-java-format.*found problem/i);
 			expect(build).not.toContain("NoSuchMethodError");
 			console.log(
-				"[java-smoke] WPILib editor build succeeded on Java 17; starting simulation",
+				"[java-smoke] WPILib editor build succeeded on Java 25; starting simulation",
 			);
 
 			const classVersion = await docker([
@@ -378,43 +526,16 @@ test.describe("real workspace Java tooling", () => {
 				robotWorkspace.name,
 				"bash",
 				"-lc",
-				"/usr/lib/jvm/jdk-17/bin/javap -verbose /workspace/project/build/classes/java/main/frc/robot/Main.class | grep 'major version'",
+				"javap -verbose /workspace/project/build/classes/java/main/first/Main.class | grep 'major version'",
 			]);
-			expect(classVersion.stdout).toContain("major version: 61");
+			expect(classVersion.stdout).toContain("major version: 69");
 
-			await docker([
-				"exec",
-				"--user",
-				"abc",
-				"--env",
-				"HOME=/config",
-				robotWorkspace.name,
-				"/usr/local/bin/start-sim.sh",
-			]);
-			const simulationLog = await waitFor(
-				"robot simulation startup",
-				async () =>
-					(
-						await docker(
-							["exec", robotWorkspace.name, "cat", "/config/sim.log"],
-							{ allowFailure: true },
-						)
-					).stdout,
-				(log) => /HALSim|NT4|NetworkTables/i.test(log),
-				180_000,
-			);
-			expect(simulationLog).toContain("BUILD SUCCESSFUL");
-			console.log("[java-smoke] simulation started; stopping it");
-			await docker([
-				"exec",
-				"--user",
-				"abc",
-				"--env",
-				"HOME=/config",
-				robotWorkspace.name,
-				"/usr/local/bin/stop-sim.sh",
-			]);
+			await expectRobotRuns(robotWorkspace);
+			console.log("[java-smoke] robot ran and stopped");
 
+			// counter++ runs every loop, so Debug has to stop there.
+			await goToText(page, "counter++;");
+			await page.keyboard.press("F9");
 			console.log(
 				"[java-smoke] starting a Debug run; coderunner-debug should attach",
 			);
@@ -447,6 +568,9 @@ test.describe("real workspace Java tooling", () => {
 			);
 			expect(debugLog).not.toMatch(/ERROR: JDWP|transport error/);
 			await expect(page.locator(".debug-toolbar")).toBeVisible();
+			await expect(page.getByText("Paused on breakpoint").first()).toBeVisible({
+				timeout: 30_000,
+			});
 			await docker([
 				"exec",
 				"--user",
@@ -456,6 +580,41 @@ test.describe("real workspace Java tooling", () => {
 				robotWorkspace.name,
 				"/usr/local/bin/stop-sim.sh",
 			]);
+
+			// Its webview only loads with the right VS Code CDN revision.
+			console.log("[java-smoke] opening WPILib Vendor Dependencies");
+			await page
+				.getByRole("tab", { name: "WPILib Vendor Dependencies" })
+				.click();
+			await expect
+				.poll(
+					async () => {
+						const texts = await Promise.all(
+							page.frames().map((frame) =>
+								frame
+									.locator("body")
+									.innerText()
+									.catch(() => ""),
+							),
+						);
+						return texts.join("\n");
+					},
+					{ timeout: 60_000 },
+				)
+				.toMatch(/AdvantageKit/);
+
+			console.log("[java-smoke] running a WPILib 2026 project");
+			await writeFile(
+				join(robotWorkspace.root, "project/build.gradle"),
+				'plugins {\n    id "edu.wpi.first.GradleRIO" version "2026.2.1"\n}\n',
+			);
+			const oldProject = await docker(runArgs(robotWorkspace.name), {
+				allowFailure: true,
+			});
+			expect(oldProject.exitCode).toBe(1);
+			expect(oldProject.stdout).toContain(
+				"BUILD FAILED: this is a WPILib 2026 project",
+			);
 
 			const robotLogs = await toolingLogs(robotWorkspace.name);
 			expect(robotLogs).not.toMatch(/No delegateCommandHandler/);

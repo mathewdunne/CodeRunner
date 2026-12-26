@@ -86,6 +86,12 @@ describe("simulation API schemas", () => {
 		});
 		expect(driverStationPatchSchema.safeParse({}).success).toBe(false);
 		expect(
+			driverStationPatchSchema.parse({ opModeId: "-9007199254740993" }),
+		).toEqual({ opModeId: "-9007199254740993" });
+		expect(driverStationPatchSchema.safeParse({ opModeId: 5 }).success).toBe(
+			false,
+		);
+		expect(
 			simRunCommandRequestSchema.safeParse({ action: "toggle" }).success,
 		).toBe(false);
 	});
@@ -93,11 +99,11 @@ describe("simulation API schemas", () => {
 	test("parses auto chooser payloads", () => {
 		expect(
 			autoChooserPatchSchema.parse({
-				key: "SmartDashboard/Auto Choices",
+				key: "Tunables/Auto Choices",
 				selected: "Taxi",
 			}),
 		).toEqual({
-			key: "SmartDashboard/Auto Choices",
+			key: "Tunables/Auto Choices",
 			selected: "Taxi",
 		});
 		expect(
@@ -112,8 +118,8 @@ describe("simulation API schemas", () => {
 				},
 				choosers: [
 					{
-						key: "SmartDashboard/Auto Choices",
-						displayKey: "SmartDashboard/Auto Choices",
+						key: "Tunables/Auto Choices",
+						displayKey: "Tunables/Auto Choices",
 						options: ["Taxi", "Score"],
 						default: "Taxi",
 						active: "Score",
@@ -141,10 +147,12 @@ describe("simulation API schemas", () => {
 				driverStation: {
 					enabled: false,
 					mode: "teleop",
+					opModes: [],
+					opModeId: null,
 					eStopped: false,
 					alliance: "red1",
 				},
-				comms: { canEnable: true },
+				comms: { canEnable: true, enableBlockedReason: null },
 				joysticks: {
 					status: "unknown",
 					port: null,

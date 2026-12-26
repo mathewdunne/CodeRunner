@@ -1,3 +1,4 @@
+import type { EnableBlockedReason } from "@/lib/contracts";
 import { cn } from "@/lib/utils";
 
 interface BigButtonProps {
@@ -5,6 +6,7 @@ interface BigButtonProps {
 	tone: "enable" | "disable";
 	active: boolean;
 	disabled?: boolean;
+	title?: string | undefined;
 	onClick: () => void;
 	testId?: string;
 }
@@ -21,6 +23,7 @@ function BigButton({
 	tone,
 	active,
 	disabled = false,
+	title,
 	onClick,
 	testId,
 }: BigButtonProps) {
@@ -29,6 +32,7 @@ function BigButton({
 			type="button"
 			onClick={onClick}
 			disabled={disabled}
+			title={title}
 			data-testid={testId}
 			className={cn(
 				"h-full w-full rounded-lg border text-[14px] font-semibold uppercase tracking-wide transition-all disabled:cursor-not-allowed disabled:opacity-45",
@@ -42,15 +46,22 @@ function BigButton({
 	);
 }
 
+const BLOCKED_TITLES: Record<EnableBlockedReason, string> = {
+	"select-op-mode": "Select an op mode first",
+	"no-op-modes": "This robot has no op modes for the current mode",
+};
+
 interface EnableDisableRowProps {
 	enabled: boolean;
 	canEnable: boolean;
+	blockedReason: EnableBlockedReason | null;
 	onSetEnabled: (enabled: boolean) => void;
 }
 
 export function EnableDisableRow({
 	enabled,
 	canEnable,
+	blockedReason,
 	onSetEnabled,
 }: EnableDisableRowProps) {
 	return (
@@ -64,6 +75,7 @@ export function EnableDisableRow({
 					tone="enable"
 					active={enabled}
 					disabled={enabled || !canEnable}
+					title={blockedReason ? BLOCKED_TITLES[blockedReason] : undefined}
 					onClick={() => onSetEnabled(true)}
 					testId="ds-enable"
 				/>

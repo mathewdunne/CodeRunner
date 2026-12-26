@@ -81,7 +81,7 @@ sim_candidate_pids() {
     [[ -n "${pid:-}" && -n "${args:-}" ]] || continue
     [[ "$pid" != "$$" && "$pid" != "$BASHPID" ]] || continue
     case "$args" in
-      *"org.gradle.wrapper.GradleWrapperMain"*simulate*|*"org.gradle.wrapper.GradleWrapperMain"*"--project-cache-dir $sim_cache_dir "*|*"$project_root/build/libs/"*.jar*)
+      *"org.gradle.wrapper.GradleWrapperMain"*simulate*|*"org.gradle.wrapper.GradleWrapperMain"*"--project-cache-dir $sim_cache_dir "*|*"$project_root/build/install/"*)
         echo "$pid"
         ;;
     esac

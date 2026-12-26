@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { HalSimBridge } from "../halsim";
+import { enableBlockedReason, HalSimBridge } from "../halsim";
 
 class FakeWebSocket {
 	readyState: number = WebSocket.CONNECTING;
@@ -73,8 +73,6 @@ describe("HalSimBridge", () => {
 			device: "",
 			data: {
 				">enabled": true,
-				">autonomous": false,
-				">test": false,
 				">estop": false,
 				">station": "blue2",
 			},
@@ -96,8 +94,7 @@ describe("HalSimBridge", () => {
 			">new_data": true,
 		});
 		expect(messages.at(-1)?.data).toMatchObject({
-			">autonomous": true,
-			">test": false,
+			">robotMode": 1,
 			">new_data": true,
 		});
 		expect(bridge.getSnapshot(workspaceId).driverStation).toMatchObject({
@@ -175,7 +172,7 @@ describe("HalSimBridge", () => {
 		expect(bridge.getSnapshot(workspaceId).driverStation.alliance).toBe("red1");
 	});
 
-	test("enable sends current mode flags so HALSim respects mode after restart", () => {
+	test("enable sends the current mode so HALSim respects mode after restart", () => {
 		const sockets: FakeWebSocket[] = [];
 		const workspaceId = "ws_0123456789abcdef0123456789abcdef";
 		const bridge = new HalSimBridge({
@@ -190,19 +187,17 @@ describe("HalSimBridge", () => {
 		const socket = sockets[0]!;
 		socket.open();
 
-		// Switch to test mode (this disables + sets mode)
-		bridge.applyDriverStationPatch(workspaceId, 34000, { mode: "test" });
+		bridge.applyDriverStationPatch(workspaceId, 34000, { mode: "utility" });
 		socket.sent.length = 0;
 
-		// Now enable — message must include mode flags
+		// Now enable — message must include the mode
 		bridge.applyDriverStationPatch(workspaceId, 34000, { enabled: true });
 		const msg = JSON.parse(socket.sent.at(-1)!) as {
 			data: Record<string, unknown>;
 		};
 		expect(msg.data).toMatchObject({
 			">enabled": true,
-			">autonomous": false,
-			">test": true,
+			">robotMode": 3,
 			">new_data": true,
 		});
 	});
@@ -309,10 +304,29 @@ describe("HalSimBridge", () => {
 		expect(enabledDisable).toBeDefined();
 		expect(bridge.getSnapshot(workspaceId).driverStation.enabled).toBe(false);
 	});
+});
 
-	test("does not collapse TEST to TELEOP on partial mode readback while switching to AUTO", () => {
+describe("HalSimBridge op modes", () => {
+	const workspaceId = "ws_0123456789abcdef0123456789abcdef";
+	// Past 2^53: these lose digits if they ever become JS numbers.
+	const DRIVE = "4611686018427387905";
+	const DEMO = "4611686018427387907";
+	const AUTO = "2305843009213693953";
+	const option = (id: string, name: string, robotMode: number) => ({
+		id,
+		name,
+		group: "",
+		description: "",
+		robotMode,
+	});
+	const twoTeleopsOneAuto = [
+		option(DRIVE, "Drive", 2),
+		option(DEMO, "Demo", 2),
+		option(AUTO, "Taxi", 1),
+	];
+
+	function connect() {
 		const sockets: FakeWebSocket[] = [];
-		const workspaceId = "ws_0123456789abcdef0123456789abcdef";
 		const bridge = new HalSimBridge({
 			webSocketFactory: () => {
 				const socket = new FakeWebSocket();
@@ -320,33 +334,190 @@ describe("HalSimBridge", () => {
 				return socket as unknown as WebSocket;
 			},
 		});
-
-		bridge.ensureConnected(workspaceId, 34000);
-		const socket = sockets[0]!;
-		socket.open();
-		socket.message({
-			type: "DriverStation",
-			device: "",
-			data: {
-				">enabled": false,
-				">autonomous": false,
-				">test": true,
+		const open = () => {
+			bridge.ensureConnected(workspaceId, 34000);
+			sockets.at(-1)!.open();
+		};
+		open();
+		return {
+			bridge,
+			reopen: () => {
+				bridge.disconnect(workspaceId);
+				open();
 			},
-		});
-
-		expect(bridge.getSnapshot(workspaceId).driverStation.mode).toBe("test");
-
-		bridge.applyDriverStationPatch(workspaceId, 34000, { mode: "auto" });
-		expect(bridge.getSnapshot(workspaceId).driverStation.mode).toBe("auto");
-
-		socket.message({
-			type: "DriverStation",
-			device: "",
-			data: {
-				">test": false,
+			patch: (patch: Parameters<HalSimBridge["applyDriverStationPatch"]>[2]) =>
+				bridge.applyDriverStationPatch(workspaceId, 34000, patch).driverStation,
+			report: (data: Record<string, unknown>) =>
+				sockets.at(-1)!.message({ type: "DriverStation", device: "", data }),
+			state: () => bridge.getSnapshot(workspaceId).driverStation,
+			sent: () =>
+				sockets
+					.at(-1)!
+					.sent.map(
+						(raw) =>
+							(JSON.parse(raw) as { data: Record<string, unknown> }).data,
+					),
+			clearSent: () => {
+				sockets.at(-1)!.sent.length = 0;
 			},
-		});
+		};
+	}
 
-		expect(bridge.getSnapshot(workspaceId).driverStation.mode).toBe("auto");
+	test("tells the robot its mode on connect, without the 2026 flags", () => {
+		const ds = connect();
+		expect(ds.sent()).toEqual([
+			{
+				">ds": true,
+				">fms": false,
+				">robotMode": 2,
+				">opMode": "",
+				">new_data": true,
+			},
+		]);
+		ds.patch({ mode: "utility", enabled: true });
+		for (const data of ds.sent()) {
+			expect(data).not.toHaveProperty(">autonomous");
+			expect(data).not.toHaveProperty(">test");
+		}
+	});
+
+	test("keeps its own mode when the robot reports another", () => {
+		const ds = connect();
+		ds.report({ ">robotMode": 0, ">autonomous": false, ">test": false });
+		ds.report({ ">robotMode": 1, ">autonomous": true, ">test": false });
+		expect(ds.state().mode).toBe("teleop");
+	});
+
+	test("reads op modes, keeping big IDs exact and dropping malformed ones", () => {
+		const ds = connect();
+		ds.report({
+			"<opModes": [
+				{
+					id: DRIVE,
+					name: "Drive",
+					group: "Main",
+					description: "Normal driving",
+					robotMode: 2,
+				},
+				{ id: 5, name: "Number ID", robotMode: 2 },
+				option(DEMO, "Unknown mode", 0),
+				null,
+			],
+		});
+		expect(ds.state().opModes).toEqual([
+			{
+				id: DRIVE,
+				name: "Drive",
+				group: "Main",
+				description: "Normal driving",
+				mode: "teleop",
+			},
+		]);
+	});
+
+	test("picks the only op mode in a mode, and waits when there are several", () => {
+		const ds = connect();
+		ds.report({ "<opModes": twoTeleopsOneAuto });
+		expect(ds.state().opModeId).toBeNull();
+		expect(enableBlockedReason(ds.state())).toBe("select-op-mode");
+		ds.clearSent();
+
+		expect(ds.patch({ mode: "auto" }).opModeId).toBe(AUTO);
+		expect(ds.sent()).toEqual([
+			{ ">robotMode": 1, ">opMode": AUTO, ">new_data": true },
+		]);
+		expect(enableBlockedReason(ds.state())).toBeNull();
+
+		ds.clearSent();
+		expect(ds.patch({ mode: "teleop" }).opModeId).toBeNull();
+		expect(ds.sent()).toEqual([
+			{ ">robotMode": 2, ">opMode": "", ">new_data": true },
+		]);
+		ds.patch({ mode: "utility" });
+		expect(enableBlockedReason(ds.state())).toBe("no-op-modes");
+	});
+
+	test("remembers the pick for each mode, including across a robot restart", () => {
+		const ds = connect();
+		ds.report({ "<opModes": twoTeleopsOneAuto });
+		ds.patch({ opModeId: DEMO });
+		ds.patch({ mode: "auto" });
+		expect(ds.patch({ mode: "teleop" }).opModeId).toBe(DEMO);
+
+		ds.reopen();
+		expect(ds.state().opModes).toEqual([]);
+		ds.report({ "<opModes": [] });
+		ds.report({ "<opModes": twoTeleopsOneAuto });
+		expect(ds.state().opModeId).toBe(DEMO);
+		expect(ds.sent().at(-1)).toMatchObject({
+			">robotMode": 2,
+			">opMode": DEMO,
+		});
+	});
+
+	test("clears a pick the restarted robot no longer offers", () => {
+		const ds = connect();
+		ds.report({ "<opModes": twoTeleopsOneAuto });
+		ds.patch({ opModeId: DEMO });
+		ds.reopen();
+		ds.report({
+			"<opModes": [option(DRIVE, "Drive", 2), option("77", "New", 2)],
+		});
+		expect(ds.state().opModeId).toBeNull();
+	});
+
+	test("rejects an op mode that isn't in the current mode", () => {
+		const ds = connect();
+		ds.report({ "<opModes": twoTeleopsOneAuto });
+		ds.clearSent();
+		expect(() => ds.patch({ opModeId: AUTO })).toThrow("not available");
+		expect(() => ds.patch({ opModeId: "123" })).toThrow("not available");
+		expect(ds.sent()).toEqual([]);
+		expect(ds.patch({ mode: "auto", opModeId: AUTO }).opModeId).toBe(AUTO);
+	});
+
+	test("refuses to enable with nothing selected, but allows robots without op modes", () => {
+		const ds = connect();
+		expect(ds.patch({ enabled: true }).enabled).toBe(true);
+		ds.patch({ enabled: false });
+
+		ds.report({ "<opModes": twoTeleopsOneAuto });
+		ds.clearSent();
+		let status: unknown;
+		try {
+			ds.patch({ enabled: true });
+		} catch (error) {
+			status = (error as { status?: unknown }).status;
+		}
+		expect(status).toBe(409);
+		expect(ds.sent()).toEqual([]);
+		expect(ds.state().enabled).toBe(false);
+
+		expect(ds.patch({ opModeId: DRIVE, enabled: true }).enabled).toBe(true);
+		expect(ds.sent().at(-1)).toMatchObject({
+			">enabled": true,
+			">robotMode": 2,
+			">opMode": DRIVE,
+		});
+	});
+
+	test("disables before changing the op mode of an enabled robot", () => {
+		const ds = connect();
+		ds.report({ "<opModes": twoTeleopsOneAuto });
+		ds.patch({ opModeId: DRIVE, enabled: true });
+		ds.clearSent();
+		expect(ds.patch({ opModeId: DEMO }).enabled).toBe(false);
+		expect(ds.sent()).toEqual([
+			{ ">enabled": false, ">new_data": true },
+			{ ">robotMode": 2, ">opMode": DEMO, ">new_data": true },
+		]);
+	});
+
+	test("disables a robot that was enabled before it listed its op modes", () => {
+		const ds = connect();
+		ds.patch({ enabled: true });
+		ds.report({ "<opModes": twoTeleopsOneAuto });
+		expect(ds.state().enabled).toBe(false);
+		expect(ds.sent().at(-1)).toMatchObject({ ">enabled": false });
 	});
 });

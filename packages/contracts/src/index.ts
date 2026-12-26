@@ -135,7 +135,21 @@ export const simRunStatusSchema = z.enum([
 ]);
 export const simRunCommandSchema = z.enum(["start", "stop", "restart"]);
 export const simRunModeSchema = z.enum(["run", "debug", "build"]);
-export const dsModeSchema = z.enum(["auto", "teleop", "test"]);
+export const dsModeSchema = z.enum(["auto", "teleop", "utility"]);
+/** WPILib op mode IDs are 64-bit, too big for a JS number. */
+export const opModeIdSchema = z.string().regex(/^-?\d{1,19}$/u);
+export const opModeSchema = z.object({
+	id: opModeIdSchema,
+	name: z.string(),
+	group: z.string(),
+	description: z.string(),
+	mode: dsModeSchema,
+});
+/** Why the robot can't be enabled in the current mode. */
+export const enableBlockedReasonSchema = z.enum([
+	"select-op-mode",
+	"no-op-modes",
+]);
 export const allianceStationSchema = z.enum([
 	"red1",
 	"red2",
@@ -159,6 +173,7 @@ export const driverStationPatchSchema = z
 	.object({
 		enabled: z.boolean().optional(),
 		mode: dsModeSchema.optional(),
+		opModeId: opModeIdSchema.optional(),
 		eStopped: z.boolean().optional(),
 		alliance: allianceStationSchema.optional(),
 	})
@@ -215,11 +230,16 @@ export const simStatusResponseSchema = z.object({
 	driverStation: z.object({
 		enabled: z.boolean(),
 		mode: dsModeSchema,
+		/** Every op mode the robot offers; empty for robots that don't use them. */
+		opModes: z.array(opModeSchema),
+		/** The op mode picked for the current mode. */
+		opModeId: opModeIdSchema.nullable(),
 		eStopped: z.boolean(),
 		alliance: allianceStationSchema,
 	}),
 	comms: z.object({
 		canEnable: z.boolean(),
+		enableBlockedReason: enableBlockedReasonSchema.nullable(),
 	}),
 	joysticks: z.object({
 		status: z.enum(["unknown", "connected", "disconnected"]),
@@ -323,6 +343,8 @@ export type SimRunStatus = z.infer<typeof simRunStatusSchema>;
 export type SimRunCommand = z.infer<typeof simRunCommandSchema>;
 export type SimRunMode = z.infer<typeof simRunModeSchema>;
 export type DsMode = z.infer<typeof dsModeSchema>;
+export type OpMode = z.infer<typeof opModeSchema>;
+export type EnableBlockedReason = z.infer<typeof enableBlockedReasonSchema>;
 export type AllianceStation = z.infer<typeof allianceStationSchema>;
 export type BridgeConnection = z.infer<typeof bridgeConnectionSchema>;
 export type SimRunCommandRequest = z.infer<typeof simRunCommandRequestSchema>;

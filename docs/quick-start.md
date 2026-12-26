@@ -8,7 +8,7 @@ import TabItem from '@theme/TabItem';
 
 # Quick Start (Installation)
 
-Run CodeRunner locally in demo mode to try the editor, Advantagescope telemetry, and PathPlanner without setting up OAuth.
+Run CodeRunner locally in demo mode to try the editor and AdvantageScope telemetry without setting up OAuth.
 
 :::danger[Do not expose demo mode to the internet]
 

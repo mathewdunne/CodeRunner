@@ -1,27 +1,36 @@
 # Robot Starter
 
-A minimal WPILib command-based robot wired up with [AdvantageKit](https://docs.advantagekit.org)
-logging. This is your starting point for writing robot code that runs in
-simulation.
+A minimal WPILib 2027 robot that uses commands and
+[AdvantageKit](https://docs.advantagekit.org) logging. This is your starting point for
+writing robot code that runs in simulation.
 
 ## Running it
 
-Click the **Run** button in the CodeRunner Driver Station to build and start the
-robot in simulation. Telemetry shows up in AdvantageScope and the Driver Station
-panel as the robot runs.
+1. Click **Run** in the CodeRunner Driver Station to build and start the robot.
+2. Pick a mode, then pick an **op mode**, such as **Drive Teleop**.
+3. Click **Enable**.
+
+Telemetry shows up in AdvantageScope as soon as the robot is running. Commands only run
+while the robot is enabled.
 
 ## Where the code lives
 
-The robot's behavior is defined in `src/main/java/frc/robot/`:
+Your code is in `src/main/java/first/robot/`:
 
-- `RobotContainer.java` — **write your code here.** This is where you wire up
-  subsystems, commands, and controller bindings. Its `robotPeriodic()` method
-  runs every loop.
-- `Robot.java` — sets up AdvantageKit logging and calls
-  `RobotContainer.robotPeriodic()`. You shouldn't need to edit it.
-- `Constants.java` — selects the AdvantageKit runtime mode (sim vs. replay).
+- `Robot.java`: creates your mechanisms and controllers, and runs code every loop in
+  `robotPeriodic()`. It also sets up AdvantageKit logging.
+- `mechanisms/`: the parts of your robot. `Roller.java` is an example with one command.
+- `opmodes/`: what the robot does when it is enabled. Each class here with a `@Teleop` or
+  `@Autonomous` line above it shows up in the Driver Station's op mode list.
+- `Constants.java`: selects the AdvantageKit runtime mode (sim or replay).
 
-The starter logs a counter that increments every loop and a robot pose that
-drives in a circle, both through AdvantageKit's `Logger.recordOutput(...)`, so
-you can confirm that edit → run → telemetry is working end to end. Edit
-`RobotContainer.java`, click Run, and watch your changes appear in AdvantageScope.
+## Checking that it works
+
+The starter logs three values you can open in AdvantageScope:
+
+- `Counter` goes up every loop.
+- `RobotPose` drives in a circle around the middle of the field.
+- `RollerSpeed` changes when an op mode is running. **Example Auto** holds it at 0.5, and
+  **Drive Teleop** follows the left stick.
+
+Edit the code, click **Run**, and watch your changes appear in AdvantageScope.

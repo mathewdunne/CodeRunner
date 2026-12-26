@@ -27,7 +27,7 @@ work needs to be saved in version control.
 
 1. Open the **Switch Project** menu from the editor topbar.
 2. In the **Team Import** field, paste the public GitHub URL of the repository
-   root, for example `https://github.com/frc1234/robot-2026`.
+   root, for example `https://github.com/frc1234/robot-2027`.
 3. Confirm the discard prompt. **The current workspace contents are deleted
    before the import begins.** Students should push any work they want to keep
    before switching.
@@ -53,6 +53,23 @@ The following are rejected with an error message:
 - URLs for hosts other than `github.com`
 - Private repositories (the clone runs without credentials)
 
+## WPILib 2027 is required
+
+A WPILib 2026 project can be imported and read, but **Start** stops with
+`BUILD FAILED: this is a WPILib 2026 project`. Convert it first with the 2027
+WPILib VS Code extension on your own computer, following WPILib's
+[documentation](https://docs.wpilib.org/en/latest/), then push and import
+again. The conversion renames packages and changes APIs, so expect to fix code by
+hand.
+
+Vendor libraries need a 2027 version too. As of December 2026:
+
+| Status | Libraries |
+| --- | --- |
+| Beta available | AdvantageKit, Phoenix 5/6, REVLib, Studica, Lumyn |
+| Listed, but marked incompatible by WPILib | ReduxLib |
+| Not available yet | PathPlannerLib, PhotonLib, ChoreoLib, ThriftyLib, YAGSL/YAMS |
+
 ## What the import does
 
 When a valid URL is submitted, the control plane:
@@ -71,7 +88,7 @@ When a valid URL is submitted, the control plane:
    cleanly.
 
 The workspace is then treated as a robot project. The Driver Station and the
-AdvantageScope/PathPlanner tabs are available, matching a `robot` lesson.
+AdvantageScope tab are available, matching a `robot` lesson.
 
 ## Pushing and pulling after import
 
@@ -93,8 +110,8 @@ The server does not store, inject, or manage any Git credentials.
 
 Imported projects run through the same Driver Station flow as `robot` lessons:
 click **Start** to build and start the simulation. When robot code and
-communications are ready, choose a mode and click **Enable**. Use AdvantageScope
-for telemetry or PathPlanner for the project's paths and autos.
+communications are ready, choose a mode and op mode and click **Enable**. Use
+AdvantageScope for telemetry.
 
 No changes to `build.gradle` are required, even if the project calls
 `wpi.sim.addGui()` or `wpi.sim.addDriverstation()`. At run time, a Gradle

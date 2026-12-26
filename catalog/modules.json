@@ -12,7 +12,7 @@
 		{
 			"id": "robot-starter",
 			"title": "Robot Starter",
-			"description": "A minimal WPILib and AdvantageKit command-based robot you run from the Driver Station.",
+			"description": "A minimal WPILib and AdvantageKit robot using op modes and Commands v3, you run from the Driver Station.",
 			"subdir": "modules/robot-starter",
 			"kind": "robot",
 			"order": 20

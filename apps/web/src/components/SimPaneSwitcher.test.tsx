@@ -1,11 +1,16 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
 	SimPanePanels,
 	SimPaneTabSelector,
 	SimPaneTabs,
 } from "./SimPaneSwitcher";
+
+// These cover the PathPlanner tab for when it comes back; the last describe
+// covers it being hidden, as it is now.
+const features = vi.hoisted(() => ({ PATHPLANNER_ENABLED: true }));
+vi.mock("@/lib/features", () => features);
 
 function renderSwitcher(onPreviewActivated?: () => void) {
 	return render(
@@ -218,5 +223,33 @@ describe("SimPaneSwitcher", () => {
 
 		expect(pathplannerTab).toHaveAttribute("aria-selected", "true");
 		expect(scopeTab).toHaveAttribute("aria-selected", "false");
+	});
+});
+
+describe("SimPaneSwitcher without PathPlanner", () => {
+	beforeEach(() => {
+		features.PATHPLANNER_ENABLED = false;
+	});
+	afterEach(() => {
+		features.PATHPLANNER_ENABLED = true;
+		sessionStorage.clear();
+	});
+
+	test("hides the tab and never loads the pane", () => {
+		renderSwitcher();
+		expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+			"AdvantageScope",
+			"Preview",
+		]);
+		expect(screen.queryByText("pathplanner-pane")).not.toBeInTheDocument();
+	});
+
+	test("a session left on PathPlanner falls back to AdvantageScope", () => {
+		sessionStorage.setItem("coderunner:sim-pane-tab", "pathplanner");
+		renderSwitcher();
+		expect(screen.getByRole("tab", { name: "AdvantageScope" })).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
 	});
 });

@@ -8,8 +8,11 @@ export class DriverStationPage {
 	disableButton() {
 		return this.page.getByTestId("ds-disable");
 	}
-	modeButton(mode: "auto" | "teleop" | "test") {
+	modeButton(mode: "auto" | "teleop" | "utility") {
 		return this.page.getByTestId(`ds-mode-${mode}`);
+	}
+	opModeSelect() {
+		return this.page.getByTestId("ds-op-mode");
 	}
 	allianceButton(side: "blue" | "red") {
 		return this.page.getByTestId(`ds-alliance-${side}`);

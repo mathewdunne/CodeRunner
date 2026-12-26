@@ -37,7 +37,7 @@ RUN bun run build:web
 # preset. AdvantageScope's compile tooling wants a modern Node, so install
 # Node 24 (matching CI) ahead of emsdk's bundled runtime on PATH, plus a
 # pinned Bun for the build scripts.
-FROM emscripten/emsdk:4.0.12 AS ascope-build
+FROM emscripten/emsdk:7.0.1 AS ascope-build
 ARG BUN_VERSION
 RUN apt-get update -qq \
     && apt-get install -y --no-install-recommends curl ca-certificates unzip \
@@ -48,9 +48,7 @@ RUN curl -fsSL https://bun.sh/install | bash -s "bun-v${BUN_VERSION}" \
     && ln -s /root/.bun/bin/bun /usr/local/bin/bun
 
 WORKDIR /repo
-# build-ascope-lite.ts resolves checked-in symlinks from git blobs and
-# apply-ascope-patches.ts runs `git apply`, both via `git -C
-# vendor/AdvantageScope`. The submodule worktree carries a gitfile pointing at
+# apply-ascope-patches.ts runs `git apply` via `git -C vendor/AdvantageScope`. The submodule worktree carries a gitfile pointing at
 # .git/modules/vendor/AdvantageScope, so copy that gitdir alongside it (and
 # only it — copying all of .git would bust this layer's cache on every
 # commit).

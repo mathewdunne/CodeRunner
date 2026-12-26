@@ -184,8 +184,8 @@ describe("importRequestSchema", () => {
 });
 
 describe("enum schemas", () => {
-	test("dsModeSchema accepts auto/teleop/test only", () => {
-		expect(dsModeSchema.options).toEqual(["auto", "teleop", "test"]);
+	test("dsModeSchema accepts auto/teleop/utility only", () => {
+		expect(dsModeSchema.options).toEqual(["auto", "teleop", "utility"]);
 	});
 	test("allianceStationSchema covers six stations", () => {
 		expect(allianceStationSchema.options.length).toBe(6);

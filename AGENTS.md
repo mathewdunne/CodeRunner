@@ -163,6 +163,14 @@ on failure. Job state lives in `data/server-update.json`; a job whose helper
 container is confirmed gone is marked failed. See
 `docs/decisions/052-admin-server-updates.md`.
 
+**WPILib 2027 (post-V2):** the app supports WPILib 2027 projects only, with no
+year conditionals; WPILib 2026 fixes go to a separate `2026` branch and `v0.7.x`
+tags. One JDK 25 runs everything in the workspace image. The control plane owns
+op mode selection (`halsim.ts`): it refuses to enable when the robot has op modes
+but none is picked, and says why. PathPlanner is hidden by
+`PATHPLANNER_ENABLED` in `apps/web/src/lib/features.ts` until it supports 2027.
+See `docs/decisions/054-wpilib-2027.md`.
+
 ## Working Principles
 
 - Prefer boring, explicit TypeScript over clever abstractions.
@@ -185,8 +193,8 @@ container is confirmed gone is marked failed. See
 ## Key References
 
 - `docs/` + `website/` — docs site content and Docusaurus config; published at `https://mathewdunne.github.io/CodeRunner/`; run `bun run docs:dev` to browse locally, `bun run docs:build` to build.
-- `docs/decisions/` — all architecture decision logs (011–053 active; 001–010 archived under `docs/decisions/archive/`).
-- Pinned AdvantageScope submodule: `vendor/AdvantageScope` at tag `v26.0.2`.
+- `docs/decisions/` — all architecture decision logs (011–054 active; 001–010 archived under `docs/decisions/archive/`).
+- Pinned AdvantageScope submodule: `vendor/AdvantageScope` at tag `v27.0.0-beta-2`.
 
 ## Commands
 

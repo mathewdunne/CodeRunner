@@ -97,11 +97,13 @@ test("collapse restores sizes and live frames, survives reload, and has a reset 
 	await editorBody.evaluate((body) =>
 		body.setAttribute("data-layout-sentinel", "alive"),
 	);
-	await page.getByRole("tab", { name: "PathPlanner" }).click();
-	const planner = page.locator('iframe[data-pane="pathplanner"]');
-	await expect(planner).toBeVisible();
-	const plannerBody = planner.contentFrame().locator("body");
-	await expect(plannerBody).toHaveAttribute("data-fake-pathplanner-loads", "1");
+	await page.getByRole("tab", { name: "AdvantageScope" }).click();
+	const scope = page.locator('iframe[data-pane="scope"]');
+	await expect(scope).toBeVisible();
+	const scopeBody = scope.contentFrame().locator("body");
+	await scopeBody.evaluate((body) =>
+		body.setAttribute("data-layout-sentinel", "alive"),
+	);
 	const separator = page.getByRole("separator", {
 		name: "Resize editor and right pane",
 	});
@@ -110,7 +112,7 @@ test("collapse restores sizes and live frames, survives reload, and has a reset 
 		exact: true,
 	});
 	const editorControl = hideEditor.locator("..");
-	await page.getByRole("tab", { name: "PathPlanner" }).focus();
+	await page.getByRole("tab", { name: "AdvantageScope" }).focus();
 	await expect(editorControl).toHaveCSS("opacity", "0");
 	await separator.hover();
 	await expect(editorControl).toHaveCSS("opacity", "1");
@@ -120,13 +122,13 @@ test("collapse restores sizes and live frames, survives reload, and has a reset 
 	const width = (await editor.boundingBox())!.width;
 	await page.getByRole("button", { name: "Hide editor", exact: true }).click();
 	await expect(editor).not.toBeVisible();
-	await expect(planner).toBeVisible();
+	await expect(scope).toBeVisible();
 	// Restore tab overlays the edge: no full-height rail steals pane width.
 	const restore = page.locator("[data-pane=editor-restore]");
 	expect((await restore.boundingBox())!.height).toBeLessThan(50);
 	expect(
 		Math.abs(
-			(await planner.boundingBox())!.width -
+			(await scope.boundingBox())!.width -
 				(await page.locator("#ide-workbench").boundingBox())!.width,
 		),
 	).toBeLessThan(3);
@@ -149,11 +151,11 @@ test("collapse restores sizes and live frames, survives reload, and has a reset 
 	expect(Math.abs((await editor.boundingBox())!.width - width)).toBeLessThan(3);
 	await expect(editorBody).toHaveAttribute("data-layout-sentinel", "alive");
 	await page.getByRole("button", { name: "Hide right pane" }).click();
-	await expect(planner).not.toBeVisible();
+	await expect(scope).not.toBeVisible();
 	// Selecting the already-active tab must reveal the collapsed pane too.
-	await page.getByRole("tab", { name: "PathPlanner" }).click();
-	await expect(planner).toBeVisible();
-	await expect(plannerBody).toHaveAttribute("data-fake-pathplanner-loads", "1");
+	await page.getByRole("tab", { name: "AdvantageScope" }).click();
+	await expect(scope).toBeVisible();
+	await expect(scopeBody).toHaveAttribute("data-layout-sentinel", "alive");
 	await page.getByRole("button", { name: "Hide Driver Station" }).click();
 	await expect(page.locator("#ide-console")).not.toBeVisible();
 	const compact = page.locator('[data-pane="console-restore"]');
@@ -171,11 +173,10 @@ test("collapse restores sizes and live frames, survives reload, and has a reset 
 	await page.getByRole("menuitem", { name: "Reset layout" }).click();
 	await expect(page.locator("#ide-console")).toBeVisible();
 	await expect(editor).toBeVisible();
-	await expect(planner).toBeVisible();
+	await expect(scope).toBeVisible();
 	expect(
 		Math.abs(
-			(await editor.boundingBox())!.width -
-				(await planner.boundingBox())!.width,
+			(await editor.boundingBox())!.width - (await scope.boundingBox())!.width,
 		),
 	).toBeLessThan(3);
 });
@@ -203,7 +204,7 @@ test("narrow screens switch upper panes and recover the desktop split", async ({
 	await page.setViewportSize({ width: 800, height: 720 });
 	await expect(editor).toBeVisible();
 	await expect(page.locator("#ide-scope")).not.toBeVisible();
-	await page.getByRole("tab", { name: "PathPlanner" }).click();
+	await page.getByRole("tab", { name: "AdvantageScope" }).click();
 	await expect(editor).not.toBeVisible();
 	await expect(page.locator("#ide-scope")).toBeVisible();
 	await page.reload();

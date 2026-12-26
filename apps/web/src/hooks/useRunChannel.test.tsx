@@ -144,10 +144,12 @@ describe("useRunChannel", () => {
 			driverStation: {
 				enabled: false,
 				mode: "teleop",
+				opModes: [],
+				opModeId: null,
 				eStopped: false,
 				alliance: "blue1",
 			},
-			comms: { canEnable: false },
+			comms: { canEnable: false, enableBlockedReason: null },
 			joysticks: {
 				status: "disconnected",
 				port: null,

@@ -41,7 +41,7 @@ export class Nt4AutoChooserUnavailableError extends Error {
 const APP_NAME = "FrcSimAutoChooser";
 const SUBSCRIPTION_ID = 1;
 const STRING_TYPE_INDEX = 4;
-const DEFAULT_CHOOSER_KEY = "SmartDashboard/Auto Choices";
+const DEFAULT_CHOOSER_KEY = "Tunables/Auto Choices";
 
 function upstreamUrlFor(value: string | number): string {
 	return typeof value === "number"
@@ -57,10 +57,6 @@ function publishTopicName(key: string): string {
 	return `/${normalizeTopicName(key)}`;
 }
 
-function displayKey(root: string): string {
-	return normalizeTopicName(root);
-}
-
 function stringValue(value: unknown): string | null {
 	return typeof value === "string" ? value : null;
 }
@@ -74,78 +70,25 @@ function chooserSortKey(chooser: AutoChooser): string {
 	return chooser.displayKey === DEFAULT_CHOOSER_KEY ? "" : chooser.displayKey;
 }
 
-function readString(
-	entry: Nt4AutoEntry,
-	root: string,
-	field: string,
-): string | null {
-	return (
-		stringValue(entry.valuesByName.get(`${root}/${field}`)) ??
-		stringValue(entry.valuesByName.get(`${root}/.${field}`))
-	);
-}
+const TYPE_SUFFIX = "/.type";
 
-function readOptions(entry: Nt4AutoEntry, root: string): string[] {
-	const direct = stringArrayValue(entry.valuesByName.get(`${root}/options`));
-	const dotted = stringArrayValue(entry.valuesByName.get(`${root}/.options`));
-	const options = direct.length > 0 ? direct : dotted;
-	if (options.length > 0) return options;
-
-	const length = entry.valuesByName.get(`${root}/options/length`);
-	const count =
-		typeof length === "number" ? Math.max(0, Math.floor(length)) : 0;
-	const expanded: string[] = [];
-	for (let i = 0; i < count; i += 1) {
-		const value = stringValue(entry.valuesByName.get(`${root}/options/${i}`));
-		if (value !== null) expanded.push(value);
-	}
-	return expanded;
-}
-
-function chooserRoots(entry: Nt4AutoEntry): Set<string> {
-	const roots = new Set<string>();
-	for (const name of entry.topicsByName.keys()) {
-		const normalized = normalizeTopicName(name);
-		for (const suffix of [
-			"/.type",
-			"/type",
-			"/.options",
-			"/options",
-			"/options/length",
-			"/.default",
-			"/default",
-			"/.active",
-			"/active",
-		]) {
-			if (normalized.endsWith(suffix)) {
-				roots.add(normalized.slice(0, -suffix.length));
-			}
-		}
-	}
-	return roots;
-}
-
-function isChooser(entry: Nt4AutoEntry, root: string): boolean {
-	const type = readString(entry, root, "type");
-	if (type === "String Chooser" || type === "SendableChooser") return true;
-	return (
-		readOptions(entry, root).length > 0 &&
-		(readString(entry, root, "default") !== null ||
-			readString(entry, root, "active") !== null)
-	);
-}
-
+/** WPILib 2027 publishes a `Selectable` (an auto chooser) under one root topic. */
 function snapshotChoosers(entry: Nt4AutoEntry): AutoChooser[] {
-	return [...chooserRoots(entry)]
-		.filter((root) => isChooser(entry, root))
-		.map((root) => ({
-			key: displayKey(root),
-			displayKey: displayKey(root),
-			options: readOptions(entry, root),
-			default: readString(entry, root, "default"),
-			active: readString(entry, root, "active"),
-			selected: readString(entry, root, "selected"),
-		}))
+	const read = (topic: string) => stringValue(entry.valuesByName.get(topic));
+	return [...entry.topicsByName.keys()]
+		.filter((name) => name.endsWith(TYPE_SUFFIX) && read(name) === "Selectable")
+		.map((name) => {
+			const root = name.slice(0, -TYPE_SUFFIX.length);
+			const defaultOption = read(`${root}/default`);
+			return {
+				key: root,
+				displayKey: root,
+				options: stringArrayValue(entry.valuesByName.get(`${root}/options`)),
+				default: defaultOption,
+				active: read(`${root}/selected/value`) || defaultOption,
+				selected: read(`${root}/selected/tune`),
+			};
+		})
 		.sort((a, b) => chooserSortKey(a).localeCompare(chooserSortKey(b)));
 }
 
@@ -435,7 +378,7 @@ export class Nt4AutoChooserBridge extends ReconnectingWsBridge<
 			throw error;
 		}
 
-		const topicName = `${publishTopicName(patch.key)}/selected`;
+		const topicName = `${publishTopicName(patch.key)}/selected/tune`;
 		this.publishStringTopic(entry, topicName);
 		entry.socket.send(
 			encodeMsgPack([
@@ -467,6 +410,10 @@ export class Nt4AutoChooserBridge extends ReconnectingWsBridge<
 		entry.connected = true;
 		entry.stale = false;
 		entry.error = null;
+		// A restarted robot starts over; don't show choices made in the last run.
+		entry.topicsById.clear();
+		entry.topicsByName.clear();
+		entry.valuesByName.clear();
 		for (const topic of entry.publishedTopics.values()) {
 			this.sendJson(entry, "publish", {
 				name: topic.name,

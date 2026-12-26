@@ -7,7 +7,7 @@ title: Workspace Image
 
 The workspace image (`ghcr.io/mathewdunne/coderunner-workspace`) is the
 per-student container that runs
-VSCodium reh-web (`codium-server`), Java 17/21, and the WPILib simulation stack in a single
+VSCodium reh-web (`codium-server`), Java 25, and the WPILib simulation stack in a single
 Docker image. The [workspace container overview](../about/workspace-container.md)
 explains the runtime contract from the application's perspective; the
 [container README](https://github.com/mathewdunne/CodeRunner/blob/main/containers/code/README.md)
@@ -19,10 +19,9 @@ development.
 
 ## Image size
 
-The built image is approximately 2.65 GiB uncompressed. That includes Temurin
-17 for projects and simulation plus Temurin 21 for JDT LS (~600 MB together),
-the VSCodium reh-web runtime, nine VS Code extensions, and one
-primed Gradle/WPILib dependency-cache layer (~1.2 GiB) baked in so first builds
+The built image is approximately 2 GB uncompressed. That includes Temurin
+25, the VSCodium reh-web runtime, ten VS Code extensions, and one
+primed Gradle/WPILib dependency-cache layer baked in so first builds
 inside the container take seconds rather than minutes.
 
 ## Building the image locally
@@ -105,9 +104,8 @@ bun run e2e:workspace-java
 The smoke starts fresh `hello-world` and `robot-starter` containers. It waits
 for JDT LS and Gradle import, launches **Run Main** through F5, verifies terminal
 output and the registered Java Debug command list, invokes **WPILib: Build
-Robot Code**, asserts that WPILib selected Java 17 for both the generated
-command and Gradle daemon, checks Java 17 classfile output, and starts/stops the
-supported `start-sim.sh` → `run-sim.sh` headless simulation path. It rejects
+Robot Code**, checks Java 25 classfile output, and then runs, drives, and debugs the starter
+through the supported `start-sim.sh` → `run-sim.sh` headless simulation path. It rejects
 Spotless/JDK failures and every `No delegateCommandHandler` occurrence.
 
 For broader editor acceptance, also check:
@@ -116,7 +114,7 @@ For broader editor acceptance, also check:
    no Gradle error item appears beside it and the Gradle output contains no
    `Unknown command-line option '-X'` message.
 2. In `Robot.java`, type an unimported `Pose2d`, accept the WPILib completion,
-   and confirm it adds `edu.wpi.first.math.geometry.Pose2d`. Use F12 or
+   and confirm it adds `org.wpilib.math.geometry.Pose2d`. Use F12 or
    Ctrl-click on the type and confirm the WPILib library source opens through a
    `jdt://` document.
 3. Open the **WPILib Vendor Dependencies** activity. Confirm the installed

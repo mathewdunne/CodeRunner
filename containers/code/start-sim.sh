@@ -39,7 +39,7 @@ INIT_SCRIPT="/usr/local/share/frc/sim-headless.init.gradle"
 RUN_SIM_SCRIPT="${RUN_SIM_SCRIPT:-/usr/local/bin/run-sim.sh}"
 
 # run-sim.sh runs Gradle to build + emit the external-sim descriptor, then
-# exec's `java -jar` so this PID becomes the robot JVM. Setsid isolates the
+# exec's `java` so this PID becomes the robot JVM. Setsid isolates the
 # whole tree from start-sim.sh's session, matching the original lifecycle
 # contract (one PID in pid_file that stays valid for the entire simulation,
 # including the brief build window).

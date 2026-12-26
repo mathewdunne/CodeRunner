@@ -76,7 +76,7 @@ login→editor→run→telemetry→driver-station flow, including:
 - Driver Station: enable/disable payload shape, mode switching, multi-tab sync
 - Gamepad: controller selection persistence across run cycles, unplug-while-enabled safety, pre-run no-lease behavior, keyboard tile focus gating, auto-chooser refresh on restart
 - Telemetry: AdvantageScope iframe load, NT4 per-workspace isolation
-- Sim pane tools: AdvantageScope selected first, the PathPlanner iframe mounted while hidden, tab switching without unloading it, the tab choice surviving a reload, and a project swap reloading PathPlanner
+- Sim pane tools: AdvantageScope selected first, the PathPlanner iframe mounted while hidden (skipped while PathPlanner is hidden), tab switching without unloading it, the tab choice surviving a reload, and a project swap reloading PathPlanner
 - Preview: Markdown and HTML delivery, refresh, project switching, console lessons, and browser isolation
 - Admin: capacity cap enforcement, audit log entries, user management
 - Public routes: health check, OpenAPI endpoint
@@ -95,14 +95,16 @@ bun run e2e:workspace-java
 
 Runs a targeted Playwright test against fresh containers from the real
 workspace image. It opens `hello-world` in real VSCodium, verifies that JDT LS
-uses Java 21, waits for `Java: Ready`, launches **Run Main** with F5, verifies
+uses Java 25, waits for `Java: Ready`, launches **Run Main** with F5, verifies
 `Hello, World!`, and
 asserts that JDT logs enumerate `vscode.java.resolveMainMethod` without any
 `No delegateCommandHandler` error. It then opens `robot-starter`, waits for
-the real Gradle import, invokes **WPILib: Build Robot Code**, verifies that
-WPILib generated a Java 17 command and launched its Gradle daemon on Java 17,
-rejects Spotless/JDK failures, checks Java 17 classfiles, and starts/stops the
-supported `start-sim.sh` → `run-sim.sh` path.
+the real Gradle import, checks code completion, invokes **WPILib: Build Robot
+Code**, rejects Spotless/JDK failures, and checks Java 25 classfiles. Next it
+runs the robot through `start-sim.sh` → `run-sim.sh`, enables an op mode over
+the real HALSim bridge, and hits a breakpoint in a Debug run. It also covers the
+Vendor Dependencies webview, a home folder from an older image, and the error
+for a WPILib 2026 project.
 
 This focused tier is intentionally outside `bun run verify`: it requires a
 Docker daemon, a prebuilt multi-gigabyte image, and several minutes. Run it

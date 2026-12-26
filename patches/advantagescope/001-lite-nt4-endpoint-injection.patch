@@ -1,11 +1,11 @@
 diff --git a/src/hub/dataSources/nt4/NT4.ts b/src/hub/dataSources/nt4/NT4.ts
-index f3f74272..f5ffc014 100644
+index b88f28dd4..4cae9e832 100644
 --- a/src/hub/dataSources/nt4/NT4.ts
 +++ b/src/hub/dataSources/nt4/NT4.ts
-@@ -9,6 +9,31 @@ import { Decoder, Encoder } from "@msgpack/msgpack";
-
- export const NT4_PORTS_DEFAULT = [5810];
-
+@@ -11,6 +11,31 @@ export const NT4_PORTS_DEFAULT = [5810];
+ export const NT4_PORTS_DS = [6767];
+ export const NT4_PORTS_SYSTEMCORE = [6810];
+ 
 +type FrcSimNt4Endpoint = {
 +  aliveUrl: string;
 +  websocketUrl: string;
@@ -34,7 +34,7 @@ index f3f74272..f5ffc014 100644
  const typestrIdxLookup: { [id: string]: number } = {
    boolean: 0,
    double: 1,
-@@ -177,19 +202,31 @@ export class NT4_Client {
+@@ -179,19 +204,31 @@ export class NT4_Client {
      let result: Response | null = null;
      let requestStart = new Date().getTime();
      try {
@@ -75,8 +75,8 @@ index f3f74272..f5ffc014 100644
        this.ws_connect();
      }
    }
-@@ -675,9 +712,15 @@ export class NT4_Client {
-
+@@ -677,9 +714,15 @@ export class NT4_Client {
+ 
    private ws_connect(rttWs = false) {
      if (this.activeServerPort === null) return;
 +    let protocols = rttWs
@@ -94,25 +94,15 @@ index f3f74272..f5ffc014 100644
      if (rttWs) {
        this.rttWs = ws;
 diff --git a/src/main/lite/main.ts b/src/main/lite/main.ts
-index f8e6a0d9..a93a42bc 100644
+index f5862a1d9..a2622cf31 100644
 --- a/src/main/lite/main.ts
 +++ b/src/main/lite/main.ts
-@@ -12,7 +12,7 @@ import ButtonRect from "../../shared/ButtonRect";
- import { ensureThemeContrast } from "../../shared/Colors";
- import LineGraphFilter from "../../shared/LineGraphFilter";
- import NamedMessage from "../../shared/NamedMessage";
--import {
-+import Preferences, {
-   DEFAULT_PREFS,
-   getLiveModeName,
-   LITE_ALLOWED_LIVE_MODES,
-@@ -45,6 +45,105 @@ let popupMenu = new TinyPopupMenu();
- let assetsPromise: Promise<AdvantageScopeAssets>;
- let downloadInterval: number | null = null;
- let popupRequiresForceClose = false;
-+let frcSimStartLivePending = false;
+@@ -97,6 +97,93 @@ let popupRequiresForceClose = false;
+ let popupResizeObserver: ResizeObserver | null = null;
+ let isReloading = false;
+ let localFiles: Map<string, File> = new Map();
++let frcSimHubReady = false;
 +let frcSimEndpointTimeoutId: number | null = null;
-+let frcSimPendingPrefs: Preferences | null = null;
 +
 +type FrcSimNt4Endpoint = {
 +  aliveUrl: string;
@@ -148,39 +138,12 @@ index f8e6a0d9..a93a42bc 100644
 +  document.body.appendChild(banner);
 +}
 +
-+function syncFrcSimEndpointToHub(): boolean {
-+  if (!frcSimEndpointMode || window.frcSimNt4Endpoint === undefined) return false;
++/** Starts live mode once both the hub and the injected endpoint are ready. */
++function startFrcSimLive() {
 +  let hubWindow = typeof HUB_FRAME === "undefined" ? null : HUB_FRAME.contentWindow;
-+  if (hubWindow === null) return false;
++  if (!frcSimHubReady || hubWindow === null || window.frcSimNt4Endpoint === undefined) return;
 +  hubWindow.frcSimNt4Endpoint = window.frcSimNt4Endpoint;
-+  return true;
-+}
-+
-+function flushFrcSimPendingPrefs() {
-+  if (!frcSimEndpointMode || hubPort === null || frcSimPendingPrefs === null) return;
-+  if (!syncFrcSimEndpointToHub()) return;
-+  sendMessage(hubPort, "set-preferences", frcSimPendingPrefs);
-+  frcSimPendingPrefs = null;
-+}
-+
-+function requestFrcSimLiveStart() {
-+  if (!frcSimEndpointMode || window.frcSimNt4Endpoint === undefined) return;
-+  let hadPendingPrefs = frcSimPendingPrefs !== null;
-+  flushFrcSimPendingPrefs();
-+  if (hadPendingPrefs && frcSimPendingPrefs === null) {
-+    frcSimStartLivePending = false;
-+    return;
-+  }
-+  if (frcSimPendingPrefs !== null) {
-+    frcSimStartLivePending = true;
-+  } else if (hubPort === null) {
-+    frcSimStartLivePending = true;
-+  } else if (syncFrcSimEndpointToHub()) {
-+    frcSimStartLivePending = false;
-+    sendMessage(hubPort, "start-live", false);
-+  } else {
-+    frcSimStartLivePending = true;
-+  }
++  sendMessage(hubPort, "start-live", "robot");
 +}
 +
 +function installFrcSimEndpointHandshake() {
@@ -204,35 +167,64 @@ index f8e6a0d9..a93a42bc 100644
 +      },
 +      event.origin.length > 0 ? event.origin : "*"
 +    );
-+    requestFrcSimLiveStart();
++    startFrcSimLive();
 +  });
 +}
 +
++/**
++ * "Automatic" uses each field's own coordinate system, and the FRC fields still
++ * use the pre-2027 one. The parent app only runs WPILib 2027 projects.
++ */
++function useFrcSimCoordinateSystem() {
++  if (!frcSimEndpointMode) return;
++  DEFAULT_PREFS.coordinateSystem = "center-red";
++  let prefsRaw = localStorage.getItem(LocalStorageKeys.PREFS);
++  if (prefsRaw === null) return;
++  let prefs = JSON.parse(prefsRaw);
++  if (prefs.coordinateSystem !== "automatic") return;
++  prefs.coordinateSystem = "center-red";
++  localStorage.setItem(LocalStorageKeys.PREFS, JSON.stringify(prefs));
++}
++
 +installFrcSimEndpointHandshake();
-
- /**
-  * Open a new popup menu
-@@ -257,13 +356,22 @@ async function initHub() {
-   let prefs = DEFAULT_PREFS;
++useFrcSimCoordinateSystem();
+ 
+ // Set up locale
+ function getLocale(prefs: Preferences | null = null): string {
+@@ -502,6 +589,7 @@ async function initHub() {
+   let prefs = DISTRIBUTION === Distribution.LiteDS ? DEFAULT_PREFS_LITEDS : DEFAULT_PREFS;
    let prefsRaw = localStorage.getItem(LocalStorageKeys.PREFS);
    if (prefsRaw !== null) mergePreferences(prefs, JSON.parse(prefsRaw));
--  sendMessage(hubPort, "set-preferences", prefs);
-+  if (frcSimEndpointMode) {
-+    prefs.liveMode = "nt4";
-+    frcSimPendingPrefs = prefs;
-+    flushFrcSimPendingPrefs();
-+  } else {
-+    sendMessage(hubPort, "set-preferences", prefs);
-+  }
++  if (frcSimEndpointMode) prefs.liveMode = "nt4";
+   sendMessage(hubPort, "set-preferences", prefs);
    sendMessage(hubPort, "set-assets", await assetsPromise);
    let typeMemory = localStorage.getItem(LocalStorageKeys.TYPE_MEMORY);
-   if (typeMemory !== null) sendMessage(hubPort, "restore-type-memory", JSON.parse(typeMemory));
-   let state = localStorage.getItem(LocalStorageKeys.STATE);
-   if (state !== null) sendMessage(hubPort, "restore-state", JSON.parse(state));
-   sendMessage(hubPort, "show-when-ready");
-+  if (frcSimStartLivePending && window.frcSimNt4Endpoint !== undefined && frcSimPendingPrefs === null) {
-+    frcSimStartLivePending = false;
-+  }
-
-   // Add cursor event handlers
-   HUB_FRAME.contentWindow?.addEventListener("contextmenu", (event) => {
+@@ -522,6 +610,9 @@ async function initHub() {
+     .filter((name) => name.length > 0 && !name.includes("/") && !name.includes("\\") && !name.includes(".."));
+   if (logFiles.length > 0) {
+     sendMessage(hubPort, "open-files", { files: logFiles, merge: false });
++  } else if (frcSimEndpointMode) {
++    frcSimHubReady = true;
++    startFrcSimLive();
+   } else {
+     sendMessage(hubPort, "start-live", DISTRIBUTION === Distribution.LiteDS ? "ds" : "robot");
+   }
+@@ -719,6 +810,8 @@ async function handleHubMessage(message: NamedMessage) {
+       break;
+ 
+     case "nt4-akit-detected-warning":
++      // Embedded, standard mode is deliberate: it shows AdvantageKit's fields too.
++      if (frcSimEndpointMode) return;
+       {
+         let prefs = Object.assign({}, DISTRIBUTION === Distribution.LiteDS ? DEFAULT_PREFS_LITEDS : DEFAULT_PREFS);
+         let prefsRaw = localStorage.getItem(LocalStorageKeys.PREFS);
+@@ -2142,7 +2235,8 @@ window.addEventListener("load", async () => {
+ 
+   // Beta init
+   let allowLocalizationPopup = true;
+-  if (isBeta()) {
++  // Embedded, the parent app picks the version, so beta notices can't be acted on.
++  if (isBeta() && !frcSimEndpointMode) {
+     if (isBetaExpired()) {
+       allowLocalizationPopup = false;
+       if (

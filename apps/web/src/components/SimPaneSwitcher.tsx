@@ -11,24 +11,25 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@/components/ui/tabs";
+import { PATHPLANNER_ENABLED } from "@/lib/features";
 
 type SimPaneTab = "scope" | "pathplanner" | "preview";
 
 const STORAGE_KEY = "coderunner:sim-pane-tab";
 
+function asTab(value: TabsTab.Value): SimPaneTab {
+	if (value === "pathplanner" && !PATHPLANNER_ENABLED) return "scope";
+	return value === "pathplanner" || value === "preview" ? value : "scope";
+}
+
 function readStoredTab(): SimPaneTab {
 	try {
-		const stored = sessionStorage.getItem(STORAGE_KEY);
 		// AdvantageScope stays the default for anything unrecognised, including
 		// values written by an older build.
-		return stored === "pathplanner" || stored === "preview" ? stored : "scope";
+		return asTab(sessionStorage.getItem(STORAGE_KEY));
 	} catch {
 		return "scope";
 	}
-}
-
-function asTab(value: TabsTab.Value): SimPaneTab {
-	return value === "pathplanner" || value === "preview" ? value : "scope";
 }
 
 interface SimPaneTabsProps {
@@ -92,15 +93,17 @@ export function SimPaneTabSelector({
 				<img src={advantagescopeLogo} alt="" className="size-4 shrink-0" />
 				AdvantageScope
 			</TabsTrigger>
-			<TabsTrigger
-				value="pathplanner"
-				onClick={onReveal}
-				onFocus={onReveal}
-				className="px-3 text-[12.5px]"
-			>
-				<img src={pathplannerLogo} alt="" className="size-4 shrink-0" />
-				PathPlanner
-			</TabsTrigger>
+			{PATHPLANNER_ENABLED ? (
+				<TabsTrigger
+					value="pathplanner"
+					onClick={onReveal}
+					onFocus={onReveal}
+					className="px-3 text-[12.5px]"
+				>
+					<img src={pathplannerLogo} alt="" className="size-4 shrink-0" />
+					PathPlanner
+				</TabsTrigger>
+			) : null}
 			<TabsTrigger
 				value="preview"
 				onClick={onReveal}
@@ -144,9 +147,11 @@ export function SimPanePanels({
 			<TabsContent value="scope" keepMounted className="min-h-0 flex-1">
 				{scope}
 			</TabsContent>
-			<TabsContent value="pathplanner" keepMounted className="min-h-0 flex-1">
-				{pathplanner}
-			</TabsContent>
+			{PATHPLANNER_ENABLED ? (
+				<TabsContent value="pathplanner" keepMounted className="min-h-0 flex-1">
+					{pathplanner}
+				</TabsContent>
+			) : null}
 			<TabsContent
 				value="preview"
 				keepMounted

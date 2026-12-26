@@ -8,6 +8,7 @@ const initScript = resolve(
 	repoRoot,
 	"containers/code/root/etc/s6-overlay/s6-rc.d/init-frc-setup/run",
 );
+const settingsFilter = resolve(repoRoot, "containers/code/vscode-settings.jq");
 const dockerfile = resolve(repoRoot, "containers/code/Dockerfile");
 const robotSettings = resolve(
 	repoRoot,
@@ -15,21 +16,14 @@ const robotSettings = resolve(
 );
 
 describe("Code container VS Code defaults", () => {
-	test("adds the WPILib wrapper alias to existing Gradle homes", async () => {
-		const contents = await readFile(initScript, "utf8");
-
-		expect(contents).toContain(
-			'ln -s wrapper "$' + '{GRADLE_USER_HOME}/permwrapper"',
-		);
-	});
-
 	test("seeds workbench and Java defaults as remote machine settings", async () => {
 		const contents = await readFile(initScript, "utf8");
+		const filter = await readFile(settingsFilter, "utf8");
 
 		expect(contents).toContain(
 			'MACHINE_SETTINGS="$' + '{HOME}/data/Machine/settings.json"',
 		);
-		expect(contents).toContain(
+		expect(filter).toContain(
 			'"workbench.colorTheme" //= "Default Dark Modern"',
 		);
 		expect(contents).toContain(
@@ -40,48 +34,34 @@ describe("Code container VS Code defaults", () => {
 
 	test("keeps Gradle daemon limits out of editor build arguments", async () => {
 		const contents = await readFile(initScript, "utf8");
+		const filter = await readFile(settingsFilter, "utf8");
 		const settings = JSON.parse(await readFile(robotSettings, "utf8"));
 
 		expect(contents).toContain(
 			"org.gradle.jvmargs=$" + "{CODERUNNER_GRADLE_JVMARGS}",
 		);
-		expect(contents).toContain('then del(."java.import.gradle.jvmArguments")');
-		expect(contents).not.toContain(
+		expect(filter).toContain('then del(."java.import.gradle.jvmArguments")');
+		expect(filter).not.toContain(
 			'."java.import.gradle.jvmArguments" //= $gradleJvmargs',
 		);
-		expect(contents).toContain('then del(."java.import.gradle.arguments")');
+		expect(filter).toContain('then del(."java.import.gradle.arguments")');
 		expect(settings["java.import.gradle.jvmArguments"]).toBeUndefined();
 		expect(settings["java.import.gradle.arguments"]).toBeUndefined();
 	});
 
 	test("retains the imported-project JDT memory migration", async () => {
-		const contents = await readFile(initScript, "utf8");
+		const contents = await readFile(settingsFilter, "utf8");
 
 		expect(contents).toContain('contains("-Xmx8G")');
 		expect(contents).toContain('contains("-Xmx2G")');
 	});
 
-	test("runs JDT LS on Java 21 while keeping projects and Gradle on Java 17", async () => {
-		const contents = await readFile(initScript, "utf8");
-		const dockerfileContents = await readFile(dockerfile, "utf8");
+	test("runs the language server, Gradle and projects on one Java 25", async () => {
+		const contents = await readFile(dockerfile, "utf8");
 
-		expect(dockerfileContents).toContain("ENV JDK_HOME=/usr/lib/jvm/jdk-21");
-		expect(dockerfileContents).not.toContain("ENV JDTLS_JAVA_HOME=");
-		expect(contents).toContain(
-			'TOOLING_JAVA_HOME="$' + '{JDK_HOME:-/usr/lib/jvm/jdk-21}"',
-		);
-		expect(contents).toContain(
-			'PROJECT_JAVA_HOME="$' + '{PROJECT_JAVA_HOME:-/usr/lib/jvm/jdk-17}"',
-		);
-		expect(contents).toContain(
-			'if ."java.jdt.ls.java.home" == $legacyJdtJavaHome',
-		);
-		expect(contents).toContain('then del(."java.jdt.ls.java.home")');
-		expect(contents).toContain(
-			'."java.import.gradle.java.home" //= $projectJavaHome',
-		);
-		expect(contents).toContain('"name": "JavaSE-17"');
-		expect(contents).toContain('"default": true');
+		expect(contents).toContain("ENV JAVA_HOME=/usr/lib/jvm/jdk-25");
+		expect(contents).toContain("ENV JDK_HOME=/usr/lib/jvm/jdk-25");
+		expect(contents).not.toMatch(/JDK(17|21)_VERSION/);
 	});
 
 	test("ships one directly primed Gradle cache layer", async () => {
@@ -116,15 +96,15 @@ describe("Code container VS Code defaults", () => {
 		const contents = await readFile(dockerfile, "utf8");
 
 		expect(contents).toContain(
-			"VSCODE_WEBVIEW_COMMIT=7e7950df89d055b5a378379db9ee14290772148a",
+			"VSCODE_WEBVIEW_COMMIT=e646868227c3e3a9e3f24277c8c7220be42c0be7",
 		);
 		expect(contents).toContain(
 			"STALE_WEBVIEW_COMMIT=ef65ac1ba57f57f2a3961bfe94aa20481caca4c6",
 		);
 		expect(contents).toContain(
-			'xargs sed -i "s/$' +
-				"{STALE_WEBVIEW_COMMIT}/$" +
-				'{VSCODE_WEBVIEW_COMMIT}/g"',
+			"s#insider/$" +
+				"{STALE_WEBVIEW_COMMIT}#stable/$" +
+				"{VSCODE_WEBVIEW_COMMIT}#g",
 		);
 		expect(contents).toContain(
 			'grep -rhoF "$' +

@@ -18,26 +18,25 @@ published ports, labels, environment variables, and first-run behavior) is the
 
 The image (`ghcr.io/mathewdunne/coderunner-workspace:latest` by default,
 overridden via `CODE_IMAGE`) is
-built on [linuxserver/vscodium-web](https://github.com/linuxserver/docker-vscodium-web)
-(Ubuntu 24.04 with s6-overlay process supervision) and adds the following on
-top:
+built on [linuxserver/baseimage-ubuntu](https://github.com/linuxserver/docker-baseimage-ubuntu)
+(Ubuntu 26.04 with s6-overlay process supervision), takes the editor from
+[linuxserver/vscodium-web](https://github.com/linuxserver/docker-vscodium-web),
+and contains:
 
 | Component | Version |
 |---|---|
-| VSCodium reh-web (`codium-server`) | 1.126.04524 |
-| Adoptium Temurin project JDK | 17.0.15+6 (x64/aarch64) |
-| Adoptium Temurin JDT LS JDK | 21.0.12.1+1 (x64/aarch64) |
-| redhat.java (JDT Language Server) | 1.55.0 |
-| vscode-wpilib (WPILib extension) | 2026.1.1 |
-| Java Extension Pack | 0.31.1 (members pinned individually) |
+| VSCodium reh-web (`codium-server`) | 1.143.17232 |
+| Adoptium Temurin JDK | 25.0.5.1+2 (x64/aarch64) |
+| redhat.java (JDT Language Server) | 1.59.0 |
+| vscode-wpilib (WPILib extension) | 2027.1.1-beta-1 |
+| Java Extension Pack | 0.31.2 (members pinned individually) |
 | Spotless Gradle | 1.2.1 |
 | GitHub CLI (`gh`) | latest stable at image build time |
 | Gradle + WPILib dependency cache | pre-primed at build time |
 | Bundled lesson catalog | baked in at `/opt/frc-catalog/` |
 
-The total uncompressed image size is approximately 2.65 GiB, including both
-JDKs and roughly 1.2 GiB for the single primed Gradle and WPILib
-dependency-cache layer that makes first builds take seconds rather than
+The total uncompressed image size is approximately 2 GB, including the
+primed Gradle and WPILib dependency-cache layer that makes first builds take seconds rather than
 minutes.
 
 ## Classroom-density memory defaults

@@ -9,6 +9,7 @@ import type { InputMode } from "@/state/store";
 import { AllianceToggle } from "./AllianceToggle";
 import { EnableDisableRow } from "./EnableDisableRow";
 import { ModeColumn } from "./ModeColumn";
+import { OpModeSelect } from "./OpModeSelect";
 import { SimControlsBlock } from "./SimControlsBlock";
 import { StatusTileRow } from "./StatusTile";
 
@@ -40,6 +41,8 @@ export function WorkbenchPanel({
 	const driverStation = simulationStatus?.driverStation ?? {
 		enabled: false,
 		mode: "teleop" as const,
+		opModes: [],
+		opModeId: null,
 		eStopped: false,
 		alliance: "blue1" as const,
 	};
@@ -95,13 +98,22 @@ export function WorkbenchPanel({
 				/>
 			</div>
 
-			{/* Row 3, col 1: Enable / Disable */}
-			<div className="min-h-0">
-				<EnableDisableRow
-					enabled={driverStation.enabled}
-					canEnable={canEnable}
-					onSetEnabled={(enabled) => onSetDriverStation({ enabled })}
+			{/* Row 3, col 1: Op mode, then Enable / Disable */}
+			<div className="flex min-h-0 gap-2.5">
+				<OpModeSelect
+					mode={driverStation.mode}
+					opModes={driverStation.opModes}
+					opModeId={driverStation.opModeId}
+					onSelect={(opModeId) => onSetDriverStation({ opModeId })}
 				/>
+				<div className="min-w-0 flex-[2]">
+					<EnableDisableRow
+						enabled={driverStation.enabled}
+						canEnable={canEnable}
+						blockedReason={simulationStatus?.comms.enableBlockedReason ?? null}
+						onSetEnabled={(enabled) => onSetDriverStation({ enabled })}
+					/>
+				</div>
 			</div>
 		</div>
 	);

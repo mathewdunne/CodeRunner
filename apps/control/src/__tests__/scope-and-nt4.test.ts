@@ -3,7 +3,7 @@ import type { ControlAppOptions } from "../app";
 import { cookieFrom, createFakeDocker, login, withApp } from "./helpers";
 
 describe("AdvantageScope Lite and NT4 routing", () => {
-	test("serves AdvantageScope Lite under /scope with assets manifest and www redirect", async () => {
+	test("serves AdvantageScope Lite under /scope with assets manifest", async () => {
 		await withApp(async (app) => {
 			const index = await app.fetch(new Request("http://localhost/scope/"));
 			expect(index.status).toBe(200);
@@ -30,14 +30,6 @@ describe("AdvantageScope Lite and NT4 routing", () => {
 			);
 			expect(asset.status).toBe(200);
 			expect(await asset.text()).toContain("Robot_Test");
-
-			const redirect = await app.fetch(
-				new Request("http://localhost/scope/www/www/textures/example.png"),
-			);
-			expect(redirect.status).toBe(302);
-			expect(redirect.headers.get("location")).toBe(
-				"/scope/www/textures/example.png",
-			);
 		});
 	});
 

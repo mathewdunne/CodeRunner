@@ -21,7 +21,7 @@ import {
 import { unzipSync } from "fflate";
 import { requireSession } from "../auth/middleware";
 import type { AppStorage } from "../storage";
-import { htmlResponse, jsonResponse, notFound, redirect } from "./responses";
+import { htmlResponse, jsonResponse, notFound } from "./responses";
 
 export function contentTypeFor(path: string): string {
 	switch (extname(path).toLowerCase()) {
@@ -253,12 +253,6 @@ export async function scopeResponse(
 	let suffix = pathname === "/scope" ? "" : pathname.slice("/scope/".length);
 	if (suffix === "" || suffix === "/") {
 		suffix = "index.html";
-	}
-
-	if (suffix.startsWith("www/www/")) {
-		return redirect(`/scope/www/${suffix.slice("www/www/".length)}`, {
-			status: 302,
-		});
 	}
 
 	let assetPath: string;

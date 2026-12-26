@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Two-phase simulation runner. Invoked by start-sim.sh under setsid.
 #
-# Phase 1: run `./gradlew simulateExternalJavaRelease`. GradleRIO builds the
-# project, extracts JNI natives into build/jni/release, and writes
-# build/sim/release_java.json describing the runnable simulation. Because the
-# task is not a JavaExec, Gradle exits cleanly once it finishes.
+# Phase 1: run `./gradlew simulateExternalJava installDist`. GradleRIO builds
+# the project, extracts JNI natives into build/jni/release, and writes
+# build/sim/java.json describing the runnable simulation; installDist collects
+# the robot jar and its dependencies in build/install/<project>/lib. Neither
+# task is a JavaExec, so Gradle exits cleanly once they finish.
 #
 # Phase 2: read the descriptor, set HALSim env vars and library paths, then
-# `exec java -jar` so this shell becomes the robot JVM. Because the PID
-# survives exec, the caller's pid_file remains valid for the entire sim
-# lifetime — Gradle is no longer in memory while the simulation runs.
+# `exec java` so this shell becomes the robot JVM. Because the PID survives
+# exec, the caller's pid_file remains valid for the entire sim lifetime —
+# Gradle is no longer in memory while the simulation runs.
 #
 # See docs/decisions/025-detach-sim-from-gradle.md.
 #
@@ -44,15 +45,24 @@ debug_marker="$HOME/sim-debug.json"
 
 cd "$project_root"
 
+if grep -qs 'edu\.wpi\.first\.GradleRIO' build.gradle; then
+  echo "BUILD FAILED: this is a WPILib 2026 project, and this server runs WPILib 2027. Convert the project to 2027, or load a 2027 lesson from Switch Project." >&2
+  exit 1
+fi
+
 init_args=()
 if [[ -f "$init_script" ]]; then
   init_args=(--init-script "$init_script")
 fi
 
-gradle_task="simulateExternalJavaRelease"
+gradle_tasks=(simulateExternalJava installDist)
 if [[ "$sim_mode" == "build" ]]; then
-  gradle_task="build"
+  gradle_tasks=(build)
 fi
+
+# A renamed project leaves its old installation behind; start from none so
+# there is exactly one to launch.
+rm -rf "$project_root/build/install"
 
 # Gradle normally prints BUILD FAILED itself; say it explicitly so a killed or
 # OOM'd Gradle still fails the run (the control plane greps for it).
@@ -64,7 +74,7 @@ fi
   --project-cache-dir "$gradle_cache" \
   "-Dorg.gradle.jvmargs=$gradle_jvmargs" \
   "${init_args[@]}" \
-  "$gradle_task" || {
+  "${gradle_tasks[@]}" || {
   gradle_status=$?
   echo "BUILD FAILED: Gradle exited with code $gradle_status" >&2
   exit "$gradle_status"
@@ -74,16 +84,16 @@ if [[ "$sim_mode" == "build" ]]; then
   exit 0
 fi
 
-descriptor="$project_root/build/sim/release_java.json"
+descriptor="$project_root/build/sim/java.json"
 if [[ ! -f "$descriptor" ]]; then
   echo "BUILD FAILED: sim descriptor was not produced at $descriptor" >&2
   exit 1
 fi
 
-robot_jar="$(find "$project_root/build/libs" -maxdepth 1 -type f -name '*.jar' \
-  ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print -quit 2>/dev/null || true)"
-if [[ -z "$robot_jar" ]]; then
-  echo "BUILD FAILED: no robot JAR under $project_root/build/libs" >&2
+main_class="$(jq -r '.[0].mainClassName // empty' "$descriptor")"
+robot_libs="$(find "$project_root/build/install" -mindepth 2 -maxdepth 2 -type d -name lib -print -quit 2>/dev/null || true)"
+if [[ -z "$main_class" || -z "$robot_libs" ]]; then
+  echo "BUILD FAILED: no runnable robot program under $project_root/build/install" >&2
   exit 1
 fi
 
@@ -111,7 +121,14 @@ if [[ -n "$halsim_extensions" ]]; then
 fi
 
 read -r -a robot_jvmargs_array <<<"$robot_jvmargs"
-java_args=("${robot_jvmargs_array[@]}")
+# The module flags are the ones GradleRIO uses: Commands v3 needs the JDK's
+# continuations, and WPILib loads native code.
+java_args=(
+  "${robot_jvmargs_array[@]}"
+  --add-opens java.base/jdk.internal.vm=ALL-UNNAMED
+  --add-opens java.base/java.lang=ALL-UNNAMED
+  --enable-native-access=ALL-UNNAMED
+)
 if [[ -n "$lib_dir" ]]; then
   java_args+=("-Djava.library.path=$lib_dir")
 fi
@@ -128,4 +145,4 @@ if [[ "$sim_mode" == "debug" ]]; then
   printf '{"port":%s,"pid":%s}\n' "$debug_port" "$$" >"$debug_marker"
 fi
 
-exec java "${java_args[@]}" -jar "$robot_jar"
+exec java "${java_args[@]}" -cp "$robot_libs/*" "$main_class"

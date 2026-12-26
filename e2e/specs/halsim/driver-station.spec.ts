@@ -7,7 +7,11 @@
  */
 import { expect, test } from "../../fixtures/app";
 import { cookieHeader, loginAs } from "../../fixtures/auth";
-import { seedRuntimeRunning } from "../../fixtures/runtime";
+import {
+	seedRuntimeRunning,
+	seedWorkspaceProject,
+} from "../../fixtures/runtime";
+import { DriverStationPage } from "../../page-objects/driver-station.po";
 
 test("PATCH /driver-station with {enabled:true} updates state and forwards to HALSim", async ({
 	page,
@@ -117,4 +121,90 @@ test("PATCH /driver-station rejects empty patch (schema requires at least one fi
 		}),
 	);
 	expect(resp.status).toBe(400);
+});
+
+test("picking an op mode is required, sent with the mode, and remembered", async ({
+	page,
+	app,
+	runtime,
+	fakeVscode,
+	fakeHalsim,
+}) => {
+	const session = await loginAs(page, app, { name: "Op modes" });
+	const workspace = app.storage.findWorkspaceBySlug(
+		session.user.slug as never,
+	)!;
+	await seedWorkspaceProject(workspace.project_path);
+	seedRuntimeRunning({
+		runtime,
+		workspaceId: workspace.id,
+		fakeVscode,
+		fakeHalsim,
+	});
+	await page.goto(`/u/${session.user.slug}/`);
+	const ds = new DriverStationPage(page);
+	await expect(ds.opModeSelect()).toHaveCount(0);
+
+	await page.getByTestId("run-button").click();
+	await expect.poll(() => fakeHalsim.connections()).toBe(1);
+	const option = (id: string, name: string, robotMode: number) => ({
+		id,
+		name,
+		group: "",
+		description: "",
+		robotMode,
+	});
+	fakeHalsim.pushFrame({
+		type: "DriverStation",
+		device: "",
+		data: {
+			"<opModes": [
+				option("4611686018427387905", "Drive", 2),
+				option("4611686018427387907", "Demo", 2),
+				option("2305843009213693953", "Taxi", 1),
+			],
+		},
+	});
+
+	await expect(ds.opModeSelect()).toContainText("Select an op mode");
+	await expect(ds.enableButton()).toBeDisabled();
+
+	// Keyboard driving captures clicks and keys, so pick with it turned on.
+	await page.getByRole("button", { name: "Controls", exact: true }).click();
+	await page.getByText("Keyboard (Xbox Mapping)").click();
+	await ds.opModeSelect().click();
+	await page.getByRole("menuitemradio", { name: "Demo" }).click();
+	await expect(ds.opModeSelect()).toContainText("Demo");
+	await ds.enableButton().click();
+	await expect(ds.disableButton()).toBeEnabled();
+	const lastFrame = () =>
+		(
+			fakeHalsim
+				.receivedFrames()
+				.filter(
+					(frame) =>
+						">robotMode" in (frame as { data: Record<string, unknown> }).data,
+				)
+				.at(-1) as { data: Record<string, unknown> }
+		).data;
+	expect(lastFrame()).toMatchObject({
+		">enabled": true,
+		">robotMode": 2,
+		">opMode": "4611686018427387907",
+	});
+
+	await ds.modeButton("auto").click();
+	await expect(ds.opModeSelect()).toContainText("Taxi");
+	await expect(ds.enableButton()).toBeEnabled();
+	expect(lastFrame()).toMatchObject({
+		">robotMode": 1,
+		">opMode": "2305843009213693953",
+	});
+
+	await ds.modeButton("utility").click();
+	await expect(ds.opModeSelect()).toContainText("No Utility op modes");
+	await expect(ds.enableButton()).toBeDisabled();
+
+	await ds.modeButton("teleop").click();
+	await expect(ds.opModeSelect()).toContainText("Demo");
 });

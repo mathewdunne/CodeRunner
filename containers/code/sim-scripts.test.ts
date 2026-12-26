@@ -89,7 +89,7 @@ describe("sim container scripts", () => {
 			expect(args).toContain(
 				"-Dorg.gradle.jvmargs=-Xms64m -Xmx384m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=96m -XX:+HeapDumpOnOutOfMemoryError -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8",
 			);
-			expect(args.at(-1)).toBe("simulateExternalJavaRelease");
+			expect(args.slice(-2)).toEqual(["simulateExternalJava", "installDist"]);
 			expect(await readFile(userHomePath, "utf8")).toBe(
 				`${join(home, ".gradle")}\n`,
 			);
@@ -110,23 +110,17 @@ describe("sim container scripts", () => {
 		}
 	});
 
-	test("stop-sim cleans orphaned robot jar processes without a pid file", async () => {
+	test("stop-sim cleans orphaned robot processes without a pid file", async () => {
 		const root = await mkdtemp(join(tmpdir(), "frc-sim-scripts-"));
 		const home = join(root, "home");
 		const projectRoot = join(root, "project");
-		const robotJar = join(
-			projectRoot,
-			"build",
-			"libs",
-			"frc-training-robot.jar",
-		);
-		await mkdir(join(projectRoot, "build", "libs"), { recursive: true });
+		const robotLibs = join(projectRoot, "build/install/robot/lib/*");
 		await mkdir(home, { recursive: true });
 
 		const sleeper = Bun.spawn(
-			["bash", "-lc", 'exec -a "java -jar $ROBOT_JAR" sleep 60'],
+			["bash", "-lc", 'exec -a "java -cp $ROBOT_LIBS first.Main" sleep 60'],
 			{
-				env: { ...Bun.env, ROBOT_JAR: robotJar },
+				env: { ...Bun.env, ROBOT_LIBS: robotLibs },
 				stdin: "ignore",
 				stdout: "ignore",
 				stderr: "ignore",
@@ -134,7 +128,7 @@ describe("sim container scripts", () => {
 		);
 
 		try {
-			await waitFor(() => processArgs(sleeper.pid).includes(robotJar));
+			await waitFor(() => processArgs(sleeper.pid).includes(robotLibs));
 
 			const stop = Bun.spawn(["bash", join(import.meta.dir, "stop-sim.sh")], {
 				env: {
@@ -235,13 +229,13 @@ describe("sim container scripts", () => {
 		return { root, home, projectRoot, libDir, run };
 	}
 
-	// gradlew that records its task and produces a runnable sim descriptor + jar.
+	// gradlew that records its tasks and produces a runnable installation.
 	const simulatingGradlew = [
 		// biome-ignore lint/suspicious/noTemplateCurlyInString: shell parameter expansion, not JS template literal
-		'printf "%s\\n" "${@: -1}" > "$PWD/gradle.task"',
-		"mkdir -p build/sim build/libs",
-		'printf \'[{"libraryDir":"%s","extensions":[]}]\' "$PWD/../lib" > build/sim/release_java.json',
-		": > build/libs/robot.jar",
+		'printf "%s\\n" "${@: -2}" > "$PWD/gradle.task"',
+		"mkdir -p build/sim build/install/custom-name/lib",
+		'printf \'[{"libraryDir":"%s","extensions":[],"mainClassName":"org.team.Start"}]\' "$PWD/../lib" > build/sim/java.json',
+		": > build/install/custom-name/lib/robot.jar",
 	];
 
 	test("run-sim run mode starts the robot without a debug agent or marker", async () => {
@@ -253,10 +247,20 @@ describe("sim container scripts", () => {
 				(
 					await readFile(join(fixture.projectRoot, "gradle.task"), "utf8")
 				).trim(),
-			).toBe("simulateExternalJavaRelease");
-			const javaArgs = await readFile(join(fixture.root, "java.args"), "utf8");
-			expect(javaArgs).not.toContain("jdwp");
-			expect(javaArgs).toContain("-jar");
+			).toBe("simulateExternalJava\ninstallDist");
+			const javaArgs = (await readFile(join(fixture.root, "java.args"), "utf8"))
+				.trim()
+				.split("\n");
+			expect(javaArgs.join(" ")).not.toContain("jdwp");
+			expect(javaArgs.join(" ")).toContain(
+				"--add-opens java.base/jdk.internal.vm=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --enable-native-access=ALL-UNNAMED",
+			);
+			// The archive and main class are named by the project, not by us.
+			expect(javaArgs.slice(-3)).toEqual([
+				"-cp",
+				join(fixture.projectRoot, "build/install/custom-name/lib/*"),
+				"org.team.Start",
+			]);
 			expect(
 				await readFile(join(fixture.home, "sim-debug.json"), "utf8").catch(
 					() => null,
@@ -281,7 +285,7 @@ describe("sim container scripts", () => {
 			const agent =
 				"-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=127.0.0.1:5005,timeout=120000,quiet=y";
 			expect(javaArgs).toContain(agent);
-			expect(javaArgs.indexOf(agent)).toBeLessThan(javaArgs.indexOf("-jar"));
+			expect(javaArgs.indexOf(agent)).toBeLessThan(javaArgs.indexOf("-cp"));
 			const javaPid = Number(
 				(await readFile(join(fixture.root, "java.pid"), "utf8")).trim(),
 			);
@@ -311,6 +315,46 @@ describe("sim container scripts", () => {
 			).toBe("build");
 			expect(
 				await readFile(join(fixture.root, "java.args"), "utf8").catch(
+					() => null,
+				),
+			).toBeNull();
+		} finally {
+			await rm(fixture.root, { recursive: true, force: true });
+		}
+	});
+
+	test("run-sim ignores an installation left over from a renamed project", async () => {
+		const fixture = await createRunSimFixture(simulatingGradlew);
+		try {
+			const stale = join(fixture.projectRoot, "build/install/a-old/lib");
+			await mkdir(stale, { recursive: true });
+			await writeFile(join(stale, "robot.jar"), "", "utf8");
+			expect((await fixture.run(null)).exitCode).toBe(0);
+			expect(await readFile(join(fixture.root, "java.args"), "utf8")).toContain(
+				"build/install/custom-name/lib/*",
+			);
+		} finally {
+			await rm(fixture.root, { recursive: true, force: true });
+		}
+	});
+
+	test("run-sim explains a WPILib 2026 project instead of building it", async () => {
+		const fixture = await createRunSimFixture(simulatingGradlew);
+		try {
+			await writeFile(
+				join(fixture.projectRoot, "build.gradle"),
+				'plugins {\n    id "edu.wpi.first.GradleRIO" version "2026.2.1"\n}\n',
+				"utf8",
+			);
+			for (const mode of ["run", "debug", "build"]) {
+				const result = await fixture.run(mode);
+				expect(result.exitCode).not.toBe(0);
+				expect(result.stderr).toContain(
+					"BUILD FAILED: this is a WPILib 2026 project",
+				);
+			}
+			expect(
+				await readFile(join(fixture.projectRoot, "gradle.task"), "utf8").catch(
 					() => null,
 				),
 			).toBeNull();

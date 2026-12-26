@@ -9,25 +9,21 @@ PROJECT_SETTINGS="/workspace/project/.vscode/settings.json"
 SIM_LOG_FILE="${SIM_LOG_FILE:-${HOME}/sim.log}"
 DEFAULT_JDT_LS_VMARGS="-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xms64m -Xmx512m -XX:ReservedCodeCacheSize=96m -Xlog:disable"
 DEFAULT_GRADLE_JVMARGS="-Xms64m -Xmx384m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=96m -XX:+HeapDumpOnOutOfMemoryError -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8"
-TOOLING_JAVA_HOME="${JDK_HOME:-/usr/lib/jvm/jdk-21}"
-PROJECT_JAVA_HOME="${PROJECT_JAVA_HOME:-/usr/lib/jvm/jdk-17}"
-LEGACY_CODERUNNER_JDT_HOME="/usr/lib/jvm/jdk-21"
+SETTINGS_FILTER="/usr/local/share/frc/vscode-settings.jq"
+CODERUNNER_JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/jdk-25}"
 LEGACY_GRADLE_ARGS="--no-daemon --no-watch-fs --max-workers=2"
 CODERUNNER_JDT_LS_VMARGS="${CODERUNNER_JDT_LS_VMARGS:-${DEFAULT_JDT_LS_VMARGS}}"
 CODERUNNER_GRADLE_JVMARGS="${CODERUNNER_GRADLE_JVMARGS:-${DEFAULT_GRADLE_JVMARGS}}"
 
 mkdir -p "${GRADLE_USER_HOME}" "${EXTENSIONS_DIR}" "${HOME}/data/Machine" "${HOME}/data/User"
 
-# Seed Gradle cache on first run.
-if [[ -d /opt/frc-gradle-cache && ! -d "${GRADLE_USER_HOME}/caches" ]]; then
-  echo "Seeding Gradle cache from image..."
-  cp -a /opt/frc-gradle-cache/. "${GRADLE_USER_HOME}"/
-  lsiown -R abc:abc "${GRADLE_USER_HOME}"
-fi
-
-# Add the wrapper-path alias to homes created before it was baked into the image.
-if [[ -d "${GRADLE_USER_HOME}/wrapper" && ! -e "${GRADLE_USER_HOME}/permwrapper" && ! -L "${GRADLE_USER_HOME}/permwrapper" ]]; then
-  ln -s wrapper "${GRADLE_USER_HOME}/permwrapper"
+# Seed the Gradle cache on first run, and replace it when the image's changes.
+if [[ -d /opt/frc-gradle-cache ]]; then
+  gradle_cache_seeding="$(/usr/local/bin/seed-frc-gradle-cache /opt/frc-gradle-cache "${GRADLE_USER_HOME}")"
+  if [[ "${gradle_cache_seeding}" == changed ]]; then
+    echo "Seeded Gradle cache from image."
+    lsiown -R abc:abc "${GRADLE_USER_HOME}"
+  fi
 fi
 
 # Reconcile only the extensions managed by CodeRunner. Student-installed
@@ -70,70 +66,13 @@ merge_vscode_settings() {
   tmp_settings="$(mktemp)"
   if jq \
     --arg jdtVmargs "${CODERUNNER_JDT_LS_VMARGS}" \
-    --arg toolingJavaHome "${TOOLING_JAVA_HOME}" \
-    --arg legacyJdtJavaHome "${LEGACY_CODERUNNER_JDT_HOME}" \
-    --arg projectJavaHome "${PROJECT_JAVA_HOME}" \
+    --arg javaHome "${CODERUNNER_JAVA_HOME}" \
     --arg gradleJvmargs "${CODERUNNER_GRADLE_JVMARGS}" \
     --arg defaultGradleJvmargs "${DEFAULT_GRADLE_JVMARGS}" \
     --arg legacyGradleArgs "${LEGACY_GRADLE_ARGS}" \
     --arg mode "${mode}" \
-    '
-      def oldJdtVmargs:
-        type == "string" and (contains("-Xmx8G") or contains("-Xmx2G"));
-      if $mode == "project" then
-        if (."java.jdt.ls.vmargs" | oldJdtVmargs) then
-          ."java.jdt.ls.vmargs" = $jdtVmargs
-        else
-          .
-        end
-      else
-        if (."java.jdt.ls.vmargs" == null or (."java.jdt.ls.vmargs" | oldJdtVmargs)) then
-          ."java.jdt.ls.vmargs" = $jdtVmargs
-        else
-          .
-        end
-      end
-      # CodeRunner formerly set this to Java 21. WPILib treats the JDT setting
-      # as its project JDK, so remove only our old value and let redhat.java
-      # discover Java 21 through JDK_HOME instead.
-      | if ."java.jdt.ls.java.home" == $legacyJdtJavaHome
-        then del(."java.jdt.ls.java.home")
-        else .
-        end
-      | ."java.import.gradle.java.home" //= $projectJavaHome
-      | ."java.configuration.runtimes" //= [
-          {
-            "name": "JavaSE-17",
-            "path": $projectJavaHome,
-            "default": true
-          },
-          {
-            "name": "JavaSE-21",
-            "path": $toolingJavaHome
-          }
-        ]
-      | ."java.gradle.buildServer.enabled" //= "off"
-      | ."gradle.autoDetect" //= "off"
-      # vscode-gradle passes this setting to Tooling API
-      # BuildLauncher.setJvmArguments(), which Gradle 8.11 rejects as build
-      # arguments. gradle.properties already applies the same daemon limits.
-      | if $mode != "project" or
-          ."java.import.gradle.jvmArguments" == $gradleJvmargs or
-          ."java.import.gradle.jvmArguments" == $defaultGradleJvmargs
-        then del(."java.import.gradle.jvmArguments")
-        else .
-        end
-      # These build arguments are also redundant with gradle.properties, and
-      # --no-daemon is not supported by Tooling API BuildLauncher arguments.
-      | if $mode != "project" or
-          ."java.import.gradle.arguments" == $legacyGradleArgs
-        then del(."java.import.gradle.arguments")
-        else .
-        end
-      | (if $mode == "project" then . else
-          ."workbench.colorTheme" //= "Default Dark Modern"
-        end)
-    ' "${settings_file}" > "${tmp_settings}"; then
+    --from-file "${SETTINGS_FILTER}" \
+    "${settings_file}" > "${tmp_settings}"; then
     mv "${tmp_settings}" "${settings_file}"
   else
     rm -f "${tmp_settings}"

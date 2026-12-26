@@ -9,7 +9,7 @@ import type {
 import type { AuditActor } from "../audit";
 import { CapacityExceededError } from "../containers";
 import type { GamepadSessions } from "../gamepad";
-import type { HalSimBridge } from "../halsim";
+import { enableBlockedReason, type HalSimBridge } from "../halsim";
 import type { Nt4AutoChooserBridge } from "../nt4-auto";
 import type { RunManager } from "../runs";
 import type { WorkspaceRuntimeProvider } from "../runtime";
@@ -75,11 +75,13 @@ export async function simStatusSnapshot(
 		halsim.disconnect(auth.workspace.id);
 	}
 
+	const blockedReason = enableBlockedReason(bridge.driverStation);
 	const canEnable =
 		runtime.state === "running" &&
 		run.status === "running" &&
 		bridge.connected &&
-		!bridge.driverStation.eStopped;
+		!bridge.driverStation.eStopped &&
+		blockedReason === null;
 
 	return {
 		ok: true,
@@ -99,7 +101,7 @@ export async function simStatusSnapshot(
 			error: bridge.error,
 		},
 		driverStation: bridge.driverStation,
-		comms: { canEnable },
+		comms: { canEnable, enableBlockedReason: blockedReason },
 		joysticks: gamepad.getStatus(auth.workspace.id),
 	};
 }
@@ -238,7 +240,8 @@ export function openApiResponse(): Response {
 									type: "object",
 									properties: {
 										enabled: { type: "boolean" },
-										mode: { enum: ["auto", "teleop", "test"] },
+										mode: { enum: ["auto", "teleop", "utility"] },
+										opModeId: { type: "string" },
 										eStopped: { type: "boolean" },
 										alliance: {
 											enum: ["red1", "red2", "red3", "blue1", "blue2", "blue3"],
@@ -251,7 +254,10 @@ export function openApiResponse(): Response {
 					},
 					responses: {
 						"200": { description: "Updated simulation state snapshot." },
-						"409": { description: "Robot code is not running." },
+						"409": {
+							description:
+								"Robot code is not running, or an op mode must be selected before enabling.",
+						},
 						"503": { description: "HALSim bridge is unavailable." },
 					},
 				},

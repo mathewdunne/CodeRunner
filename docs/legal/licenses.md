@@ -30,9 +30,10 @@ copyright notice and permission notice are included. It comes with no warranty.
 | --- | --- | --- |
 | [AdvantageScope](https://github.com/Mechanical-Advantage/AdvantageScope) (**modified**) | BSD-3-Clause | Telemetry view, compiled into the control image |
 | [PathPlanner](https://github.com/mjansen4857/pathplanner) (**modified**) | MIT | Path and auto editor, bundled into the control image |
-| [VSCodium](https://github.com/VSCodium/vscodium) / Code – OSS (**modified**) | MIT | The editor (`reh-web` build), base of the workspace image |
-| [linuxserver/vscodium-web](https://github.com/linuxserver/docker-vscodium-web) image | GPL-3.0 | Workspace base image, unmodified |
-| [Eclipse Temurin JDK 17 and 21](https://adoptium.net/) | GPL-2.0 with Classpath Exception | Project/simulation and JDT LS runtimes in the workspace image |
+| [VSCodium](https://github.com/VSCodium/vscodium) / Code – OSS (**modified**) | MIT | The editor (`reh-web` build) in the workspace image |
+| [linuxserver/vscodium-web](https://github.com/linuxserver/docker-vscodium-web) image | GPL-3.0 | Source of the editor and its service files |
+| [linuxserver/baseimage-ubuntu](https://github.com/linuxserver/docker-baseimage-ubuntu) image | GPL-3.0 | Workspace base image, unmodified |
+| [Eclipse Temurin JDK 25](https://adoptium.net/) | GPL-2.0 with Classpath Exception | Java runtime in the workspace image |
 | [WPILib](https://github.com/wpilibsuite/allwpilib) | BSD-3-Clause | Robot libraries and simulator |
 | [vscode-wpilib](https://github.com/wpilibsuite/vscode-wpilib) | BSD-3-Clause | WPILib editor tooling |
 | [AdvantageKit](https://github.com/Mechanical-Advantage/AdvantageKit) | BSD-3-Clause | Referenced by the bundled starter lesson |
@@ -61,7 +62,7 @@ fork adds CodeRunner's browser file-sync interface and embedded entry point.
 
 The workspace image also ships a **modified** VSCodium build: it rewrites one stale VS Code
 revision string in the editor's webview configuration so extension webviews can load their
-local assets. The GPL-3.0 `linuxserver/vscodium-web` layer itself is unmodified.
+local assets. The GPL-3.0 LinuxServer base image itself is unmodified.
 
 No other bundled component is modified.
 

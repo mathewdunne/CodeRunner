@@ -354,7 +354,7 @@ describe("simulation HTTP API", () => {
 					new Request("http://localhost/u/alice/api/sim/driver-station", {
 						method: "PATCH",
 						headers: { cookie, "content-type": "application/json" },
-						body: JSON.stringify({ mode: "test", enabled: true }),
+						body: JSON.stringify({ mode: "utility", enabled: true }),
 					}),
 				);
 
@@ -362,7 +362,7 @@ describe("simulation HTTP API", () => {
 				const sent = sockets[0]!.sent
 					.filter((raw): raw is string => typeof raw === "string")
 					.map((raw) => JSON.parse(raw) as { data: Record<string, unknown> });
-				expect(sent.some((message) => message.data[">test"] === true)).toBe(
+				expect(sent.some((message) => message.data[">robotMode"] === 3)).toBe(
 					true,
 				);
 				expect(sent.some((message) => message.data[">enabled"] === true)).toBe(
@@ -383,8 +383,6 @@ describe("simulation HTTP API", () => {
 							device: "",
 							data: {
 								">enabled": false,
-								">autonomous": false,
-								">test": false,
 								">estop": false,
 								">station": "red1",
 							},
@@ -437,10 +435,10 @@ describe("simulation HTTP API", () => {
 				expect(await chooserResponse.json()).toMatchObject({
 					choosers: [
 						{
-							key: "SmartDashboard/Auto Choices",
+							key: "Tunables/Auto Choices",
 							options: ["Taxi", "Score"],
 							default: "Taxi",
-							active: "Taxi",
+							active: "Score",
 						},
 					],
 				});
@@ -450,8 +448,8 @@ describe("simulation HTTP API", () => {
 						method: "PATCH",
 						headers: { cookie, "content-type": "application/json" },
 						body: JSON.stringify({
-							key: "SmartDashboard/Auto Choices",
-							selected: "Score",
+							key: "Tunables/Auto Choices",
+							selected: "Taxi",
 						}),
 					}),
 				);
@@ -463,7 +461,7 @@ describe("simulation HTTP API", () => {
 					textMessages.some(
 						(raw) =>
 							raw.includes('"publish"') &&
-							raw.includes("/SmartDashboard/Auto Choices/selected"),
+							raw.includes('"/Tunables/Auto Choices/selected/tune"'),
 					),
 				).toBe(true);
 				expect(
@@ -484,7 +482,7 @@ describe("simulation HTTP API", () => {
 								method: "announce",
 								params: {
 									id: 1,
-									name: "/SmartDashboard/Auto Choices/.type",
+									name: "/Tunables/Auto Choices/.type",
 									type: "string",
 								},
 							},
@@ -492,7 +490,7 @@ describe("simulation HTTP API", () => {
 								method: "announce",
 								params: {
 									id: 2,
-									name: "/SmartDashboard/Auto Choices/options",
+									name: "/Tunables/Auto Choices/options",
 									type: "string[]",
 								},
 							},
@@ -500,7 +498,7 @@ describe("simulation HTTP API", () => {
 								method: "announce",
 								params: {
 									id: 3,
-									name: "/SmartDashboard/Auto Choices/default",
+									name: "/Tunables/Auto Choices/default",
 									type: "string",
 								},
 							},
@@ -508,15 +506,15 @@ describe("simulation HTTP API", () => {
 								method: "announce",
 								params: {
 									id: 4,
-									name: "/SmartDashboard/Auto Choices/active",
+									name: "/Tunables/Auto Choices/selected/value",
 									type: "string",
 								},
 							},
 						]);
-						socket.binary(encodeMsgPack([1, 0, 4, "String Chooser"]));
+						socket.binary(encodeMsgPack([1, 0, 4, "Selectable"]));
 						socket.binary(encodeMsgPack([2, 0, 20, ["Taxi", "Score"]]));
 						socket.binary(encodeMsgPack([3, 0, 4, "Taxi"]));
-						socket.binary(encodeMsgPack([4, 0, 4, "Taxi"]));
+						socket.binary(encodeMsgPack([4, 0, 4, "Score"]));
 					});
 					return socket as unknown as WebSocket;
 				},
@@ -661,7 +659,7 @@ describe("simulation HTTP API", () => {
 					method: "announce",
 					params: {
 						id: 1,
-						name: "/SmartDashboard/Auto Choices/.type",
+						name: "/Tunables/Auto Choices/.type",
 						type: "string",
 					},
 				},
@@ -669,7 +667,7 @@ describe("simulation HTTP API", () => {
 					method: "announce",
 					params: {
 						id: 2,
-						name: "/SmartDashboard/Auto Choices/options",
+						name: "/Tunables/Auto Choices/options",
 						type: "string[]",
 					},
 				},
@@ -677,7 +675,7 @@ describe("simulation HTTP API", () => {
 					method: "announce",
 					params: {
 						id: 3,
-						name: "/SmartDashboard/Auto Choices/default",
+						name: "/Tunables/Auto Choices/default",
 						type: "string",
 					},
 				},
@@ -685,15 +683,16 @@ describe("simulation HTTP API", () => {
 					method: "announce",
 					params: {
 						id: 4,
-						name: "/SmartDashboard/Auto Choices/active",
+						name: "/Tunables/Auto Choices/selected/value",
 						type: "string",
 					},
 				},
 			]);
-			socket.binary(encodeMsgPack([1, 0, 4, "String Chooser"]));
+			socket.binary(encodeMsgPack([1, 0, 4, "Selectable"]));
 			socket.binary(encodeMsgPack([2, 0, 20, ["None", "Score"]]));
 			socket.binary(encodeMsgPack([3, 0, 4, "None"]));
-			socket.binary(encodeMsgPack([4, 0, 4, "None"]));
+			// WPILib publishes "" until something is picked.
+			socket.binary(encodeMsgPack([4, 0, 4, ""]));
 		}
 
 		await withApp(
@@ -720,12 +719,21 @@ describe("simulation HTTP API", () => {
 						sockets.length === 1 && sockets[0]?.readyState === WebSocket.OPEN,
 				);
 
+				const beforePick = await app.fetch(
+					new Request("http://localhost/u/alice/api/sim/auto-choosers", {
+						headers: { cookie },
+					}),
+				);
+				expect(await beforePick.json()).toMatchObject({
+					choosers: [{ active: "None" }],
+				});
+
 				const firstSelect = await app.fetch(
 					new Request("http://localhost/u/alice/api/sim/auto-chooser", {
 						method: "PATCH",
 						headers: { cookie, "content-type": "application/json" },
 						body: JSON.stringify({
-							key: "SmartDashboard/Auto Choices",
+							key: "Tunables/Auto Choices",
 							selected: "Score",
 						}),
 					}),
@@ -749,7 +757,7 @@ describe("simulation HTTP API", () => {
 						method: "PATCH",
 						headers: { cookie, "content-type": "application/json" },
 						body: JSON.stringify({
-							key: "SmartDashboard/Auto Choices",
+							key: "Tunables/Auto Choices",
 							selected: "Score",
 						}),
 					}),
@@ -762,7 +770,7 @@ describe("simulation HTTP API", () => {
 					secondTextMessages.some(
 						(raw) =>
 							raw.includes('"publish"') &&
-							raw.includes("/SmartDashboard/Auto Choices/selected"),
+							raw.includes('"/Tunables/Auto Choices/selected/tune"'),
 					),
 				).toBe(true);
 				app.runs.stopWorkspace(workspace.id);

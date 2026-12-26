@@ -76,7 +76,7 @@ manifest, which is a complete and valid example:
     {
       "id": "robot-starter",
       "title": "Robot Starter",
-      "description": "A minimal WPILib command-based robot you run from the Driver Station.",
+      "description": "A minimal WPILib and AdvantageKit robot using op modes and Commands v3, you run from the Driver Station.",
       "subdir": "modules/robot-starter",
       "kind": "robot",
       "order": 20
@@ -272,14 +272,16 @@ Point `mainClass` at the class with your `main` method.
 
 A full WPILib/Gradle robot project, the same structure WPILib's project
 generator produces (`build.gradle`, `gradlew`, `vendordeps/`, `.wpilib/`,
-`src/main/java/frc/robot/...`). The student clicks **Start** in the Driver
+`src/main/java/first/robot/...`). The student clicks **Start** in the Driver
 Station, which builds the project and starts it in simulation. Once it is
 ready, they choose a mode and click **Enable**. The full Driver Station and
-AdvantageScope/PathPlanner tool pane are available. Use this for robot programming.
+AdvantageScope pane are available. Use this for robot programming. The project
+must be a WPILib 2027 project.
 
 To seed PathPlanner content, include its normal deploy tree under
 `src/main/deploy/pathplanner/`. Those files are copied with the rest of the
-module and are editable from either PathPlanner or VSCodium.
+module and are editable in VSCodium. The PathPlanner tab is hidden until
+PathPlanner supports WPILib 2027.
 
 You do not need to do anything special to make a robot project run headless in
 the container. CodeRunner applies a non-destructive Gradle override at run time
@@ -343,7 +345,7 @@ a working WPILib robot. One worked sequence:
    class-based to introduce objects.
 4. **First robot run** (`robot`): a starter robot you run from the Driver
    Station, logging values and a moving pose so students see telemetry.
-5. **Timed and command-based robots** (`robot`): `teleopPeriodic`, subsystems,
+5. **Op mode and command-based robots** (`robot`): a teleop op mode, mechanisms,
    commands bound to controller buttons, an autonomous chooser.
 6. **Controllers and templates** (`robot`): PID control and a kitbot-style
    drivetrain template.

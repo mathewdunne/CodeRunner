@@ -27,37 +27,66 @@ FROM node:24-slim AS coderunner-debug-builder
 
 COPY containers/code/coderunner-debug/ /src/
 WORKDIR /src
-RUN npx --yes esbuild@0.24.2 src/extension.ts --bundle --platform=node --format=cjs \
+RUN npx --yes esbuild@0.28.2 src/extension.ts --bundle --platform=node --format=cjs \
        --external:vscode --tsconfig-raw={} --outfile=dist/extension.js \
-    && npx --yes @vscode/vsce@3.2.1 package --no-dependencies --skip-license \
+    && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --skip-license \
        --allow-missing-repository --out /tmp/coderunner-debug.vsix
 
-# V2 merged code container
-# Layers JDK 17/21 + Gradle/WPILib cache + FRC extensions on linuxserver/vscodium-web
-# Base already provides: codium-server (VSCodium reh-web), s6-overlay, abc user,
-# PUID/PGID support. See docs/decisions/017-linuxserver-base-migration.md and
-# docs/decisions/036-vscodium-web-migration.md
-FROM linuxserver/vscodium-web:1.126.04524-ls35
+# LinuxServer publishes the editor on Ubuntu 24.04 only. WPILib 2027's native
+# libraries need glibc 2.41, so its editor and services are copied onto
+# LinuxServer's 26.04 base below. See docs/decisions/054-wpilib-2027.md.
+FROM linuxserver/vscodium-web:1.143.17232-ls53 AS editor
 
 # LinuxServer's VSCodium build points webviews at a stale VS Code CDN bundle.
-# Keep the isolated-origin bootstrap on the upstream commit used by VSCodium
-# 1.126.0; the stale bundle cannot load vscode-resource streams.
-ARG VSCODE_WEBVIEW_COMMIT=7e7950df89d055b5a378379db9ee14290772148a
+# Move them to the upstream commit VSCodium 1.143 was built from (1.143.1); the
+# stale bundle cannot load vscode-resource streams. That commit is published as
+# a stable build, so the CDN path changes along with the revision.
+ARG VSCODE_WEBVIEW_COMMIT=e646868227c3e3a9e3f24277c8c7220be42c0be7
 RUN VSCODE_PRODUCT_PATHS="/app/vscodium-web/product.json /app/vscodium-web/out" \
     && STALE_WEBVIEW_COMMIT=ef65ac1ba57f57f2a3961bfe94aa20481caca4c6 \
     && test "$(grep -rhoF "${STALE_WEBVIEW_COMMIT}" ${VSCODE_PRODUCT_PATHS} | wc -l)" -eq 8 \
     && grep -rlF "${STALE_WEBVIEW_COMMIT}" ${VSCODE_PRODUCT_PATHS} \
-        | xargs sed -i "s/${STALE_WEBVIEW_COMMIT}/${VSCODE_WEBVIEW_COMMIT}/g" \
+        | xargs sed -i -e "s#insider/${STALE_WEBVIEW_COMMIT}#stable/${VSCODE_WEBVIEW_COMMIT}#g" \
+                       -e "s/${STALE_WEBVIEW_COMMIT}/${VSCODE_WEBVIEW_COMMIT}/g" \
     && test "$(grep -rhoF "${STALE_WEBVIEW_COMMIT}" ${VSCODE_PRODUCT_PATHS} | wc -l)" -eq 0 \
-    && test "$(grep -rhoF "${VSCODE_WEBVIEW_COMMIT}" ${VSCODE_PRODUCT_PATHS} | wc -l)" -eq 8
+    && test "$(grep -rhoF "stable/${VSCODE_WEBVIEW_COMMIT}" ${VSCODE_PRODUCT_PATHS} | wc -l)" -eq 7
+
+# The secondary sidebar opens by default, empty (it is meant for AI chat), and
+# takes a third of the editor. Change the default here: machine settings load
+# after the layout is drawn.
+RUN WORKBENCH=/app/vscodium-web/out/vs/code/browser/workbench/workbench.js \
+    && SIDEBAR_DEFAULT='\("workbench.secondarySideBar.defaultVisibility":{type:"string",enum:\[[^]]*\],default:\)' \
+    && test "$(grep -o "${SIDEBAR_DEFAULT}\"visibleInWorkspace\"" "${WORKBENCH}" | wc -l)" -eq 1 \
+    && sed -i "s/${SIDEBAR_DEFAULT}\"visibleInWorkspace\"/\1\"hidden\"/" "${WORKBENCH}" \
+    && test "$(grep -o "${SIDEBAR_DEFAULT}\"hidden\"" "${WORKBENCH}" | wc -l)" -eq 1
+
+# V2 merged code container
+# Layers VSCodium + JDK 25 + Gradle/WPILib cache + FRC extensions on
+# LinuxServer's Ubuntu base, which provides s6-overlay, the abc user and
+# PUID/PGID support. See docs/decisions/017-linuxserver-base-migration.md and
+# docs/decisions/036-vscodium-web-migration.md
+FROM ghcr.io/linuxserver/baseimage-ubuntu:resolute-97fbe2d0-ls39
+
+ENV HOME=/config
 
 # ── System dependencies ────────────────────────────────────────────────
-# Ubuntu 24.04 ships GLIBCXX_3.4.32+ natively — no PPA needed.
+# git through sudo are what LinuxServer's vscodium-web image installs.
 # procps is needed for sim scripts (pkill/pgrep).
 RUN apt-get update -qq \
     && apt-get install -y --no-install-recommends \
+        git libatomic1 nano net-tools sudo \
         jq procps wget \
     && rm -rf /var/lib/apt/lists/*
+
+# ── Editor ─────────────────────────────────────────────────────────────
+COPY --from=editor /app/vscodium-web /app/vscodium-web
+COPY --from=editor /etc/s6-overlay/s6-rc.d/init-vscodium-web /etc/s6-overlay/s6-rc.d/init-vscodium-web
+COPY --from=editor /etc/s6-overlay/s6-rc.d/svc-vscodium-web /etc/s6-overlay/s6-rc.d/svc-vscodium-web
+COPY --from=editor /etc/s6-overlay/s6-rc.d/init-config-end/dependencies.d/init-vscodium-web /etc/s6-overlay/s6-rc.d/init-config-end/dependencies.d/init-vscodium-web
+COPY --from=editor \
+    /etc/s6-overlay/s6-rc.d/user/contents.d/init-vscodium-web \
+    /etc/s6-overlay/s6-rc.d/user/contents.d/svc-vscodium-web \
+    /etc/s6-overlay/s6-rc.d/user/contents.d/
 
 # ── GitHub CLI (gh) ────────────────────────────────────────────────────
 # Installed from GitHub's apt repo. Student auth (gh auth login) persists in
@@ -72,11 +101,11 @@ RUN mkdir -p -m 755 /etc/apt/keyrings \
     && apt-get install -y --no-install-recommends gh \
     && rm -rf /var/lib/apt/lists/*
 
-# ── JDKs (Adoptium Temurin) ───────────────────────────────────────────
+# ── JDK (Adoptium Temurin) ────────────────────────────────────────────
+# One JDK runs robot code, Gradle and the Java language server.
 # TARGETARCH (amd64/arm64, set by buildx) picks the Temurin arch classifier.
 ARG TARGETARCH
-ARG JDK17_VERSION=17.0.15+6
-ARG JDK21_VERSION=21.0.12.1+1
+ARG JDK25_VERSION=25.0.5.1+2
 
 RUN case "${TARGETARCH}" in \
         amd64) JDK_ARCH=x64 ;; \
@@ -84,32 +113,27 @@ RUN case "${TARGETARCH}" in \
         *) echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
     esac \
     && mkdir -p /usr/lib/jvm \
-    && JDK17_TAG="jdk-$(echo "${JDK17_VERSION}" | sed 's/+/%2B/')" \
-    && JDK17_FILE="OpenJDK17U-jdk_${JDK_ARCH}_linux_hotspot_$(echo "${JDK17_VERSION}" | tr + _).tar.gz" \
-    && wget -q "https://github.com/adoptium/temurin17-binaries/releases/download/${JDK17_TAG}/${JDK17_FILE}" -O /tmp/jdk17.tar.gz \
-    && tar xzf /tmp/jdk17.tar.gz -C /usr/lib/jvm \
-    && rm /tmp/jdk17.tar.gz \
-    && ln -s "/usr/lib/jvm/jdk-${JDK17_VERSION}" /usr/lib/jvm/jdk-17 \
-    && JDK21_TAG="jdk-$(echo "${JDK21_VERSION}" | sed 's/+/%2B/')" \
-    && JDK21_FILE="OpenJDK21U-jdk_${JDK_ARCH}_linux_hotspot_$(echo "${JDK21_VERSION}" | tr + _).tar.gz" \
-    && wget -q "https://github.com/adoptium/temurin21-binaries/releases/download/${JDK21_TAG}/${JDK21_FILE}" -O /tmp/jdk21.tar.gz \
-    && tar xzf /tmp/jdk21.tar.gz -C /usr/lib/jvm \
-    && rm /tmp/jdk21.tar.gz \
-    && ln -s "/usr/lib/jvm/jdk-${JDK21_VERSION}" /usr/lib/jvm/jdk-21
+    && JDK25_TAG="jdk-$(echo "${JDK25_VERSION}" | sed 's/+/%2B/')" \
+    && JDK25_FILE="OpenJDK25U-jdk_${JDK_ARCH}_linux_hotspot_$(echo "${JDK25_VERSION}" | tr + _).tar.gz" \
+    && wget -q "https://github.com/adoptium/temurin25-binaries/releases/download/${JDK25_TAG}/${JDK25_FILE}" -O /tmp/jdk25.tar.gz \
+    && tar xzf /tmp/jdk25.tar.gz -C /usr/lib/jvm \
+    && rm /tmp/jdk25.tar.gz \
+    && ln -s "/usr/lib/jvm/jdk-${JDK25_VERSION}" /usr/lib/jvm/jdk-25
 
-ENV JAVA_HOME=/usr/lib/jvm/jdk-17
-ENV JDK_HOME=/usr/lib/jvm/jdk-21
+ENV JAVA_HOME=/usr/lib/jvm/jdk-25
+ENV JDK_HOME=/usr/lib/jvm/jdk-25
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
-RUN java -version && "${JDK_HOME}/bin/java" -version
+RUN java -version
 
 # ── Scripts ────────────────────────────────────────────────────────────
 COPY containers/code/start-sim.sh containers/code/run-sim.sh containers/code/stop-sim.sh /usr/local/bin/
 COPY containers/code/reconcile-extensions.sh /usr/local/bin/reconcile-frc-extensions
-COPY containers/code/sim-headless.init.gradle /usr/local/share/frc/sim-headless.init.gradle
+COPY containers/code/seed-gradle-cache.sh /usr/local/bin/seed-frc-gradle-cache
+COPY containers/code/sim-headless.init.gradle containers/code/vscode-settings.jq /usr/local/share/frc/
 
 RUN chmod +x /usr/local/bin/start-sim.sh /usr/local/bin/run-sim.sh /usr/local/bin/stop-sim.sh \
-             /usr/local/bin/reconcile-frc-extensions
+             /usr/local/bin/reconcile-frc-extensions /usr/local/bin/seed-frc-gradle-cache
 
 # ── s6-overlay service definitions (additive to upstream) ─────────────
 # Adds init-frc-setup oneshot and overrides svc-vscodium-web run script.
@@ -118,14 +142,14 @@ RUN chmod +x /etc/s6-overlay/s6-rc.d/init-frc-setup/run \
              /etc/s6-overlay/s6-rc.d/svc-vscodium-web/run
 
 # ── Download and install VS Code extensions ────────────────────────────
-ARG REDHAT_JAVA_VERSION=1.55.0
-ARG WPILIB_EXT_VERSION=2026.1.1
-ARG JAVA_DEBUG_VERSION=0.59.0
-ARG JAVA_TEST_VERSION=0.46.0
+ARG REDHAT_JAVA_VERSION=1.59.0
+ARG WPILIB_EXT_VERSION=2027.1.1-beta-1
+ARG JAVA_DEBUG_VERSION=0.60.1
+ARG JAVA_TEST_VERSION=0.47.0
 ARG MAVEN_VERSION=0.45.3
 ARG GRADLE_VERSION=3.18.0
-ARG JAVA_DEPS_VERSION=0.27.6
-ARG JAVA_PACK_VERSION=0.31.1
+ARG JAVA_DEPS_VERSION=0.27.7
+ARG JAVA_PACK_VERSION=0.31.2
 ARG SPOTLESS_GRADLE_VERSION
 ARG CODERUNNER_DEBUG_VERSION=0.1.2
 
@@ -181,25 +205,28 @@ COPY --chown=abc:abc catalog/ /opt/frc-catalog/
 # ── Gradle / WPILib cache priming ─────────────────────────────────────
 # Prime directly into the cache path shipped in the final image. Keeping the
 # build, cleanup, and alias in one layer prevents the cache and template build
-# output from being retained in earlier layers.
+# output from being retained in earlier layers. The cache ID tells existing
+# workspaces when their own copy is out of date (seed-gradle-cache.sh).
 ENV GRADLE_USER_HOME=/config/.gradle
 RUN mkdir -p /opt/frc-gradle-cache /workspace \
     && chown -R abc:abc /opt/frc-gradle-cache /workspace
 
-# WPILib templates use permwrapper/dists while the catalog uses wrapper/dists.
+# WPILib projects use permwrapper/dists; other Gradle projects use wrapper/dists.
 # Gradle keys distributions by URL, so both paths can share the primed cache.
 USER abc
 WORKDIR /workspace
 RUN cp -a /opt/frc-catalog/modules/robot-starter /workspace/template \
     && cd /workspace/template \
     && chmod +x gradlew \
-    && GRADLE_USER_HOME=/opt/frc-gradle-cache ./gradlew --no-daemon --console=plain build \
+    && GRADLE_USER_HOME=/opt/frc-gradle-cache ./gradlew --no-daemon --console=plain \
+        --init-script /usr/local/share/frc/sim-headless.init.gradle build simulateExternalJava installDist \
     && GRADLE_USER_HOME=/opt/frc-gradle-cache ./gradlew --no-daemon --stop \
+    && cat build.gradle gradle/wrapper/gradle-wrapper.properties vendordeps/*.json \
+        | sha256sum | cut -d' ' -f1 > /opt/frc-gradle-cache/.coderunner-cache-id \
     && cd /workspace \
     && rm -rf /workspace/template \
-    && test ! -e /opt/frc-gradle-cache/permwrapper \
-    && test ! -L /opt/frc-gradle-cache/permwrapper \
-    && ln -s wrapper /opt/frc-gradle-cache/permwrapper
+    && test ! -e /opt/frc-gradle-cache/wrapper \
+    && ln -s permwrapper /opt/frc-gradle-cache/wrapper
 
 USER root
 

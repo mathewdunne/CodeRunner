@@ -1,10 +1,10 @@
-import { cp, rm, stat } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { cp, readdir, rm, stat } from "node:fs/promises";
+import { resolve } from "node:path";
 import { applyAdvantageScopePatches } from "./apply-ascope-patches";
 
 const repoRoot = resolve(import.meta.dirname, "..");
 const ascopeRoot = resolve(repoRoot, "vendor", "AdvantageScope");
-const ascopeLiteStatic = resolve(ascopeRoot, "lite", "static");
+const ascopeLiteDist = resolve(ascopeRoot, "lite", "dist");
 const distDir = resolve(repoRoot, "dist", "advantagescope");
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 
@@ -61,13 +61,13 @@ async function ensureEmscripten(): Promise<string> {
 	const emsdkRoot = Bun.env.EMSDK;
 	if (!emsdkRoot) {
 		throw new Error(
-			"EMSDK is not set. Install/activate emsdk 4.0.12 and set EMSDK to its root directory.",
+			"EMSDK is not set. Install/activate emsdk 7.0.1 and set EMSDK to its root directory.",
 		);
 	}
 	const emscriptenDir = resolve(emsdkRoot, "upstream", "emscripten");
 	if (!(await exists(emscriptenDir))) {
 		throw new Error(
-			`emscripten not found at ${emscriptenDir}. Install/activate emsdk 4.0.12.`,
+			`emscripten not found at ${emscriptenDir}. Install/activate emsdk 7.0.1.`,
 		);
 	}
 	return emsdkRoot;
@@ -87,99 +87,28 @@ function envWithEmsdk(emsdkRoot: string): Record<string, string> {
 	};
 }
 
-type GitSymlink = { path: string; hash: string };
-
-async function gitSymlinksUnder(prefix: string): Promise<GitSymlink[]> {
-	const subprocess = Bun.spawn(
-		["git", "-C", ascopeRoot, "ls-files", "-s", prefix],
-		{
-			stdout: "pipe",
-			stderr: "pipe",
-		},
-	);
-	const [stdout, stderr, exitCode] = await Promise.all([
-		new Response(subprocess.stdout).text(),
-		new Response(subprocess.stderr).text(),
-		subprocess.exited,
-	]);
-	if (exitCode !== 0) {
-		throw new Error(
-			stderr.trim() || `git ls-files failed with exit ${exitCode}.`,
-		);
-	}
-
-	const symlinks: GitSymlink[] = [];
-	for (const line of stdout.split(/\r?\n/u)) {
-		// Format: "120000 <hash> <stage>\t<path>"
-		if (!line.startsWith("120000 ")) continue;
-		const tabIdx = line.indexOf("\t");
-		if (tabIdx < 0) continue;
-		const fields = line.slice(0, tabIdx).split(/\s+/u);
-		const hash = fields[1];
-		const path = line.slice(tabIdx + 1);
-		if (!hash || !path) continue;
-		symlinks.push({ path, hash });
-	}
-	return symlinks;
-}
-
-async function gitBlobContent(hash: string): Promise<string> {
-	const subprocess = Bun.spawn(
-		["git", "-C", ascopeRoot, "cat-file", "-p", hash],
-		{ stdout: "pipe", stderr: "pipe" },
-	);
-	const [stdout, stderr, exitCode] = await Promise.all([
-		new Response(subprocess.stdout).text(),
-		new Response(subprocess.stderr).text(),
-		subprocess.exited,
-	]);
-	if (exitCode !== 0) {
-		throw new Error(
-			stderr.trim() || `git cat-file failed with exit ${exitCode}.`,
-		);
-	}
-	return stdout;
-}
-
-async function resolveSymlinksInDist(): Promise<void> {
-	for (const { path: repoRelativePath, hash } of await gitSymlinksUnder(
-		"lite/static",
-	)) {
-		const distRelativePath = repoRelativePath.replace(/^lite\/static\//u, "");
-		const placeholder = resolve(distDir, ...distRelativePath.split("/"));
-
-		// Read the link target from git, not from the filesystem. The upstream
-		// bundleLiteAssets.mjs rewrites some symlinks at build time into corrupt
-		// absolute paths (e.g. lite/static/www → /abs/.../lite/static/www, which
-		// loops back on itself). The git blob holds the canonical relative target.
-		const linkText = (await gitBlobContent(hash)).trim();
-
-		const linkSourceDir = dirname(
-			resolve(ascopeRoot, ...repoRelativePath.split("/")),
-		);
-		const target = resolve(linkSourceDir, linkText);
-		await rm(placeholder, { force: true, recursive: true });
-		if (!(await exists(target))) {
-			console.warn(
-				`Skipped missing symlink target ${repoRelativePath} -> ${linkText}`,
-			);
-			continue;
-		}
-		await cp(target, placeholder, { recursive: true });
-		console.log(`Resolved ${repoRelativePath} -> ${linkText}`);
+/** Upstream links the docs into the bundle, but we never build them. */
+async function removeDocsLinks(): Promise<void> {
+	const versionsDir = resolve(ascopeLiteDist, "v");
+	for (const version of await readdir(versionsDir)) {
+		await rm(resolve(versionsDir, version, "docs"), {
+			recursive: true,
+			force: true,
+		});
 	}
 }
 
 async function stageBundle(): Promise<void> {
-	if (!(await exists(ascopeLiteStatic))) {
+	if (!(await exists(ascopeLiteDist))) {
 		throw new Error(
-			`Expected AdvantageScope Lite output at ${ascopeLiteStatic}.`,
+			`Expected AdvantageScope Lite output at ${ascopeLiteDist}.`,
 		);
 	}
 
+	await removeDocsLinks();
 	await rm(distDir, { recursive: true, force: true });
-	await cp(ascopeLiteStatic, distDir, { recursive: true });
-	await resolveSymlinksInDist();
+	// Upstream stages www, icons and assets as symlinks; ship real files.
+	await cp(ascopeLiteDist, distDir, { recursive: true, dereference: true });
 }
 
 async function runPostinstallForLite(): Promise<void> {
@@ -215,8 +144,8 @@ async function runPostinstallForLite(): Promise<void> {
 			);
 		},
 	);
-	// bundleLiteAssets stages lite/static, which the build script copies into
-	// dist/advantagescope. This step is required.
+	// bundleLiteAssets downloads lite/bundledAssets, which the compile step
+	// links into lite/dist. This step is required.
 	await run("node", ["bundleLiteAssets.mjs"], { cwd: ascopeRoot });
 }
 
@@ -235,10 +164,7 @@ async function main(): Promise<void> {
 		await run(npmCommand, ["install", "--ignore-scripts"], { cwd: ascopeRoot });
 		await runPostinstallForLite();
 	}
-	await run(npmCommand, ["run", "compile"], {
-		cwd: ascopeRoot,
-		env: { ...Bun.env, ASCOPE_DISTRIBUTION: "LITE" },
-	});
+	// Wasm first: the compile step stages lite/dist, linking in the wasm output.
 	if (Bun.env.ASCOPE_SKIP_WASM === "1") {
 		console.log("Skipping wasm compile because ASCOPE_SKIP_WASM=1.");
 	} else {
@@ -247,6 +173,10 @@ async function main(): Promise<void> {
 			env: envWithEmsdk(emsdkRoot),
 		});
 	}
+	await run(npmCommand, ["run", "compile"], {
+		cwd: ascopeRoot,
+		env: { ...Bun.env, ASCOPE_DISTRIBUTION: "LITE" },
+	});
 	await stageBundle();
 	console.log(`\nAdvantageScope Lite staged at ${distDir}`);
 }

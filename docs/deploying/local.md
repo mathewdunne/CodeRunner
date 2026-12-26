@@ -143,6 +143,17 @@ docker compose exec control coderunner users promote coach@frcteam.org
 See the [CLI reference](../reference/cli-reference.md) for list, remove, and
 demote commands.
 
+## Staying on WPILib 2026
+
+CodeRunner v0.8 and later support WPILib 2027 projects only. If your teams still
+use 2026 projects, stay on the newest `v0.7.x` release: pick it in **Admin →
+Update**, or check out its tag in Option B. Those releases only get fixes.
+
+When you do move to v0.8, student files are kept, but a 2026 project no longer
+runs until it is [converted](../lessons/team-import.md#wpilib-2027-is-required).
+The first start of each workspace takes longer while its Gradle cache is
+replaced.
+
 ## Updating CodeRunner to a new release
 
 :::important[Use these steps for every new CodeRunner release]
