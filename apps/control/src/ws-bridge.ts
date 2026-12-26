@@ -1,4 +1,7 @@
 import type { BridgeConnection } from "@frc-coderunner/contracts";
+import { getLogger } from "./logging";
+
+const log = getLogger("ws-bridge");
 
 /**
  * Fields every per-workspace bridge entry shares. Subclasses extend this with
@@ -95,12 +98,14 @@ export abstract class ReconnectingWsBridge<
 
 		socket.addEventListener("open", () => {
 			if (entry.socket !== socket) return;
-			this.onSocketOpen(entry);
+			this.guard(entry, "open", () => this.onSocketOpen(entry));
 		});
 
 		socket.addEventListener("message", (event) => {
 			if (entry.socket !== socket) return;
-			this.onSocketMessage(entry, event.data);
+			this.guard(entry, "message", () =>
+				this.onSocketMessage(entry, event.data),
+			);
 		});
 
 		socket.addEventListener("close", (event) => {
@@ -117,6 +122,22 @@ export abstract class ReconnectingWsBridge<
 			if (entry.socket !== socket) return;
 			this.onSocketError(entry);
 		});
+	}
+
+	/**
+	 * Student code decides what arrives on these sockets, and an exception out of
+	 * a listener would end the whole control plane. Drop the event instead.
+	 */
+	private guard(entry: Entry, event: string, handle: () => void): void {
+		try {
+			handle();
+		} catch (error) {
+			log.debug("dropped upstream socket event", {
+				workspaceId: String(entry.workspaceId),
+				event,
+				err: error instanceof Error ? error : new Error(String(error)),
+			});
+		}
 	}
 
 	/** Tear down the workspace's socket and mark the entry disconnected. */
