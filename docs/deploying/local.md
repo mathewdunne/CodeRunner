@@ -145,11 +145,15 @@ demote commands.
 
 ## Staying on WPILib 2026
 
-CodeRunner v0.8 and later support WPILib 2027 projects only. If your teams still
+CodeRunner v2027 supports WPILib 2027 projects only. If your teams still
 use 2026 projects, stay on the newest `v0.7.x` release: pick it in **Admin →
 Update**, or check out its tag in Option B. Those releases only get fixes.
 
-When you do move to v0.8, student files are kept, but a 2026 project no longer
+Starting with v2027, the first number is the WPILib year a release supports. The
+rest is CodeRunner's own: CodeRunner v2027.1.0 does not mean WPILib 2027.1.0.
+Each release's notes name its WPILib version.
+
+When you do move to v2027, student files are kept, but a 2026 project no longer
 runs until it is [converted](../lessons/team-import.md#wpilib-2027-is-required).
 The first start of each workspace takes longer while its Gradle cache is
 replaced.

@@ -61,6 +61,7 @@ This pulls the same canonical name. The same pull runs as part of
 Publishing images to GHCR is done exclusively by CI (the release workflow in
 `.github/workflows/release.yml`), not from a developer machine. Push a
 `vMAJOR.MINOR.PATCH` tag, optionally with a suffix such as `-selinux-fix`.
+`MAJOR` is the WPILib year, for example `v2027.0.0-beta.1`.
 Tags whose commits are outside `main` are automatically published as GitHub
 prereleases, as are tags with prerelease suffixes on any branch. Only tags
 without a suffix whose commits are in `main` update `latest`. Classification

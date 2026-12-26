@@ -165,7 +165,7 @@ container is confirmed gone is marked failed. See
 
 **WPILib 2027 (post-V2):** the app supports WPILib 2027 projects only, with no
 year conditionals; WPILib 2026 fixes go to a separate `2026` branch and `v0.7.x`
-tags. One JDK 25 runs everything in the workspace image. The control plane owns
+tags. Release tags use the WPILib year as the major version (`v2027.0.0`). One JDK 25 runs everything in the workspace image. The control plane owns
 op mode selection (`halsim.ts`): it refuses to enable when the robot has op modes
 but none is picked, and says why. PathPlanner is hidden by
 `PATHPLANNER_ENABLED` in `apps/web/src/lib/features.ts` until it supports 2027.
