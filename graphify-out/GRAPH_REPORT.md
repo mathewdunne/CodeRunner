@@ -1,16 +1,16 @@
 # Graph Report - CodeRunner  (2026-12-26)
 
 ## Corpus Check
-- 438 files · ~391,829 words
+- 439 files · ~392,448 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 7774 nodes · 14736 edges · 413 communities (368 shown, 45 thin omitted)
+- 7784 nodes · 14755 edges · 424 communities (368 shown, 56 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 449 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `332712a0`
+- Built from commit: `dabc6bd2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -398,17 +398,17 @@
 - [[_COMMUNITY_tabsListVariants|tabsListVariants]]
 - [[_COMMUNITY_TooltipProvider|TooltipProvider]]
 - [[_COMMUNITY_Tooltip (5)|Tooltip (5)]]
+- [[_COMMUNITY_TooltipTrigger|TooltipTrigger]]
+- [[_COMMUNITY_TooltipContent|TooltipContent]]
+- [[_COMMUNITY_stopRun|stopRun]]
+- [[_COMMUNITY_playwright.config.ts|playwright.config.ts]]
+- [[_COMMUNITY_image.ts image buildpull scri|image.ts image build/pull scri]]
+- [[_COMMUNITY_verifyStagedBundle()|verifyStagedBundle()]]
+- [[_COMMUNITY_Decision 035 Multi-Arch Image|Decision 035: Multi-Arch Image]]
 - [[_COMMUNITY_Decision 040 SELinux Containe|Decision 040: SELinux Containe]]
 - [[_COMMUNITY_Community 391|Community 391]]
 - [[_COMMUNITY_Community 392|Community 392]]
 - [[_COMMUNITY_Community 393|Community 393]]
-- [[_COMMUNITY_Community 394|Community 394]]
-- [[_COMMUNITY_Community 395|Community 395]]
-- [[_COMMUNITY_Community 396|Community 396]]
-- [[_COMMUNITY_Community 397|Community 397]]
-- [[_COMMUNITY_Community 398|Community 398]]
-- [[_COMMUNITY_Community 399|Community 399]]
-- [[_COMMUNITY_Community 400|Community 400]]
 - [[_COMMUNITY_Community 401|Community 401]]
 - [[_COMMUNITY_Community 402|Community 402]]
 - [[_COMMUNITY_Community 403|Community 403]]
@@ -421,6 +421,17 @@
 - [[_COMMUNITY_Community 410|Community 410]]
 - [[_COMMUNITY_Community 411|Community 411]]
 - [[_COMMUNITY_Community 412|Community 412]]
+- [[_COMMUNITY_Community 413|Community 413]]
+- [[_COMMUNITY_Community 414|Community 414]]
+- [[_COMMUNITY_Community 415|Community 415]]
+- [[_COMMUNITY_Community 416|Community 416]]
+- [[_COMMUNITY_Community 417|Community 417]]
+- [[_COMMUNITY_Community 418|Community 418]]
+- [[_COMMUNITY_Community 419|Community 419]]
+- [[_COMMUNITY_Community 420|Community 420]]
+- [[_COMMUNITY_Community 421|Community 421]]
+- [[_COMMUNITY_Community 422|Community 422]]
+- [[_COMMUNITY_Community 423|Community 423]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `src/index.ts` - 201 edges
@@ -437,803 +448,799 @@
 ## Surprising Connections (you probably didn't know these)
 - `rebuildWorkspaces()` --conceptually_related_to--> `Grafana ops dashboard screenshot: host VM, workspaces, runs, control-plane panels`  [AMBIGUOUS]
   scripts/rebuild-workspaces.ts → website/static/img/screenshots/grafana-ops-dashboard.png
-- `Decision` --references--> `RunManager`  [INFERRED]
-  docs/decisions/045-sim-debugging.md → apps/control/src/runs.ts
-- `Task 2: Guest users and the Better Auth join plugin` --references--> `AuthCallbacks`  [INFERRED]
-  docs/superpowers/plans/2026-09-30-classroom-join-codes.md → apps/control/src/auth/auth.ts
 - `Task 2: Guest users and the Better Auth join plugin` --references--> `ClassroomJoinRequest`  [INFERRED]
   docs/superpowers/plans/2026-09-30-classroom-join-codes.md → packages/contracts/src/index.ts
 - `Session validity for guests` --references--> `getSessionFromRequest()`  [INFERRED]
   docs/superpowers/specs/2026-09-30-classroom-join-codes-design.md → apps/control/src/auth/middleware.ts
+- `Testing` --references--> `getSessionFromRequest()`  [INFERRED]
+  docs/superpowers/specs/2026-09-30-classroom-join-codes-design.md → apps/control/src/auth/middleware.ts
+- `Consequences` --references--> `flattenLessonModules()`  [INFERRED]
+  docs/decisions/051-module-folders.md → packages/contracts/src/index.ts
 
 ## Hyperedges (group relationships)
 - **Workspace image update flow** — docs_decisions_046_recycle_stale_workspace_containers, deploying_local_updating_coderunner_to_a_new_release, docs_deploying_gcloud_releasing, docs_development_workspace_image_doc [INFERRED 0.75]
 
-## Communities (413 total, 45 thin omitted)
+## Communities (424 total, 56 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.04
-Nodes (80): apps_control_src_app_controlappoptions, ControlApp, ControlAppOptions, apps_control_src_containers_dockercommandresult, apps_control_src_containers_dockerrunner, CatalogLoadContext, GithubImportContext, ImportContext (+72 more)
+Cohesion: 0.05
+Nodes (68): apps_control_src_app_controlappoptions, stripHopByHopHeaders, ControlApp, ControlAppOptions, apps_control_src_containers_dockercommandresult, apps_control_src_containers_dockerrunner, GithubImportContext, RunCommandFactory (+60 more)
 
 ### Community 1 - "Community 1"
+Cohesion: 0.03
+Nodes (109): MODE_CLASSES, MODE_LABELS, ModeColumnProps, UseGamepadChannelReturn, CATALOG, useLessons(), UseLessonsReturn, DEPLOY_FILES_WRITE_ROOT constant (+101 more)
+
+### Community 2 - "Community 2"
 Cohesion: 0.02
 Nodes (112): AdminActionResponse, adminActionResponseSchema, AdminStatusResponse, adminStatusResponseSchema, AdminWorkspaceStatus, adminWorkspaceStatusSchema, AllianceStation, AuthProvider (+104 more)
 
-### Community 2 - "Community 2"
-Cohesion: 0.06
-Nodes (74): AdminApp(), AdminLayout(), Tab, tabs, useAdminPoll(), onVisibilityChange(), startPolling(), stopPolling() (+66 more)
-
 ### Community 3 - "Community 3"
-Cohesion: 0.04
-Nodes (75): DemoBanner(), apps_web_src_components_driverstation_index_driverstation, EditorPane(), EditorPaneProps, PathPlannerPane, ScopePane, apps_web_src_components_switchprojectdialog_index_switchprojectdialog, EditorReachability (+67 more)
+Cohesion: 0.05
+Nodes (55): parseDockerStatsLine(), parsePercent(), runtimeFromLease(), statusFromLease(), upstreamEndpoints(), defaultDockerRunner(), dockerError(), dockerPortBindError() (+47 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.06
-Nodes (78): createApp (app.ts), src/app.ts, AdminRouteContext, handleAdminRoute(), log, Admin workspace backup action, Admin workspace restore action, applySecurityHeaders() (+70 more)
+Nodes (54): parseDockerStatsLine(), parsePercent(), statusFromLease(), defaultDockerRunner(), dockerError(), dockerPortBindError(), inspectContainer(), inspectContainers() (+46 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.06
-Nodes (69): AutoPanel(), AutoPanelProps, EmptyState(), preferredChooser(), TileHeader(), CodeStatus, CodeStatusPill(), TONES (+61 more)
+Cohesion: 0.04
+Nodes (74): DemoBanner(), apps_web_src_components_driverstation_index_driverstation, EditorPane(), EditorPaneProps, PathPlannerPane, ScopePane, SwitchProjectDialog/index.ts, apps_web_src_components_switchprojectdialog_index_switchprojectdialog (+66 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.05
-Nodes (63): AdminClassroomContext, ClassroomJoinContext, classroomView(), clientIp(), handleAdminClassroomRoute(), handleClassroomJoin(), log, retirePreviousSession() (+55 more)
+Cohesion: 0.06
+Nodes (75): AssetManifest, contentTypeFor(), handleUploadAsset(), HAS_PROC_SELF_FD, isInsideDirectory(), pathplannerResponse(), readScopeAssetManifest(), safeRelativeAssetPath() (+67 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.05
-Nodes (51): CodeStatus, CodeStatusPill(), TONES, codeStatusFromRun(), ConsoleLine(), ConsolePanel(), ConsolePanelProps, parseConsoleLine() (+43 more)
+Cohesion: 0.04
+Nodes (55): first, NUM_RUNS, second, bashCalls, cloneCall, ctx, importer, mock (+47 more)
 
 ### Community 8 - "Community 8"
-Cohesion: 0.04
-Nodes (62): addAllowlistEntry (auth/allowlist), isEmailAllowed (auth/allowlist), loadAllowlist (auth/allowlist), Admin allowlist endpoints, clientIp(), auth/allowlist.ts, addAllowlistEntry(), AllowlistData (+54 more)
+Cohesion: 0.07
+Nodes (66): @base-ui/react@^1.4.1, CodeStatus, CodeStatusPill(), TONES, codeStatusFromRun(), ConsoleLine(), ConsolePanel(), ConsolePanelProps (+58 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.06
-Nodes (61): AdminClassroomContext, ClassroomJoinContext, classroomView(), handleAdminClassroomRoute(), log, BunUpgradeServer, AuditActor, AuditEventInput (+53 more)
+Cohesion: 0.05
+Nodes (61): AdminClassroomContext, ClassroomJoinContext, classroomView(), clientIp(), handleAdminClassroomRoute(), handleClassroomJoin(), log, retirePreviousSession() (+53 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.06
-Nodes (43): AdminLayout(), Tab, tabs, useAdminPoll(), Allowlist(), AllowlistData, AuditEntry, AuditLog() (+35 more)
+Cohesion: 0.04
+Nodes (38): Auth, BundledCatalogSource, CatalogManifest, CatalogSource, findModuleOrThrow(), log, parseCatalogRepo(), RemoteCatalogSource (+30 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.04
-Nodes (70): web/package.json, dependencies, better-auth@^1.6.10, class-variance-authority@^0.7.1, clsx@^2.1.1, @fontsource-variable/geist@^5.2.8, @frc-coderunner/contracts@workspace:*, lucide-react@^1.14.0 (+62 more)
+Cohesion: 0.03
+Nodes (52): DemoBanner(), EditorPane(), EditorPaneProps, PathPlannerPane, PathPlannerPaneProps, first, frame, { rerender } (+44 more)
 
 ### Community 12 - "Docker Runtime Provider Core"
-Cohesion: 0.07
-Nodes (64): isInsideDirectory(), collectFiles(), deployFileDeleteResponse(), deployFilesSnapshotResponse(), deployFileWriteResponse(), DeployWorkspace, findDeepestExistingAncestor(), HAS_PROC_SELF_FD (+56 more)
+Cohesion: 0.06
+Nodes (59): AdminClassroomContext, ClassroomJoinContext, classroomView(), handleAdminClassroomRoute(), log, retirePreviousSession(), auditActor(), AuditActor (+51 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.04
-Nodes (46): DemoBanner(), EditorPane(), EditorPaneProps, LayoutMenu(), PathPlannerPane, PathPlannerPaneProps, first, frame (+38 more)
+Cohesion: 0.08
+Nodes (65): createApp (app.ts), src/app.ts, handleAdminRoute(), applySecurityHeaders(), AssetManifest, contentTypeFor(), handleUploadAsset(), HAS_PROC_SELF_FD (+57 more)
 
 ### Community 14 - "Community 14"
-Cohesion: 0.05
-Nodes (33): DEFAULT_PORT, GamepadLease, GamepadLeaseResolver, GamepadMessageOutcome, GamepadSessions, GamepadStatus, halsimTarget(), log (+25 more)
+Cohesion: 0.08
+Nodes (49): AdminApp(), AdminLayout(), Tab, tabs, useAdminPoll(), onVisibilityChange(), startPolling(), stopPolling() (+41 more)
 
 ### Community 15 - "Community 15"
-Cohesion: 0.05
-Nodes (59): hello-world bundled module, robot-starter bundled module, catalog/modules.json, containers/code/Dockerfile, codium-server (VSCodium reh-web), is_safe_component(), reconcile-extensions.sh script, Decision 017: LinuxServer base migration (+51 more)
+Cohesion: 0.04
+Nodes (53): LayoutMenu(), Avatar(), formatEndsAt(), leaveClassroom(), signOut(), UserMenu(), UserMenuProps, groupOpModes() (+45 more)
 
 ### Community 16 - "Community 16"
 Cohesion: 0.05
-Nodes (48): index.html (web app entry), next-themes@^0.4.6, react-router@^7.15.0, App(), FallbackRedirect(), RootIndex(), router, apps_web_src_assets_coderunner_mascot (+40 more)
+Nodes (49): index.html (web app entry), App(), FallbackRedirect(), RootIndex(), router, apps_web_src_assets_coderunner_mascot, IconRail(), IconRailButton() (+41 more)
 
 ### Community 17 - "Community 17"
-Cohesion: 0.04
-Nodes (53): AllianceToggle(), AllianceToggleProps, Side, SIDE_ACTIVE, SIDE_EDGE, SIDE_STATION, sideOf(), onSelect (+45 more)
+Cohesion: 0.05
+Nodes (46): AllianceToggle(), AllianceToggleProps, Side, SIDE_ACTIVE, SIDE_EDGE, SIDE_STATION, sideOf(), onSelect (+38 more)
 
 ### Community 18 - "Community 18"
 Cohesion: 0.06
-Nodes (58): BRANCH_LABEL, Cached, cachedGithub(), clearRefsCache(), commitInfo(), composeEnv(), DEMO_STATUS, EMPTY_JOB (+50 more)
+Nodes (55): Cached, cachedGithub(), commitInfo(), composeEnv(), DEMO_STATUS, EMPTY_JOB, FetchImpl, getRefDetails() (+47 more)
 
 ### Community 19 - "Community 19"
 Cohesion: 0.05
-Nodes (46): workspaces.current_module column, sendUpstreamWebSocketMessage(), app/types.ts, AppSocket, GamepadSocketData, HalSimSocketData, HttpFetch, ImportSocketData (+38 more)
+Nodes (57): DEFAULT_NETWORKS, deriveComposeProject(), deriveComposeWorkingDir(), deriveContainerUser(), deriveHostDataDir(), deriveNetwork(), inspectFailureMessage(), notDerived() (+49 more)
 
 ### Community 20 - "E2E Runtime & Resilience Specs"
-Cohesion: 0.05
-Nodes (45): sendUpstreamWebSocketMessage(), autoChoosersSnapshot(), runIsActive(), simStatusResponse(), simStatusSnapshot(), AppSocket, ControlApp, ControlAppOptions (+37 more)
+Cohesion: 0.06
+Nodes (38): /admin/workspaces/:id/backup route (manual per-workspace backup), app/types.ts, AppSocket, GamepadSocketData, HalSimSocketData, Nt4SocketData, PROXY_PENDING_LIMIT, RunSocketData (+30 more)
 
 ### Community 21 - "Community 21"
-Cohesion: 0.08
-Nodes (58): AssetManifest, contentTypeFor(), handleUploadAsset(), HAS_PROC_SELF_FD, isInsideDirectory(), pathplannerResponse(), readScopeAssetManifest(), safeRelativeAssetPath() (+50 more)
+Cohesion: 0.04
+Nodes (42): keyOf(), Option, Placement, placePopover(), Props, RefChoice, RefPicker(), list (+34 more)
 
 ### Community 22 - "Community 22"
-Cohesion: 0.03
-Nodes (63): src/index.ts, AdminActionResponse, adminActionResponseSchema, AdminStatusResponse, adminStatusResponseSchema, AdminWorkspaceStatus, adminWorkspaceStatusSchema, authProviderSchema (+55 more)
+Cohesion: 0.07
+Nodes (50): AllianceToggle(), AllianceToggleProps, Side, SIDE_ACTIVE, SIDE_EDGE, SIDE_STATION, sideOf(), ControlsPanelProps (+42 more)
 
 ### Community 23 - "Community 23"
-Cohesion: 0.07
-Nodes (16): /admin/workspaces/:id/backup route (manual per-workspace backup), IdleManager, ImportError, ImportManager, safeCatalogSubdir(), ManagedWorkspaceRuntime, WorkspaceRuntime, WorkspaceRuntimeProvider (+8 more)
+Cohesion: 0.06
+Nodes (40): BINDING_GROUPS, Bumper(), ControlsPanel(), ControlsPanelProps, DpadArm(), FaceButton(), GamepadVisualizer(), SmallButton() (+32 more)
 
 ### Community 24 - "Community 24"
 Cohesion: 0.1
 Nodes (53): ANSI_ESCAPE, createBuildProgressTracker(), ESC, parseBuildProgressLine(), stripAnsi(), activateImages(), appendLog(), capture() (+45 more)
 
 ### Community 25 - "Community 25"
-Cohesion: 0.05
-Nodes (24): viteConfig, BASE_MODULES, MockEntry, MockModule, { mockModules }, renderDialog(), startSwap, readError() (+16 more)
+Cohesion: 0.06
+Nodes (44): handleAdminRoute(), addAllowlistEntry(), AllowlistData, EMPTY, getAllowlist(), isEmailAllowed(), loadAllowlist(), normalize() (+36 more)
 
 ### Community 26 - "Community 26"
-Cohesion: 0.09
-Nodes (45): @base-ui/react@^1.4.1, BINDING_GROUPS, Bumper(), clamp(), ControlsPanel(), DpadArm(), FaceButton(), GamepadVisualizer() (+37 more)
+Cohesion: 0.06
+Nodes (54): BRANCH_LABEL, Cached, cachedGithub(), commitInfo(), composeEnv(), DEMO_STATUS, EMPTY_JOB, FetchImpl (+46 more)
 
 ### Community 27 - "Community 27"
+Cohesion: 0.08
+Nodes (35): AdminLayout(), Tab, tabs, useAdminPoll(), Allowlist(), AllowlistData, AuditEntry, AuditLog() (+27 more)
+
+### Community 28 - "Community 28"
+Cohesion: 0.05
+Nodes (31): @testing-library/jest-dom@^6.9.1, viteConfig, BASE_MODULES, MockEntry, MockModule, { mockModules }, renderDialog(), startSwap (+23 more)
+
+### Community 29 - "Community 29"
 Cohesion: 0.05
 Nodes (29): AdminApp(), ResolvedTheme, Theme, THEME_VALUES, ThemeProvider(), ThemeProviderContext, ThemeProviderProps, ThemeProviderState (+21 more)
 
-### Community 28 - "Community 28"
-Cohesion: 0.08
-Nodes (40): parseDockerStatsLine(), parsePercent(), runtimeFromLease(), statusFromLease(), upstreamEndpoints(), defaultDockerRunner(), dockerError(), inspectContainer() (+32 more)
-
-### Community 29 - "Community 29"
-Cohesion: 0.07
-Nodes (27): retirePreviousSession(), Auth, DEMO_EMAIL, DEMO_NAME, DEMO_SLUG, DEMO_USER_ID, getDemoSession(), isAllowedWebSocketOrigin() (+19 more)
-
 ### Community 30 - "Community 30"
-Cohesion: 0.05
-Nodes (43): ManagedWorkspaceRuntime, baBody, body, userRow, workspace, afterFirst, afterSecond, aliceCookie (+35 more)
+Cohesion: 0.08
+Nodes (33): consumeLines(), defaultRunCommandFactory(), dockerRunScript(), lineLooksReady(), log, randomRunId(), RunCommand, RunCommandContext (+25 more)
 
 ### Community 31 - "Community 31"
 Cohesion: 0.06
-Nodes (38): openApiResponse(), createWebSocketHandlers(), getDemoSessionResponseBody(), seedDemoUser(), input, stripped, authorizeMetrics(), bootLog (+30 more)
+Nodes (44): ListBlockDevicesOptions, listWorkspaceDiskLimitDevices(), log, ANSI, colorize(), configureLogging(), createJsonSink(), createSink() (+36 more)
 
 ### Community 32 - "Community 32"
-Cohesion: 0.08
-Nodes (41): MODE_CLASSES, MODE_LABELS, ModeColumnProps, SwitchProjectDialog/index.ts, CatalogBlock, catalogContainsModule(), countCatalogModules(), folderPathKey() (+33 more)
+Cohesion: 0.05
+Nodes (36): getDemoSessionResponseBody(), seedDemoUser(), input, stripped, authorizeMetrics(), bootLog, constantTimeEqual(), httpLog (+28 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.05
-Nodes (36): Auth0Role, getAuth0Role(), setAuth0Role(), store, Auth, AuthCallbacks, createAuth(), log (+28 more)
+Cohesion: 0.08
+Nodes (41): @testing-library/user-event@^14.6.1, apps_web_src_assets_coderunner_header, isSimRunMode(), readStoredMode(), RUN_MODES, SimButton(), SimButtonProps, SimControlsBlock() (+33 more)
 
 ### Community 34 - "Admin App Allowlist Page"
-Cohesion: 0.06
-Nodes (29): first, NUM_RUNS, second, cases, expectRejected(), result, BundledCatalogSource, CatalogManifest (+21 more)
+Cohesion: 0.05
+Nodes (42): baBody, body, userRow, workspace, afterFirst, afterSecond, aliceCookie, allowlistPath (+34 more)
 
 ### Community 35 - "Community 35"
+Cohesion: 0.07
+Nodes (23): AdminRouteContext, log, createProjectArchive(), directorySizeBytes(), restoreProjectArchive(), runTar(), adminStatusResponse(), auditActor() (+15 more)
+
+### Community 36 - "Community 36"
+Cohesion: 0.06
+Nodes (33): ControlConfig, ControlConfigInput, defaultContainerUser(), defaultDataDir, defaultHalsimPortRange, defaultSimPortRange, defaultVscodePortRange, DISABLED_DISK_LIMIT_VALUES (+25 more)
+
+### Community 37 - "Community 37"
+Cohesion: 0.05
+Nodes (41): createClassroom(), attacker, classroom, coachRow, firstBody, firstCookie, firstSessions, firstWorkspace (+33 more)
+
+### Community 38 - "Community 38"
 Cohesion: 0.04
 Nodes (43): code:ts (describe("deployFilePathSchema", () => {), code:ts (pathplannerDistDir: string;), code:ts (export async function createPathPlannerDist(root: string): P), code:ts (const pathplannerDistDir = await createPathPlannerDist(root)), code:bash (bun run check:fix), code:ts (test("templates PathPlanner routes with bounded cardinality"), code:ts (if (path.startsWith("/pathplanner/")) return "/pathplanner/*), code:ts (if (suffix.startsWith("/api/deploy-files/"))) (+35 more)
 
-### Community 36 - "Community 36"
-Cohesion: 0.12
-Nodes (8): runtimeFromLease(), statusFromLease(), LocalDockerRuntimeProvider, containerAttachedToNetwork(), containerHasPublishedPorts(), CodeContainerStatus, DockerCommandResult, WorkspaceRow
-
-### Community 37 - "Community 37"
+### Community 39 - "Community 39"
 Cohesion: 0.04
 Nodes (47): scripts, allowlist:add, allowlist:list, allowlist:remove, audit:prune, backup, build, build:ascope (+39 more)
 
-### Community 38 - "Community 38"
-Cohesion: 0.07
-Nodes (36): Avatar(), formatEndsAt(), leaveClassroom(), signOut(), UserMenu(), UserMenuProps, groupOpModes(), OpModeSelect() (+28 more)
-
-### Community 39 - "Community 39"
-Cohesion: 0.05
-Nodes (39): attacker, classroom, coachRow, firstBody, firstCookie, firstSessions, firstWorkspace, school (+31 more)
-
 ### Community 40 - "Community 40"
-Cohesion: 0.09
-Nodes (43): Cached, cachedGithub(), commitInfo(), composeEnv(), DEMO_STATUS, EMPTY_JOB, FetchImpl, getRefDetails() (+35 more)
+Cohesion: 0.07
+Nodes (24): chooserRoots(), decodeMsgPack(), displayKey(), encodeMsgPack(), isChooser(), normalizeTopicName(), Nt4AutoChooserBridge, Nt4AutoChooserBridgeOptions (+16 more)
 
 ### Community 41 - "Community 41"
+Cohesion: 0.09
+Nodes (41): addAllowlistEntry (auth/allowlist), isEmailAllowed (auth/allowlist), loadAllowlist (auth/allowlist), Admin allowlist endpoints, auth/allowlist.ts, addAllowlistEntry(), AllowlistData, EMPTY (+33 more)
+
+### Community 42 - "E2E Workspace Fixtures (2)"
+Cohesion: 0.08
+Nodes (9): runtimeFromLease(), IdleManager, WorkspaceRuntime, WorkspaceRuntimeProvider, MockWorkspaceRuntimeProvider, Task 3: Wire into boot, docs, decision log, Expiry and cleanup, seedRuntimeMissing() (+1 more)
+
+### Community 43 - "Community 43"
 Cohesion: 0.07
 Nodes (22): Robot, RobotContainer, commandscheduler, edu.wpi.first.wpilibj.Timer, logfileutil, LoggedOpModeRobot, LoggedRobot, logger (+14 more)
 
-### Community 42 - "E2E Workspace Fixtures (2)"
-Cohesion: 0.09
-Nodes (25): adminStatusResponse(), consumeLines(), defaultRunCommandFactory(), dockerRunScript(), lineLooksReady(), log, randomRunId(), RunCommand (+17 more)
-
-### Community 43 - "Community 43"
-Cohesion: 0.09
-Nodes (33): ListBlockDevicesOptions, listWorkspaceDiskLimitDevices(), log, parseDockerStatsLine(), parsePercent(), upstreamEndpoints(), dockerPortBindError(), CapacityExceededError (+25 more)
-
 ### Community 44 - "Community 44"
-Cohesion: 0.1
-Nodes (35): apps_web_src_assets_coderunner_header, isSimRunMode(), readStoredMode(), RUN_MODES, SimButton(), SimButtonProps, SimControlsBlock(), TONE_CLASSES (+27 more)
+Cohesion: 0.19
+Nodes (18): apps_control_src_app_controlapp, createPathPlannerDist(), Commits 066141e / 1a4f5e6 (Vite base path revert), Commit d111f70 (driver-station payload shape bug), fixtures/app.ts, AppOptions, defaultRunCommandFactory, e2e_fixtures_app_expect (+10 more)
 
 ### Community 45 - "Run Lifecycle Test Fixtures"
-Cohesion: 0.06
-Nodes (39): coderunner rebuild-workspaces, Admin role, Audit log, Authentication, code:json ({), Container isolation, Control plane container privileges, Demo mode (+31 more)
+Cohesion: 0.05
+Nodes (36): afterCreate, aliceWorkspace, asEditorUser, bobWorkspace, byName, calls, config, cookie (+28 more)
 
 ### Community 46 - "Container Lease Cleanup CLI"
-Cohesion: 0.1
-Nodes (4): dockerPortBindError(), LocalDockerRuntimeProvider, configMountType(), workspaceHomePath()
+Cohesion: 0.07
+Nodes (36): ListBlockDevicesOptions, listWorkspaceDiskLimitDevices(), log, ANSI, colorize(), configureLogging(), createJsonSink(), createSink() (+28 more)
 
 ### Community 47 - "Auto Panel & Gamepad Channel"
-Cohesion: 0.05
-Nodes (33): afterCreate, aliceWorkspace, bobWorkspace, byName, calls, config, cookie, expectedName (+25 more)
+Cohesion: 0.09
+Nodes (34): keyOf(), Option, Placement, placePopover(), Props, RefBadge(), RefChoice, RefPicker() (+26 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.09
-Nodes (11): setAllowlistPath(), ControlConfigInput, AppStorage, ensureWorkspaceFiles(), log, nowIso(), projectPathFor(), randomId() (+3 more)
+Cohesion: 0.06
+Nodes (25): PreviewProjectOptions, RED_PIXEL_PNG, reportClassHtml(), reportCss(), reportIndexHtml(), reportJs(), seedPreviewProject(), write() (+17 more)
 
 ### Community 49 - "Community 49"
 Cohesion: 0.06
 Nodes (35): Baseline response security headers, Batched docker inspect, Capacity admission on container adoption, Decision 015: HALSim WebSocket Control Protocol, Decision 016: Imported Project Simulation Compatibility, Decision 020: Workspace Runtime Provider Boundary, Decision 030: Control-Plane Hardening Pass, Decision 018: Gamepad Input via HALSim WebSocket (+27 more)
 
 ### Community 50 - "Community 50"
-Cohesion: 0.18
-Nodes (15): apps_control_src_app_controlapp, createPathPlannerDist(), makeScriptedRunCommandFactory(), Commits 066141e / 1a4f5e6 (Vite base path revert), Commit d111f70 (driver-station payload shape bug), fixtures/app.ts, AppOptions, defaultRunCommandFactory (+7 more)
-
-### Community 51 - "Community 51"
 Cohesion: 0.11
 Nodes (30): audit_log SQLite table, args, beforeIndex, beforeMs, countResult, db, dryRun, Args (+22 more)
 
+### Community 51 - "Community 51"
+Cohesion: 0.07
+Nodes (26): AdvantageScope Lite NT4 client, AdvantageScope Patches, 001-lite-nt4-endpoint-injection.patch, embedded-mode NT4 endpoint injection mechanism, ControlApp in-process fixture / createApp(), ControlApp, Fixture Architecture (In-Process ControlApp), loginAs (Seeded Auth Fixture) (+18 more)
+
 ### Community 52 - "HALSim Bridge State Application"
-Cohesion: 0.1
-Nodes (21): chooserRoots(), chooserSortKey(), decodeMsgPack(), displayKey(), encodeMsgPack(), isChooser(), normalizeTopicName(), Nt4AutoChooserBridge (+13 more)
-
-### Community 53 - "Community 53"
-Cohesion: 0.06
-Nodes (28): ADMIN_GET_ROUTES, adminCookie, cookie, req, studentCookie, clearRefsCache(), adminCookie(), cookieFrom() (+20 more)
-
-### Community 54 - "Community 54"
 Cohesion: 0.09
 Nodes (31): claimDebugRun(), DEBUG_SESSION_NAME, DebugMarker, isPortListening(), isPositiveInteger(), isProcessAlive(), parseDebugMarker(), readTextFile() (+23 more)
 
-### Community 55 - "Community 55"
+### Community 53 - "Community 53"
 Cohesion: 0.1
-Nodes (32): defaultContainerUser(), defaultDataDir, defaultHalsimPortRange, defaultSimPortRange, defaultVscodePortRange, DISABLED_DISK_LIMIT_VALUES, envContainerUser(), loadControlConfig() (+24 more)
+Nodes (34): isInsideDirectory(), collectFiles(), deployFileDeleteResponse(), deployFilesSnapshotResponse(), deployFileWriteResponse(), DeployWorkspace, findDeepestExistingAncestor(), HAS_PROC_SELF_FD (+26 more)
 
-### Community 56 - "Community 56"
+### Community 54 - "Community 54"
 Cohesion: 0.13
 Nodes (30): EMSDK (Emscripten SDK) 4.0.12, applyAdvantageScopePatches(), ascopeRoot, CommandResult, patchDir, patchFiles(), repoRoot, run() (+22 more)
 
-### Community 57 - "Run Manager Command Factory"
+### Community 55 - "Community 55"
+Cohesion: 0.08
+Nodes (21): headers, received, AppFixtures, seedRuntimeRunning(), seedWorkspaceProject(), cookie, snapshot, status (+13 more)
+
+### Community 56 - "Community 56"
 Cohesion: 0.07
 Nodes (20): CATALOG, fetchMock, { result }, useLessons(), UseLessonsReturn, INITIAL_STATE, ProjectSwapKind, ProjectSwapState (+12 more)
 
-### Community 58 - "Community 58"
+### Community 57 - "Run Manager Command Factory"
 Cohesion: 0.06
 Nodes (34): driver, name, container_name, env_file, environment, group_add, healthcheck, image (+26 more)
 
-### Community 59 - "Community 59"
+### Community 58 - "Community 58"
 Cohesion: 0.12
-Nodes (19): body, body, body, body, absolute, refs, headers, received (+11 more)
+Nodes (21): body, body, body, body, absolute, refs, test, cookieHeader() (+13 more)
+
+### Community 59 - "Community 59"
+Cohesion: 0.11
+Nodes (30): isOpenFileInsideRoot(), ASSET_CONTENT_TYPES, discoverDocuments(), documentCsp(), documentKindFor(), errorDocument(), log, documentShell() (+22 more)
 
 ### Community 60 - "Community 60"
 Cohesion: 0.06
-Nodes (29): AuditLogEntry, adminCookie, body, fakeDocker, rows, student, studentCookie, workspace (+21 more)
-
-### Community 61 - "Community 61"
-Cohesion: 0.06
 Nodes (33): disk.tf (Terraform disk config), Boot disk disposable, data disk precious, Manual data-disk snapshot, prevent_destroy guard on data disk, Static IP keep vs release tradeoff, Hardware sizing guidance for team, code:bash (gcloud compute snapshots create coderunner-data-eoy2026 \), code:bash (gcloud compute snapshots delete coderunner-data-eoy2026) (+25 more)
 
-### Community 62 - "PathPlanner Deploy File Schemas"
-Cohesion: 0.08
-Nodes (22): PreviewProjectOptions, RED_PIXEL_PNG, reportClassHtml(), reportCss(), reportIndexHtml(), reportJs(), seedPreviewProject(), write() (+14 more)
-
-### Community 63 - "README"
+### Community 61 - "Community 61"
 Cohesion: 0.08
 Nodes (21): PreviewFrame, PreviewPane(), PreviewPaneProps, PreviewPlaceholderProps, Doc, fetchMock, firstKey, GUIDE (+13 more)
 
-### Community 64 - "AdvantageScope Lite & Docusaurus"
-Cohesion: 0.07
-Nodes (15): bashCalls, cloneCall, ctx, importer, mock, row, workspace, cloneCall (+7 more)
-
-### Community 65 - "Community 65"
-Cohesion: 0.12
-Nodes (27): AdminRouteContext, handleAdminRoute(), log, createProjectArchive(), directorySizeBytes(), restoreProjectArchive(), runTar(), adminStatusResponse() (+19 more)
-
-### Community 66 - "Community 66"
+### Community 62 - "PathPlanner Deploy File Schemas"
 Cohesion: 0.06
 Nodes (32): runs-on, steps, concurrency, cancel-in-progress, group, environment, needs, permissions (+24 more)
 
-### Community 67 - "Community 67"
-Cohesion: 0.1
-Nodes (28): ANSI, colorize(), configureLogging(), createJsonSink(), createSink(), defaultLogFormat(), formatAttrs(), formatAttrValue() (+20 more)
-
-### Community 68 - "Mock Workspace Runtime Provider"
-Cohesion: 0.09
-Nodes (17): IDELayout(), IDELayoutProps, PaneButton(), FakeResizeObserver, useSplit(), read(), ResizableHandle(), ResizablePanel() (+9 more)
-
-### Community 69 - "Community 69"
+### Community 63 - "README"
 Cohesion: 0.11
-Nodes (29): packages/contracts/src/index.test.ts, P9 JSON round-trip property, P10 reject-malformed-input property, schemas.property.test.ts (fast-check property tests), allianceStationSchema, autoChooserPatchSchema, bridgeConnectionSchema, containerStateSchema (+21 more)
+Nodes (27): halsimWebSocketResponse(), HOP_BY_HOP_HEADERS, log, nt4AliveResponse(), nt4WebSocketResponse(), probeVscodeReady(), requestedProtocols(), stripHopByHopHeaders() (+19 more)
 
-### Community 70 - "Community 70"
-Cohesion: 0.09
-Nodes (11): AppFixtures, seedWorkspaceProject(), WorkspacePage, status, wsp, request, wsp, Deps (+3 more)
+### Community 64 - "AdvantageScope Lite & Docusaurus"
+Cohesion: 0.07
+Nodes (25): ADMIN_GET_ROUTES, adminCookie, cookie, req, studentCookie, clearRefsCache(), adminCookie(), cookieFrom() (+17 more)
 
-### Community 71 - "Community 71"
-Cohesion: 0.09
-Nodes (25): DEFAULT_NETWORKS, deriveComposeProject(), deriveComposeWorkingDir(), deriveContainerUser(), deriveHostDataDir(), deriveNetwork(), inspectFailureMessage(), notDerived() (+17 more)
+### Community 65 - "Community 65"
+Cohesion: 0.08
+Nodes (16): sendUpstreamWebSocketMessage(), RunSocketData, log, WebSocketHandlerContext, BundledCatalogSource, CatalogManifest, CatalogSource, log (+8 more)
 
-### Community 72 - "Community 72"
+### Community 66 - "Community 66"
+Cohesion: 0.08
+Nodes (31): Admin role, Audit log, Authentication, code:json ({), Container isolation, Control plane container privileges, Demo mode, Email allowlist (+23 more)
+
+### Community 67 - "Community 67"
 Cohesion: 0.07
 Nodes (29): Adding an entry, Admin API break-glass, Audit log, Between sessions, Checking and adjusting the cap at runtime, code:bash (docker compose exec control coderunner <subcommand> <args>), code:bash (# Remove all entries before a date), code:bash (# Overall system status: workspaces, container states, activ) (+21 more)
 
-### Community 73 - "Community 73"
+### Community 68 - "Mock Workspace Runtime Provider"
 Cohesion: 0.1
 Nodes (23): asTab(), readStoredTab(), SimPanePanels(), SimPanePanelsProps, SimPaneTab, SimPaneTabs(), SimPaneTabSelector(), SimPaneTabsProps (+15 more)
 
-### Community 74 - "Contracts Schema Unit Tests"
+### Community 69 - "Community 69"
+Cohesion: 0.11
+Nodes (5): AppStorage, ensureWorkspaceFiles(), nowIso(), projectPathFor(), randomId()
+
+### Community 70 - "Community 70"
 Cohesion: 0.09
 Nodes (28): description, devDependencies, @biomejs/biome@2.4.15, fast-check@^4.8.0, @playwright/test@^1.65.0, @types/bun@^1.3.1, @types/react@^19.2.7, @types/react-dom@^19.2.3 (+20 more)
 
-### Community 75 - "Import Manager (Git Clone Staging)"
+### Community 71 - "Community 71"
+Cohesion: 0.07
+Nodes (28): Decision 039: PathPlanner Integration, Decision 041: Project Preview, Decision 042: Collapsible Workspace Panes, AdvantageScope Tab, Arrange your workspace, Driver Station Auto Tab, Choreo Files Read-Only Visibility, Console lessons (+20 more)
+
+### Community 72 - "Community 72"
 Cohesion: 0.07
 Nodes (28): source, assist, actions, enabled, css, parser, files, includes (+20 more)
 
-### Community 76 - "Community 76"
-Cohesion: 0.11
-Nodes (26): ANSI, colorize(), configureLogging(), createJsonSink(), createSink(), defaultLogFormat(), formatAttrs(), formatAttrValue() (+18 more)
-
-### Community 77 - "Community 77"
+### Community 73 - "Community 73"
 Cohesion: 0.07
 Nodes (22): audit, before, { classroom }, { classrooms }, ClassroomView, deletes, end, expired (+14 more)
 
-### Community 78 - "Community 78"
+### Community 74 - "Contracts Schema Unit Tests"
 Cohesion: 0.07
 Nodes (27): Build times out, code:bash (# Confirm Docker is running), code:bash (SIM_PORT_RANGE=25810-25999), code:bash (# 1. Prune run logs (safest, often largest single contributo), code:bash (bun run backup), code:bash (docker compose restart control), code:bash (curl -H "Authorization: Bearer $ADMIN_TOKEN" \), code:bash (stat -c '%g' /var/run/docker.sock     # e.g. 999) (+19 more)
 
-### Community 79 - "Community 79"
-Cohesion: 0.12
-Nodes (25): Reload allowlist before each sign-in check, ControlConfigInput, defaultContainerUser(), defaultDataDir, defaultHalsimPortRange, defaultSimPortRange, defaultVscodePortRange, DISABLED_DISK_LIMIT_VALUES (+17 more)
+### Community 75 - "Import Manager (Git Clone Staging)"
+Cohesion: 0.14
+Nodes (19): makeScriptedRunCommandFactory(), Better Auth cookie URL-encoding consistency, MockWorkspaceRuntimeProvider, Task 5: Mocked E2E — menu sends the right request, loginAs(), randomToken(), signToken(), e2e/fixtures/auth.ts (loginAs helper) (+11 more)
 
-### Community 80 - "Community 80"
-Cohesion: 0.08
-Nodes (26): coderunner dispatching CLI, apps/control/src/config.ts (ControlConfig), entrypoint.sh script, usage(), createApp() (ControlApp factory), Troubleshooting Guide, CODERUNNER_DOCKER_GID socket permission fix, OAuth login failure troubleshooting (+18 more)
-
-### Community 81 - "Community 81"
-Cohesion: 0.1
-Nodes (17): classroom, guests, leave, switchProject, seedRuntimeRunning(), cookie, frames, snap (+9 more)
-
-### Community 82 - "Database Migrations Runner"
+### Community 76 - "Community 76"
 Cohesion: 0.09
-Nodes (18): AutoPanel(), AutoPanelProps, ControlsPanel(), DriverStation(), DriverStationProps, change, { container, rerender }, props (+10 more)
+Nodes (16): RunCommandFactory, announceChooser(), body, controlled, cookie, encodeMsgPack(), fakeDocker, FakeWebSocket (+8 more)
 
-### Community 83 - "Asset Upload Test Suite"
-Cohesion: 0.07
-Nodes (23): CatalogLoadContext, bobCookie, body, check, clearedCache, cloneCall, cookie, copyCall (+15 more)
-
-### Community 84 - "Capacity Cap Test Suite"
-Cohesion: 0.15
-Nodes (5): consumeLines(), lineLooksReady(), randomRunId(), runLogPath(), RunManager
-
-### Community 85 - "Community 85"
+### Community 77 - "Community 77"
 Cohesion: 0.11
 Nodes (18): matchesQuery(), PreviewFrame, PreviewPane(), PreviewPaneProps, PreviewPlaceholder(), PreviewPlaceholderProps, splitPath(), Doc (+10 more)
 
-### Community 86 - "Community 86"
-Cohesion: 0.12
-Nodes (25): isOpenFileInsideRoot(), ASSET_CONTENT_TYPES, discoverDocuments(), documentCsp(), documentKindFor(), errorDocument(), log, OpenedFile (+17 more)
-
-### Community 87 - "Community 87"
-Cohesion: 0.15
-Nodes (18): ControlApp in-process fixture / createApp(), ControlApp, Fixture Architecture (In-Process ControlApp), loginAs (Seeded Auth Fixture), MockWorkspaceRuntimeProvider, runtime.ts Fixture Helpers, startFakeHalsim(), startFakeVscode() (+10 more)
-
-### Community 88 - "Community 88"
-Cohesion: 0.11
-Nodes (10): Task 5: Mocked E2E — menu sends the right request, AppFixtures, seedWorkspaceProject(), WorkspacePage, Deps, openWorkspace(), pathplannerLoads(), openWorkspace() test helper (+2 more)
-
-### Community 89 - "Community 89"
-Cohesion: 0.09
-Nodes (9): installGamepadShim(), connectGamepad(), installGamepadShim(), setGamepadAxes(), consoleErrors, leaseErrors, ds, snapshot (+1 more)
-
-### Community 90 - "Community 90"
-Cohesion: 0.1
-Nodes (17): IDELayout(), IDELayoutProps, FakeResizeObserver, useSplit(), PaneVisibility, readVisibility(), restored, { result } (+9 more)
-
-### Community 91 - "Container Runtime Status Helpers (2)"
-Cohesion: 0.08
-Nodes (20): bar, base, before, check, confirm, early, fetchMock, job() (+12 more)
-
-### Community 92 - "Network Mode Config Test"
+### Community 78 - "Community 78"
 Cohesion: 0.08
 Nodes (25): addBody, adminCookie, after, aliceWorkspace, backedUpProject, backupsDir, bob, bobWorkspace (+17 more)
 
-### Community 93 - "Simulation State Hook"
-Cohesion: 0.1
-Nodes (15): announceChooser(), body, controlled, cookie, encodeMsgPack(), fakeDocker, FakeWebSocket, messages (+7 more)
-
-### Community 94 - "AS Lite NT4 Endpoint Injection Patch"
-Cohesion: 0.13
-Nodes (21): defaultDockerRunner(), dockerError(), inspectContainerOrThrow(), isContainerRunning(), runDockerCli(), DEFAULT_NETWORKS, deriveComposeProject(), deriveComposeWorkingDir() (+13 more)
-
-### Community 95 - "Sim Api.test"
+### Community 79 - "Community 79"
 Cohesion: 0.15
 Nodes (20): apps_web_src_assets_advantagescope_logo, apps_web_src_assets_pathplanner_logo, PathPlannerPaneProps, asTab(), readStoredTab(), SimPanePanels(), SimPanePanelsProps, SimPaneTab (+12 more)
 
-### Community 96 - "Community 96"
+### Community 80 - "Community 80"
+Cohesion: 0.08
+Nodes (22): coderunner rebuild-workspaces, Choose a deployment route, Cloudflare Offline Page (advanced, optional), Deployment Overview, Google Cloud Deployment (advanced), Local Deployment (recommended), What both need, BACKEND_ORIGIN Pages secret (+14 more)
+
+### Community 81 - "Community 81"
 Cohesion: 0.09
 Nodes (25): coderunner-ops.json dashboard, Changing env vars, code:bash (git tag v2.4.0 && git push origin v2.4.0), code:bash (gh workflow run "Deploy" --ref main -f tag=v2.4.0), code:bash (printf '<new-value>' | gcloud secrets versions add coderunne), code:bash (sudo /opt/coderunner/render-env.sh && cd /opt/coderunner && ), code:bash (gh workflow run "Deploy" --ref main -f tag=v2.3.0), Cost and sizing (+17 more)
 
-### Community 97 - "Deploy Files Path Safety"
+### Community 82 - "Database Migrations Runner"
+Cohesion: 0.1
+Nodes (19): activeWorkspaces, DockerStatsPoller, DockerStatsPollerOptions, log, containerCpuPercent, containerMemoryPercent, containerStartBuckets, containerStartDuration (+11 more)
+
+### Community 83 - "Asset Upload Test Suite"
+Cohesion: 0.08
+Nodes (19): adminCookie, body, fakeDocker, rows, student, studentCookie, workspace, createFakeDocker() (+11 more)
+
+### Community 84 - "Capacity Cap Test Suite"
 Cohesion: 0.08
 Nodes (23): aliceConnection, aliceMessages, aliceRun, aliceRunId, aliceWorkspace, baseOptions, bobConnection, bobMessages (+15 more)
 
-### Community 98 - "Community 98"
+### Community 85 - "Community 85"
 Cohesion: 0.15
 Nodes (22): isOpenFileInsideRoot(), ASSET_CONTENT_TYPES, discoverDocuments(), documentCsp(), documentKindFor(), errorDocument(), log, documentShell() (+14 more)
 
-### Community 99 - "Admin Allowlist Endpoints"
-Cohesion: 0.09
-Nodes (25): ADMIN_TOKEN admin API break-glass, data/allowlist.json, data/app.db (SQLite), Audit log system, bun run audit:prune, CODE_DISK_READ_LIMIT env var, CODE_MEMORY_LIMIT env var, coderunner CLI backup/restore subcommands (+17 more)
-
-### Community 100 - "Community 100"
-Cohesion: 0.08
-Nodes (24): command, image, networks, restart, volumes, depends_on, image, networks (+16 more)
-
-### Community 101 - "Community 101"
-Cohesion: 0.12
-Nodes (10): PreviewProjectOptions, RED_PIXEL_PNG, reportClassHtml(), reportCss(), reportIndexHtml(), reportJs(), seedPreviewProject(), write() (+2 more)
-
-### Community 102 - "Community 102"
+### Community 86 - "Community 86"
 Cohesion: 0.1
 Nodes (25): control/package.json, dependencies, better-auth@^1.6.10, @frc-coderunner/contracts@workspace:*, @logtape/logtape@^2.0.7, markdown-it@^15.0.2, prom-client@^15.1.3, devDependencies (+17 more)
 
-### Community 103 - "Community 103"
+### Community 87 - "Community 87"
+Cohesion: 0.08
+Nodes (24): command, image, networks, restart, volumes, depends_on, image, networks (+16 more)
+
+### Community 88 - "Community 88"
+Cohesion: 0.12
+Nodes (10): PreviewProjectOptions, RED_PIXEL_PNG, reportClassHtml(), reportCss(), reportIndexHtml(), reportJs(), seedPreviewProject(), write() (+2 more)
+
+### Community 89 - "Community 89"
 Cohesion: 0.09
-Nodes (23): CODERUNNER_ADMIN_EMAIL bootstrap, Control plane container privileges (non-root, socket access), Decision 023: Metrics and Observability, Decision 023: Metrics and Observability, Decision 031 (containerized control plane), Decision 031: Containerized Control Plane (referenced), Alternatives considered, App-side stays vendor-neutral (+15 more)
+Nodes (25): ADMIN_TOKEN admin API break-glass, data/allowlist.json, data/app.db (SQLite), Audit log system, bun run audit:prune, CODE_DISK_READ_LIMIT env var, CODE_MEMORY_LIMIT env var, coderunner CLI backup/restore subcommands (+17 more)
 
-### Community 104 - "Community 104"
-Cohesion: 0.19
-Nodes (20): container_leases table, Grafana ops dashboard screenshot: host VM, workspaces, runs, control-plane panels, clearContainerLeases(), dbPathFromEnv(), DockerCommandResult, DockerRunner, main(), parseContainerNames() (+12 more)
+### Community 90 - "Community 90"
+Cohesion: 0.16
+Nodes (15): viteConfig, E2E_TEST=1 gates Better Auth testUtils plugin, claimDebugRun(), DebugMarker, isPortListening(), isPositiveInteger(), isProcessAlive(), parseDebugMarker() (+7 more)
 
-### Community 105 - "Community 105"
+### Community 91 - "Container Runtime Status Helpers (2)"
 Cohesion: 0.08
 Nodes (23): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, jsx, lib, module, moduleDetection, moduleResolution (+15 more)
 
-### Community 106 - "Community 106"
+### Community 92 - "Network Mode Config Test"
+Cohesion: 0.19
+Nodes (20): container_leases table, Grafana ops dashboard screenshot: host VM, workspaces, runs, control-plane panels, clearContainerLeases(), dbPathFromEnv(), DockerCommandResult, DockerRunner, main(), parseContainerNames() (+12 more)
+
+### Community 93 - "Simulation State Hook"
 Cohesion: 0.08
 Nodes (4): AdminPage, DriverStationPage, LoginPage, @playwright/test
 
-### Community 107 - "Community 107"
-Cohesion: 0.14
-Nodes (21): docker(), DockerResult, expectCompletion(), expectRobotRuns(), goToText(), migratedSettings, openJavaFile(), repoRoot (+13 more)
-
-### Community 108 - "Community 108"
-Cohesion: 0.12
-Nodes (17): viteConfig, ListBlockDevicesOptions, log, GradleCachePruneOptions, GradleCachePruneResult, listDirs(), log, pruneIdleGradleCaches() (+9 more)
-
-### Community 109 - "Extension Reconciliation Test"
+### Community 94 - "AS Lite NT4 Endpoint Injection Patch"
 Cohesion: 0.09
 Nodes (22): Authoring Lesson Modules, code:text (modules.json              ← the catalog manifest (required, ), code:json ({), code:json ({), code:json ({), code:json ({), Example curriculum, Folder fields (+14 more)
 
-### Community 110 - "Community 110"
-Cohesion: 0.09
-Nodes (22): 1. Add the origin A record, 2. Verify the Caddyfile has the origin vhost, 3. Bootstrap the Cloudflare Pages project, 4. Set `BACKEND_ORIGIN` as a Pages secret, 5. Add the custom domain in Cloudflare, 6. Add GitHub Actions variables, Cloudflare Offline Page, code:block1 (student browser ──443──> Cloudflare Pages (coderunner)) (+14 more)
+### Community 95 - "Sim Api.test"
+Cohesion: 0.14
+Nodes (15): IDELayout(), IDELayoutProps, PaneButton(), FakeResizeObserver, useSplit(), ResizableHandle(), ResizablePanel(), ResizablePanelGroup() (+7 more)
 
-### Community 111 - "Community 111"
+### Community 96 - "Community 96"
 Cohesion: 0.09
 Nodes (23): 10. Become the first admin, 1. Create and configure the GCP project, 2. Create the Terraform state bucket, 3. Configure Terraform variables, 4. Apply Terraform, 5. Populate Secret Manager, 6. Add a DNS A record, 7. Reset the VM to render config (+15 more)
 
-### Community 112 - "Java Tooling Compatibility Decisions"
+### Community 97 - "Deploy Files Path Safety"
 Cohesion: 0.09
 Nodes (23): with, build-args, build-contexts, bun-version-file, cache-from, cache-to, context, fetch-depth (+15 more)
 
-### Community 113 - "Lessons & Testing Decision Docs"
-Cohesion: 0.1
-Nodes (20): authProvidersResponseSchema, autoChooserPatchSchema, autoChoosersResponseSchema, deployFilePathSchema, deployFilesSnapshotResponseSchema, flattenLessonModules(), gamepadClientMessageSchema, gamepadServerMessageSchema (+12 more)
+### Community 98 - "Community 98"
+Cohesion: 0.15
+Nodes (20): docker(), DockerResult, expectCompletion(), expectRobotRuns(), goToText(), migratedSettings, openJavaFile(), repoRoot (+12 more)
 
-### Community 114 - "Community 114"
+### Community 99 - "Admin Allowlist Endpoints"
 Cohesion: 0.11
 Nodes (18): BridgeEntry, DEFAULT_DRIVER_STATION, DriverStationState, enableBlockedReason(), HalSimBridgeOptions, HalSimBridgeSnapshot, HalSimMessage, HalSimWebSocketFactory (+10 more)
 
-### Community 115 - "CLI Reference & Control Container"
+### Community 100 - "Community 100"
 Cohesion: 0.09
 Nodes (21): `bun run e2e`: Playwright mocked tier, `bun run e2e:security`: security E2E tests, `bun run e2e:workspace-java`: real Java workspace smoke, `bun run test`: control-plane unit and integration tests, `bun run test:web`: frontend unit and component tests, `bun run verify`: full CI gate, code:bash (bunx playwright install chromium), code:bash (bun run test) (+13 more)
 
-### Community 116 - "Community 116"
-Cohesion: 0.11
-Nodes (21): Capacity limit, code:block1 (frc-sim.managed=true), Container labels, Container ports, First-run behavior, How student data persists, The Workspace Container, What is inside the image (+13 more)
+### Community 101 - "Community 101"
+Cohesion: 0.15
+Nodes (8): encodeMsgPack(), Nt4AutoChooserBridge, Nt4AutoChooserUnavailableError, upstreamUrlFor(), AutoPanelProps, UseAutoChoosersReturn, AutoChooserPatch, AutoChoosersResponse
 
-### Community 117 - "Community 117"
+### Community 102 - "Community 102"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 118 - "Community 118"
+### Community 103 - "Community 103"
+Cohesion: 0.11
+Nodes (21): Capacity limit, code:block1 (frc-sim.managed=true), Container labels, Container ports, First-run behavior, How student data persists, The Workspace Container, What is inside the image (+13 more)
+
+### Community 104 - "Community 104"
+Cohesion: 0.12
+Nodes (6): AppFixtures, WorkspacePage, Deps, pathplannerLoads(), openWorkspace() test helper, pathplannerLoads() helper
+
+### Community 105 - "Community 105"
 Cohesion: 0.13
 Nodes (17): Env, fetch(), isProxiedPath(), onRequest(), PagesFunctionContext, serviceUnavailable(), TOP_LEVEL_PROXIED, Env (+9 more)
 
-### Community 119 - "Community 119"
+### Community 106 - "Community 106"
 Cohesion: 0.14
 Nodes (14): GamepadFrame, GamepadInfo, listConnectedGamepads(), makeLabel(), FakePad, { result }, useGamepad(), UseGamepadResult (+6 more)
 
-### Community 120 - "Community 120"
+### Community 107 - "Community 107"
 Cohesion: 0.1
 Nodes (18): aliceCookie, bobCookie, byPath, cookie, docker, encoded, listed, names (+10 more)
 
-### Community 121 - "Community 121"
+### Community 108 - "Community 108"
+Cohesion: 0.1
+Nodes (14): account, auth0Options, config, custom, idTokenFor(), login, nextIdTokenClaims, PendingLogin (+6 more)
+
+### Community 109 - "Extension Reconciliation Test"
 Cohesion: 0.1
 Nodes (19): Admin surface, Affected code (expected), Agreed requirements, Approach, Classroom Join Codes — Design, code:sql (CREATE UNIQUE INDEX IF NOT EXISTS idx_user_classroom_guest), Data model, Docs (+11 more)
 
-### Community 122 - "Session Hook & Heartbeat"
+### Community 110 - "Community 110"
 Cohesion: 0.1
 Nodes (20): 002 — AdvantageScope Lite hosted standalone, 1. `spawnSync(npmCmd, [...], { shell: false })` returns exit `null` on Windows, 2. AS Lite ships a `lite/static/` directory inside the submodule with `index.html` and `popups.css`, 3. Git symlinks under `lite/static/` checked out as 9-byte text files on Windows, 4. AS Lite expects `GET /assets` and `GET /assets/<name>/<file>` server routes, 5. AS submodule's `postinstall` is heavy, 6. AS upstream prints `npm audit` warnings about transitive vulns, AdvantageScope as a git submodule pinned to a release tag (+12 more)
 
-### Community 123 - "Community 123"
+### Community 111 - "Community 111"
+Cohesion: 0.13
+Nodes (11): DEFAULT_PORT, GamepadLease, GamepadLeaseResolver, GamepadMessageOutcome, GamepadSessions, GamepadStatus, halsimTarget(), log (+3 more)
+
+### Community 112 - "Java Tooling Compatibility Decisions"
 Cohesion: 0.1
 Nodes (20): concurrency, cancel-in-progress, group, jobs, verify, name, on, pull_request (+12 more)
 
-### Community 124 - "Community 124"
-Cohesion: 0.14
-Nodes (15): Better Auth cookie URL-encoding consistency, fixtures/auth.ts, loginAs(), LoginOpts, LoginResult, randomToken(), signToken(), e2e/fixtures/auth.ts (loginAs helper) (+7 more)
+### Community 113 - "Lessons & Testing Decision Docs"
+Cohesion: 0.13
+Nodes (12): AppOptions, defaultRunCommandFactory, startFakeHalsim(), startFakeVscode(), AppFixture, FakeHalsimHandle, FakeVscodeHandle, SeededUser (+4 more)
 
-### Community 125 - "Default-Deny Route Coverage"
+### Community 114 - "Community 114"
+Cohesion: 0.11
+Nodes (16): DEFAULT_PORT, GamepadLease, GamepadLeaseResolver, GamepadMessageOutcome, GamepadStatus, log, SessionState, HalSimBridgeUnavailableError (+8 more)
+
+### Community 115 - "CLI Reference & Control Container"
+Cohesion: 0.15
+Nodes (17): createWebSocketHandlers(), createApp(), createCatalogSource(), GradleCachePruneOptions, GradleCachePruneResult, listDirs(), log, pruneIdleGradleCaches() (+9 more)
+
+### Community 116 - "Community 116"
 Cohesion: 0.1
 Nodes (19): 1. Workspace image, 2. Existing workspaces, 3. Run and Debug, 4. Driver Station, 5. AdvantageScope and PathPlanner, 6. Starter project, Approaches considered, code:block1 (MODE) (+11 more)
 
-### Community 126 - "Community 126"
-Cohesion: 0.1
-Nodes (19): 001 — Sim container architecture, 1. Missing `WPILibNewCommands.json` vendor dep, 2. Dockerfile `|| true` swallowed gradle build failure, 3. Image size came in at 2.25 GB, not the 1.0–1.4 GB plan estimate, 4. Wrapper-zip warning is cosmetic, Context, Decisions, `eclipse-temurin:17-jdk-jammy` base image (+11 more)
-
-### Community 127 - "Community 127"
-Cohesion: 0.21
-Nodes (17): inspectContainer(), inspectContainers(), runDocker(), cleanupStoppedContainers(), countRunningContainers(), log, managedContainerStats(), removeCodeContainer() (+9 more)
-
-### Community 128 - "Community 128"
-Cohesion: 0.1
-Nodes (19): 1. Clone and configure, 2. Start and verify, 3. Sign in and allow students, 4. Verify the update, code:bash (git clone https://github.com/mathewdunne/CodeRunner.git Code), code:bash (docker compose stop    # student containers keep running), code:bash (# Generate with: openssl rand -hex 32), code:bash (docker compose up -d) (+11 more)
-
-### Community 129 - "Community 129"
-Cohesion: 0.1
-Nodes (19): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, moduleResolution, noEmit (+11 more)
-
-### Community 130 - "Community 130"
-Cohesion: 0.11
-Nodes (20): code-server --abs-proxy-base-path (rejected), Decision 011: V2 editor spike, Decision 017: LinuxServer base migration, Decision 036: Editor migration openvscode-server to VSCodium reh-web, Decision 037: Workspace cache aliases, extension pins, and trust, Decision 038: Java tooling compatibility, extension reconciliation, and real-image smoke, --disable-workspace-trust server flag, --do-not-include-pack-dependencies flag (+12 more)
-
-### Community 131 - "Community 131"
+### Community 117 - "Community 117"
 Cohesion: 0.29
 Nodes (15): ASCOPE_INPUTS, ascopeInputsKey(), ascopeStageText(), cacheDir(), commitToCache(), CONTROL_DOCKERFILE, exists(), Git (+7 more)
 
-### Community 132 - "Community 132"
-Cohesion: 0.15
-Nodes (12): AppOptions, defaultRunCommandFactory, startFakeHalsim(), startFakeVscode(), AppFixture, FakeHalsimHandle, FakeVscodeHandle, SeededUser (+4 more)
+### Community 118 - "Community 118"
+Cohesion: 0.1
+Nodes (19): 001 — Sim container architecture, 1. Missing `WPILibNewCommands.json` vendor dep, 2. Dockerfile `|| true` swallowed gradle build failure, 3. Image size came in at 2.25 GB, not the 1.0–1.4 GB plan estimate, 4. Wrapper-zip warning is cosmetic, Context, Decisions, `eclipse-temurin:17-jdk-jammy` base image (+11 more)
 
-### Community 133 - "Build Failure.spec"
+### Community 119 - "Community 119"
+Cohesion: 0.16
+Nodes (16): inspectContainerOrThrow(), DEFAULT_NETWORKS, deriveComposeProject(), deriveComposeWorkingDir(), deriveContainerUser(), deriveHostDataDir(), deriveNetwork(), inspectFailureMessage() (+8 more)
+
+### Community 120 - "Community 120"
+Cohesion: 0.19
+Nodes (4): defaultSnapshot(), HalSimBridge, HalSimBridgeUnavailableError, upstreamUrlFor()
+
+### Community 121 - "Community 121"
+Cohesion: 0.18
+Nodes (17): chooserRoots(), chooserSortKey(), decodeMsgPack(), displayKey(), isChooser(), normalizeTopicName(), Nt4AutoChooserBridgeOptions, Nt4AutoEntry (+9 more)
+
+### Community 122 - "Session Hook & Heartbeat"
+Cohesion: 0.1
+Nodes (19): 1. Clone and configure, 2. Start and verify, 3. Sign in and allow students, 4. Verify the update, code:bash (git clone https://github.com/mathewdunne/CodeRunner.git Code), code:bash (docker compose stop    # student containers keep running), code:bash (# Generate with: openssl rand -hex 32), code:bash (docker compose up -d) (+11 more)
+
+### Community 123 - "Community 123"
+Cohesion: 0.11
+Nodes (19): Decision 023: Metrics and Observability, Decision 023: Metrics and Observability, Decision 031 (containerized control plane), Alternatives considered, App-side stays vendor-neutral, code:json ({"timestamp":"2026-05-21T14:23:01.482Z","level":"info","cate), Consequences, Context (+11 more)
+
+### Community 124 - "Community 124"
+Cohesion: 0.1
+Nodes (19): compilerOptions, allowImportingTsExtensions, erasableSyntaxOnly, lib, module, moduleDetection, moduleResolution, noEmit (+11 more)
+
+### Community 125 - "Default-Deny Route Coverage"
+Cohesion: 0.18
+Nodes (19): hello-world bundled module, robot-starter bundled module, catalog/modules.json, docker(), DockerResult, openJavaFile(), repoRoot, startWorkspace() (+11 more)
+
+### Community 126 - "Community 126"
+Cohesion: 0.11
+Nodes (20): code-server --abs-proxy-base-path (rejected), Decision 011: V2 editor spike, Decision 017: LinuxServer base migration, Decision 036: Editor migration openvscode-server to VSCodium reh-web, Decision 037: Workspace cache aliases, extension pins, and trust, Decision 038: Java tooling compatibility, extension reconciliation, and real-image smoke, --disable-workspace-trust server flag, --do-not-include-pack-dependencies flag (+12 more)
+
+### Community 127 - "Community 127"
 Cohesion: 0.16
 Nodes (16): digitalAxis(), dpadToPov(), gamepadStateToVisualizerFrame(), isMappedKeyboardCode(), KEYBOARD_BINDINGS, KeyboardBindingGroup, keyboardCodesToWpilib(), MAPPED_CODES (+8 more)
 
-### Community 134 - "Community 134"
-Cohesion: 0.16
-Nodes (16): chooserRoots(), displayKey(), isChooser(), normalizeTopicName(), Nt4AutoChooserBridgeOptions, Nt4AutoChooserUnavailableError, Nt4AutoEntry, Nt4AutoWebSocketFactory (+8 more)
-
-### Community 135 - "Community 135"
+### Community 128 - "Community 128"
 Cohesion: 0.2
 Nodes (4): defaultSnapshot(), HalSimBridge, modeFields(), upstreamUrlFor()
 
-### Community 136 - "Community 136"
+### Community 129 - "Community 129"
 Cohesion: 0.13
 Nodes (11): bridge, connect(), ds, enabledDisable, FakeWebSocket, joystick, messages, msg (+3 more)
 
-### Community 137 - "Community 137"
-Cohesion: 0.16
-Nodes (4): decodeMsgPack(), encodeMsgPack(), Nt4AutoChooserBridge, upstreamUrlFor()
-
-### Community 138 - "Community 138"
-Cohesion: 0.12
-Nodes (11): HalSimBridgeUnavailableError, { bridge }, { bridge, socket }, disable, FakeWebSocket, joystick, messages, outcome (+3 more)
-
-### Community 139 - "Halsim.test"
+### Community 130 - "Community 130"
 Cohesion: 0.11
-Nodes (18): Authentication, Capturing a session, code:block1 (14:23:01.482 INFO  [control.runs]  run started workspaceId=a), code:json ({"timestamp":"2026-05-21T14:23:01.482Z","level":"info","cate), code:bash (docker compose logs -f control | tee coderunner-$(date +%Y%m), code:bash (# Manual probe), code:bash (curl http://localhost:4000/healthz), code:json ({"ok":true,"service":"control","version":"v2-3"}) (+10 more)
+Nodes (17): authProvidersResponseSchema, autoChooserPatchSchema, autoChoosersResponseSchema, deployFilePathSchema, deployFilesSnapshotResponseSchema, gamepadClientMessageSchema, gamepadServerMessageSchema, importResponseSchema (+9 more)
 
-### Community 140 - "Workspace Container Bind-Mount & Memory Bounds"
-Cohesion: 0.11
-Nodes (18): Capacity and Sizing, Checking disk usage, Cleaning up, code:bash (# Tighter cap for a memory-constrained host (expect slower c), code:block2 (available_for_containers = total_RAM - 4 GB), code:bash (# Per-container CPU and memory (one-shot)), code:bash (# Overall free space), code:bash (bun run docker:cleanup) (+10 more)
-
-### Community 141 - "024 Container Memory Budget"
+### Community 131 - "Community 131"
 Cohesion: 0.11
 Nodes (11): Constants, Mode, REAL, REPLAY, SIM, robot/Main.java, Main, Main (+3 more)
 
-### Community 142 - "Gamepad.test"
+### Community 132 - "Community 132"
+Cohesion: 0.11
+Nodes (18): Authentication, Capturing a session, code:block1 (14:23:01.482 INFO  [control.runs]  run started workspaceId=a), code:json ({"timestamp":"2026-05-21T14:23:01.482Z","level":"info","cate), code:bash (docker compose logs -f control | tee coderunner-$(date +%Y%m), code:bash (# Manual probe), code:bash (curl http://localhost:4000/healthz), code:json ({"ok":true,"service":"control","version":"v2-3"}) (+10 more)
+
+### Community 133 - "Build Failure.spec"
+Cohesion: 0.11
+Nodes (18): Capacity and Sizing, Checking disk usage, Cleaning up, code:bash (# Tighter cap for a memory-constrained host (expect slower c), code:block2 (available_for_containers = total_RAM - 4 GB), code:bash (# Per-container CPU and memory (one-shot)), code:bash (# Overall free space), code:bash (bun run docker:cleanup) (+10 more)
+
+### Community 134 - "Community 134"
 Cohesion: 0.11
 Nodes (18): Offline capability of CodeRunner, Can CodeRunner run offline or without internet?, Can I build, debug, or start a simulation from the WPILib extension?, Can I build or start simulation from the WPILib extension?, Can I write my own lessons?, Can students accidentally break each other's work?, Can students push code to GitHub?, Do students need accounts? What if I just want to try it? (+10 more)
 
-### Community 143 - "Community 143"
-Cohesion: 0.28
-Nodes (13): containers/control/Dockerfile, PathPlanner 503 troubleshooting, DistDownload, downloadAndExtract(), run(), withScratch(), artifacts, downloadUrl() (+5 more)
+### Community 135 - "Community 135"
+Cohesion: 0.12
+Nodes (15): BridgeEntry, DEFAULT_DRIVER_STATION, DriverStationState, HalSimBridgeOptions, HalSimBridgeSnapshot, HalSimMessage, HalSimWebSocketFactory, JoystickWireState (+7 more)
 
-### Community 144 - "Community 144"
+### Community 136 - "Community 136"
 Cohesion: 0.11
-Nodes (19): Decision 039: PathPlanner Integration, Decision 041: Project Preview, Decision 042: Collapsible Workspace Panes, createAdvantageScopeDist / createPathPlannerDist Throwaway Dists, AdvantageScope Tab, Driver Station Auto Tab, Choreo Files Read-Only Visibility, Console lessons (+11 more)
+Nodes (19): devDependencies, jsdom@^29.1.1, @testing-library/react@^16.3.2, @types/node@^24.12.0, @types/react@^19.2.14, @types/react-dom@^19.2.3, typescript@~5.9.3, vite@^7.3.1 (+11 more)
 
-### Community 145 - "Community 145"
+### Community 137 - "Community 137"
+Cohesion: 0.17
+Nodes (16): sendUpstreamWebSocketMessage(), autoChoosersSnapshot(), runIsActive(), simStatusResponse(), simStatusSnapshot(), SocketData, createWebSocketHandlers(), openProxyUpstream() (+8 more)
+
+### Community 138 - "Community 138"
+Cohesion: 0.14
+Nodes (13): sessionResponse(), BunUpgradeServer, WorkspaceRouteContext, FailedAttemptLimiter, Classroom Join Codes Implementation Plan, File Structure, Global Constraints, Review Focus (+5 more)
+
+### Community 139 - "Halsim.test"
 Cohesion: 0.11
 Nodes (16): bobCookie, body, cookie, docker, evilDir, evilPath, example, newFile (+8 more)
 
-### Community 146 - "Community 146"
-Cohesion: 0.12
-Nodes (10): ServerUpdateError, counting(), githubFetch(), imageLabels, job, persisted, recording(), run (+2 more)
-
-### Community 147 - "Community 147"
+### Community 140 - "Workspace Container Bind-Mount & Memory Bounds"
 Cohesion: 0.11
 Nodes (14): args, argsPath, home, javaArgs, javaPid, projectRoot, robotJar, robotLibs (+6 more)
 
-### Community 148 - "004 Backend Wiring"
-Cohesion: 0.25
-Nodes (12): claimDebugRun(), DebugMarker, isPortListening(), isPositiveInteger(), isProcessAlive(), parseDebugMarker(), readTextFile(), resolvesWithin() (+4 more)
+### Community 141 - "024 Container Memory Budget"
+Cohesion: 0.11
+Nodes (17): apps/control/src/config.ts (ControlConfig), createApp() (ControlApp factory), Admin and Metrics, Auth and OAuth, code:bash (bun run start -- --demo), Configuration Reference, Demo mode and the `--demo` flag, Docker and Containers (+9 more)
 
-### Community 149 - "Community 149"
+### Community 142 - "Gamepad.test"
 Cohesion: 0.11
 Nodes (17): Auto-import on Tab (additionalTextEdits), code:dockerfile (FROM gitpod/openvscode-server:1.105.1), code:bash (cd /tmp/frc-spike-openvscode), Container boots and serves (:3000), Ctrl-click into library source (jdt:// URI), Decision 011: V2 Editor Spike — openvscode-server with redhat.java and WPILib, Decisions, Docker Hub vs GitHub Releases (+9 more)
 
-### Community 150 - "Middleware"
+### Community 143 - "Community 143"
 Cohesion: 0.11
 Nodes (17): 003 — Minimal web shell, 1. Headless preview screenshot hangs when AS Lite iframe is loading, 2. Orphaned Vite child after `TaskStop` on the npm wrapper, 3. `WARNING:StorageManager: settings timeout, using defaults` in the console, 4. AS Lite tab-controls panel was clipped (initial layout), AS Lite via iframe to `http://localhost:8080`, not bundled, code:block1 ("editor       scope"), Context (+9 more)
 
-### Community 151 - "Dropdown Menu"
+### Community 144 - "Community 144"
 Cohesion: 0.11
 Nodes (17): 006 - Multi-tenancy spike findings, code:text (alice alive 200 ok), code:bash (npm run spike:multi -- up), code:text (alice: websocket open=true, initialized=true, diagnostics=0), code:text (open=true, initialized=true), code:text (GET /file?user=alice -> 200), code:text (status building at 1 ms), code:text (sim container created in 0.29s) (+9 more)
 
-### Community 152 - "020 Workspace Runtime Provider"
+### Community 145 - "Community 145"
+Cohesion: 0.16
+Nodes (10): GamepadSessions test suite, announceChooser(), auto-chooser NT4 bridge test, encodeMsgPack(), FakeWebSocket, GamepadSessions (gamepad.ts), Gamepad release/close safety-disables joystick and driver station, HalSimBridge (halsim.ts) (+2 more)
+
+### Community 146 - "Community 146"
 Cohesion: 0.14
 Nodes (18): Idle auto-stop, MAX_ACTIVE_CONTAINERS capacity limit, Container isolation (memory/disk/port caps), Container labels + reconciliation, Container ports (3000/3300/5810), Decision 011: V2 Editor Spike, Decision 012: V2 Code Image, Decision 017: linuxserver Base Migration (+10 more)
 
-### Community 153 - "030 Control Plane Hardening Pass"
+### Community 147 - "Community 147"
+Cohesion: 0.11
+Nodes (17): Cloudflare Offline Page, code:block1 (student browser ──443──> Cloudflare Pages (coderunner)), code:bash (gh workflow run "Deploy" --ref main -f tag=v2.5.0), code:bash (gh workflow run "Deploy" --ref main -f tag=v2.4.0), Disabling Cloudflare mode, How it works, Ongoing releases, Request budget (+9 more)
+
+### Community 148 - "004 Backend Wiring"
 Cohesion: 0.15
 Nodes (18): @docusaurus/core, @docusaurus/faster, @mdx-js/react, website/package.json, dependencies, clsx@^2.0.0, @docusaurus/core@3.10.1, @docusaurus/faster@3.10.1 (+10 more)
 
-### Community 154 - "Community 154"
-Cohesion: 0.12
-Nodes (18): audit_log table, runtime_config table, audit log test suite, recordAuditEvent (audit.ts, tested), container concurrency cap test suite, max-active-containers cap persisted via runtime_config, adoption/restart gating, code container orchestration test suite, Demo mode uses labelled named Docker volume for /config instead of bind mount (+10 more)
+### Community 149 - "Community 149"
+Cohesion: 0.13
+Nodes (17): Decision 036: VSCodium Web Migration, Decision 037: Gradle Wrapper Alias and Extension Pins, Decision 038: Java Tooling Compatibility and Smoke, createAdvantageScopeDist / createPathPlannerDist Throwaway Dists, bun run e2e (Playwright Mocked Tier), bun run e2e:security (Security E2E Tests), bun run e2e:workspace-java (Real Java Workspace Smoke), bun run test (Control-Plane Unit/Integration Tests) (+9 more)
 
-### Community 155 - "Community 155"
-Cohesion: 0.12
-Nodes (16): first, NUM_RUNS, parsed, round, slugArb, allianceStationSchema, bridgeConnectionSchema, containerStateSchema (+8 more)
+### Community 150 - "Middleware"
+Cohesion: 0.13
+Nodes (18): containers/lsp/bridge/bridge.ts, Bun-native WebSocket-to-stdio Bridge, container_leases.lsp_state column split, Generic ContainerOrchestrator, apps/web/src/java-lsp.ts, Eclipse JDT LS, Decision 008: V1 LSP Container and Bun-native Bridge, Bridge serializes JDT LS spawns (+10 more)
 
-### Community 156 - "Community 156"
+### Community 151 - "Dropdown Menu"
+Cohesion: 0.15
+Nodes (18): Bundled lesson catalog (catalog/), catalog/modules/robot-starter license files, github.com/mathewdunne/coderunner-lessons, Authoring Lesson Modules doc, How Lessons Work doc, Importing a Team Project doc, git clone --no-single-branch --depth 1, 200 MB size limit / 6 imports per hour rate limit (+10 more)
+
+### Community 152 - "020 Workspace Runtime Provider"
 Cohesion: 0.14
 Nodes (16): adminCookie, alice, aliceContainer, aliceCookie, bob, bobCookie, body, carol (+8 more)
 
-### Community 157 - "Build Ascope Lite"
+### Community 153 - "030 Control Plane Hardening Pass"
+Cohesion: 0.12
+Nodes (16): first, NUM_RUNS, parsed, round, slugArb, allianceStationSchema, bridgeConnectionSchema, containerStateSchema (+8 more)
+
+### Community 154 - "Community 154"
 Cohesion: 0.12
 Nodes (16): CI and tests, Contributing upstream (allwpilib), Control plane / web, Draft upstream issue (as posted in #9659), Lessons, Op-mode selection gap in headless sim, Required changes, Risks (+8 more)
 
-### Community 158 - "Community 158"
+### Community 155 - "Community 155"
 Cohesion: 0.12
 Nodes (16): Alloy config location, code:block1 (https://prometheus-prod-XX-prod-us-central-0.grafana.net/api), code:block2 (https://logs-prod-XXX.grafana.net/loki/api/v1/push), code:bash (echo -n 'https://prometheus-prod-XX-prod-us-central-0.grafan), code:bash (gcloud compute ssh coderunner --zone=us-central1-a --tunnel-), code:bash (cd /opt/coderunner), code:logql (# All logs from one student), code:promql (up{instance="coderunner"}) (+8 more)
 
-### Community 159 - "Community 159"
+### Community 156 - "Community 156"
 Cohesion: 0.12
 Nodes (16): Anti-goals, Approaches considered (role write), better-auth 1.7 upgrade (gh #38) — design, Decided, Design, Docs, Goals, Intent (+8 more)
 
-### Community 160 - "Use Container Status.test"
+### Community 157 - "Build Ascope Lite"
+Cohesion: 0.33
+Nodes (11): DistDownload, downloadAndExtract(), run(), withScratch(), artifacts, downloadUrl(), main(), repoRoot (+3 more)
+
+### Community 158 - "Community 158"
 Cohesion: 0.12
 Nodes (16): Browser API behavior, code:text (Browser -> stateless HTTP API -> control-plane HALSim bridge), code:json ({ "type": "<MessageType>", "device": "<DeviceId>", "data": {), Context, Decision, Decision 015 — HALSim WebSocket Control Protocol, DriverStation message (`type: "DriverStation"`, `device: ""`), Future hooks (+8 more)
 
-### Community 161 - "Community 161"
+### Community 159 - "Community 159"
 Cohesion: 0.12
 Nodes (16): Code style and CI gates, code:bash (bun install), code:bash (bun run dev:control), code:bash (bun run dev:control -- --demo), code:bash (bun run dev:web), code:bash (bun run migrate          # apply all pending migrations), code:bash (bun run check:fix), code:bash (bun run verify) (+8 more)
 
-### Community 162 - "Community 162"
+### Community 160 - "Use Container Status.test"
 Cohesion: 0.12
 Nodes (16): Bind mounts, Build, code:bash (bun run docker:build:workspace), code:block2 (frc-sim.managed=true), code:bash (docker run -d \), Environment variables, Example run, First-Run Behavior (+8 more)
 
+### Community 161 - "Community 161"
+Cohesion: 0.12
+Nodes (17): dependencies, better-auth@^1.6.10, @frc-coderunner/contracts@workspace:*, lucide-react@^1.14.0, next-themes@^0.4.6, react@^19.2.4, react-icons@^5.6.0, react-resizable-panels@^4.11.0 (+9 more)
+
+### Community 162 - "Community 162"
+Cohesion: 0.12
+Nodes (4): installGamepadShim(), ds, snapshot, DriverStationPage
+
 ### Community 163 - "Community 163"
-Cohesion: 0.14
-Nodes (16): Decision 036: VSCodium Web Migration, Decision 037: Gradle Wrapper Alias and Extension Pins, Decision 038: Java Tooling Compatibility and Smoke, bun run e2e (Playwright Mocked Tier), bun run e2e:security (Security E2E Tests), bun run e2e:workspace-java (Real Java Workspace Smoke), bun run test (Control-Plane Unit/Integration Tests), bun run test:web (Frontend Unit/Component Tests) (+8 more)
+Cohesion: 0.12
+Nodes (13): AppSocket, waitFor(), CloseCall, fakeDocker, FakeSocket, fakeUpstream, forwarded, hello (+5 more)
 
 ### Community 164 - "Community 164"
 Cohesion: 0.12
-Nodes (15): compact, console_, disable, editor, editorBody, editorControl, freshConsole, hideEditor (+7 more)
-
-### Community 165 - "Community 165"
-Cohesion: 0.28
-Nodes (3): ImportManager, ImportRateLimiter, safeCatalogSubdir()
-
-### Community 166 - "Audit/Reconciliation Test Suite"
-Cohesion: 0.12
 Nodes (15): Backup options, Backups, code:bash (docker compose exec control coderunner backup), code:bash (bun run backup), code:block3 (data/backups/2026-05-16-151038/), code:bash (# Write the backup to a custom location), code:bash (bun run restore -- <backup-dir>), code:bash (# Preview what would be restored without writing anything) (+7 more)
 
-### Community 167 - "Login.po"
-Cohesion: 0.16
-Nodes (16): adoptCodeContainer image-ID check, frc-sim.image-id container label, Per-process pinned workspace image ID, release.yml publishes both images, 1. Choose the new version, 2. Pull the new images and restart the control plane, 3. Rebuild student workspaces, 3. Verify the update (+8 more)
+### Community 165 - "Community 165"
+Cohesion: 0.13
+Nodes (14): coderunner dispatching CLI, entrypoint.sh script, usage(), CODERUNNER_DOCKER_GID socket permission fix, code:bash (git clone https://github.com/mathewdunne/CodeRunner coderunn), code:bash (CODERUNNER_DOCKER_GID=$(stat -c '%g' /var/run/docker.sock) C), code:bash (CODERUNNER_DEMO_MODE=1 docker compose up), code:powershell ($env:CODERUNNER_DEMO_MODE = "1"; docker compose up) (+6 more)
 
-### Community 168 - "Cleanup Containers"
-Cohesion: 0.12
-Nodes (15): needs, runs-on, concurrency, cancel-in-progress, group, env, CONTROL_IMAGE, PATHPLANNER_DIST_TAG (+7 more)
-
-### Community 169 - "Default Deny.test"
-Cohesion: 0.15
-Nodes (16): containers/lsp/bridge/bridge.ts, Bun-native WebSocket-to-stdio Bridge, container_leases.lsp_state column split, Generic ContainerOrchestrator, apps/web/src/java-lsp.ts, Decision 008: V1 LSP Container and Bun-native Bridge, 001-lite-nt4-endpoint-injection.patch, AS Lite in-iframe timeout banner (+8 more)
-
-### Community 170 - "Community 170"
-Cohesion: 0.12
-Nodes (14): Canonical registry-qualified image names, Custom WebSocket sender (no @fastify/websocket), Decision 032: Canonical Image Naming, 042 — Collapsible workspace panes, Decision, Validation, 050 — Repo-sourced lesson modules, Consequences (+6 more)
-
-### Community 171 - "Cleanup Containers (2)"
+### Community 166 - "Audit/Reconciliation Test Suite"
 Cohesion: 0.24
 Nodes (14): config, db, log, migrate CLI entrypoint, AppliedMigrationRow, applyMigrations(), ensureMigrationTable(), listAppliedMigrations() (+6 more)
 
-### Community 172 - "Community 172"
+### Community 167 - "Login.po"
+Cohesion: 0.2
+Nodes (13): is_safe_component(), reconcile-extensions.sh script, ExtensionRecord, fixture(), manifest(), old, reconcile(), reconcileScript (+5 more)
+
+### Community 168 - "Cleanup Containers"
 Cohesion: 0.16
-Nodes (11): keyOf(), Option, Placement, placePopover(), Props, RefChoice, RefPicker(), list (+3 more)
+Nodes (16): adoptCodeContainer image-ID check, frc-sim.image-id container label, Per-process pinned workspace image ID, release.yml publishes both images, 1. Choose the new version, 2. Pull the new images and restart the control plane, 3. Rebuild student workspaces, 3. Verify the update (+8 more)
+
+### Community 169 - "Default Deny.test"
+Cohesion: 0.13
+Nodes (16): AdvantageKit, patches/advantagescope/ source-level patches, AdvantageScope (upstream), 001-lite-nt4-endpoint-injection.patch, AS Lite in-iframe timeout banner, Licenses doc, Docusaurus, GitHub CLI (+8 more)
+
+### Community 170 - "Community 170"
+Cohesion: 0.17
+Nodes (14): containers/code/Dockerfile, codium-server (VSCodium reh-web), Decision 033: workspace disk read limit, containers/code/root/.../init-frc-setup/run, robot-starter .vscode/settings.json, dockerfile, initScript, repoRoot (+6 more)
+
+### Community 171 - "Cleanup Containers (2)"
+Cohesion: 0.12
+Nodes (15): compact, console_, disable, editor, editorBody, editorControl, freshConsole, hideEditor (+7 more)
 
 ### Community 173 - "Community 173"
-Cohesion: 0.13
-Nodes (12): waitFor(), CloseCall, fakeDocker, FakeSocket, fakeUpstream, forwarded, hello, importWs (+4 more)
+Cohesion: 0.18
+Nodes (8): IDELayout(), IDELayoutProps, FakeResizeObserver, useSplit(), read(), ResizableHandle(), ResizablePanel(), ResizablePanelGroup()
 
 ### Community 174 - "Community 174"
 Cohesion: 0.13
-Nodes (14): Agreed requirements, Approach, CodeRunner extension (`containers/code/coderunner-debug/`), Container scripts (`containers/code/`), Contract (`packages/contracts`), Control plane (`apps/control/src/runs.ts`, `app/workspace-routes.ts`), Design, Docs (+6 more)
+Nodes (14): getSession(), Agreed requirements, Classroom Join Codes — Design, Data model, Docs, Error handling summary, Guest identity, Join flow (+6 more)
 
 ### Community 175 - "Community 175"
 Cohesion: 0.13
-Nodes (13): code:ts (test("passes the requested mode to the run command and remem), code:ts (test("HTTP run start honours mode, restart reuses it, and ba), code:ts (import type {), code:ts (export function dockerRunScript(mode: SimRunMode): string {), code:ts (private readonly lastModeByWorkspace = new Map<WorkspaceId, ), code:ts (/** Mode of the current or most recent run, used by `restart), code:ts (// A build never reports running; a clean exit is its succes), code:ts (private armReadinessTimeout(job: RunJob): void {) (+5 more)
+Nodes (14): catalog, catalogRoot, expectCatalogFile(), ids, manifestPath, repoRoot, root, subdirPath (+6 more)
 
 ### Community 176 - "Community 176"
 Cohesion: 0.13
-Nodes (14): 10. Third-party software, 11. Changes to these terms, 12. Governing law, 13. Contact, 1. What CodeRunner is, 2. Who may use it, 3. Acceptable use, 4. Your code (+6 more)
+Nodes (14): Agreed requirements, Approach, CodeRunner extension (`containers/code/coderunner-debug/`), Container scripts (`containers/code/`), Contract (`packages/contracts`), Control plane (`apps/control/src/runs.ts`, `app/workspace-routes.ts`), Design, Docs (+6 more)
 
 ### Community 177 - "Robot Container"
 Cohesion: 0.13
-Nodes (14): 031 — Containerized Control Plane, Addendum — non-root control container, Admin bootstrap: `CODERUNNER_ADMIN_EMAIL`, Bind-mount path translation, code:yaml (user: "${CODERUNNER_UID:-1000}:${CODERUNNER_GID:-1000}"), `coderunner` — a dispatching CLI, not raw scripts, Consequences, Context (+6 more)
+Nodes (13): code:ts (test("passes the requested mode to the run command and remem), code:ts (test("HTTP run start honours mode, restart reuses it, and ba), code:ts (import type {), code:ts (export function dockerRunScript(mode: SimRunMode): string {), code:ts (private readonly lastModeByWorkspace = new Map<WorkspaceId, ), code:ts (/** Mode of the current or most recent run, used by `restart), code:ts (// A build never reports running; a clean exit is its succes), code:ts (private armReadinessTimeout(job: RunJob): void {) (+5 more)
 
 ### Community 178 - "Dist Download Utility"
-Cohesion: 0.21
-Nodes (5): HalSimBridge, Nt4AutoChooserBridge, ReconnectingWsBridge.open, ReconnectingWsBridge, entry.socket !== socket stale-guard pattern
+Cohesion: 0.13
+Nodes (14): 10. Third-party software, 11. Changes to these terms, 12. Governing law, 13. Contact, 1. What CodeRunner is, 2. Who may use it, 3. Acceptable use, 4. Your code (+6 more)
 
 ### Community 179 - "Community 179"
+Cohesion: 0.13
+Nodes (14): 031 — Containerized Control Plane, Addendum — non-root control container, Admin bootstrap: `CODERUNNER_ADMIN_EMAIL`, Bind-mount path translation, code:yaml (user: "${CODERUNNER_UID:-1000}:${CODERUNNER_GID:-1000}"), `coderunner` — a dispatching CLI, not raw scripts, Consequences, Context (+6 more)
+
+### Community 180 - "PathPlanner Integration"
 Cohesion: 0.2
 Nodes (12): GradleCachePruneOptions, GradleCachePruneResult, listDirs(), log, pruneIdleGradleCaches(), removePruned(), boot(), gradleDir() (+4 more)
 
-### Community 180 - "PathPlanner Integration"
+### Community 181 - "Logging"
+Cohesion: 0.21
+Nodes (5): HalSimBridge, Nt4AutoChooserBridge, ReconnectingWsBridge.open, ReconnectingWsBridge, entry.socket !== socket stale-guard pattern
+
+### Community 182 - "Metrics.test"
 Cohesion: 0.13
 Nodes (14): compilerOptions, esModuleInterop, exactOptionalPropertyTypes, isolatedModules, lib, module, moduleResolution, noEmit (+6 more)
 
-### Community 181 - "Logging"
-Cohesion: 0.14
-Nodes (13): 1. Prove the report delivery model, 2. Add contracts and read-only delivery, 3. Add Preview UI, 4. Validate the complete workflow, 5. Document and finish, Acceptance criteria, Existing integration points, Goal and agreed UX (+5 more)
-
-### Community 182 - "Metrics.test"
-Cohesion: 0.14
-Nodes (14): code:ts (/**), code:ts (export function slugify(value: string): string {), code:ts (import type { AuditEventInput } from "../audit";), code:ts (export type AuthCallbacks = {), code:ts (plugins: [), code:ts (// Classroom guests (decision 043). Better Auth adds these c), code:ts (before: async (user) => {), code:ts (// 4. Create Better Auth instance and run its migrations) (+6 more)
-
 ### Community 183 - "Sim Headless.init"
-Cohesion: 0.14
-Nodes (13): Building the image locally, code:bash (bun run docker:build:workspace), code:block2 (docker build -f containers/code/Dockerfile -t ghcr.io/mathew), code:bash (bun run docker:pull:workspace), code:bash (bun run docker:build:workspace), code:bash (bun run docker:rebuild-workspaces), code:bash (bun run docker:rebuild-workspaces -- --dry-run), Editor acceptance smoke (+5 more)
+Cohesion: 0.15
+Nodes (15): audit_log table, runtime_config table, audit log test suite, recordAuditEvent (audit.ts, tested), container concurrency cap test suite, max-active-containers cap persisted via runtime_config, adoption/restart gating, code container orchestration test suite, Demo mode uses labelled named Docker volume for /config instead of bind mount (+7 more)
 
 ### Community 184 - "converters.ts / WorkspaceRow"
-Cohesion: 0.2
-Nodes (11): @testing-library/user-event@^14.6.1, keyOf(), Option, Placement, placePopover(), Props, RefBadge(), RefChoice (+3 more)
+Cohesion: 0.21
+Nodes (11): AdminRouteContext, log, Admin workspace backup action, Admin workspace restore action, createProjectArchive(), directorySizeBytes(), walk(), restoreProjectArchive() (+3 more)
 
 ### Community 185 - "Icon Rail"
-Cohesion: 0.16
-Nodes (13): Classroom-density memory defaults, coderunner-workspace bind-mount contract, coderunner-workspace conservative JVM/Gradle memory bounds, V2 code container (coderunner-workspace) README, Decision 024: Container Memory Budget, Decision 025 (two-phase sim runner), Decision 025: Detach Sim JVM from Gradle, Decision 037 (Gradle daemon settings vs java.import.gradle.*) (+5 more)
+Cohesion: 0.14
+Nodes (13): 1. Prove the report delivery model, 2. Add contracts and read-only delivery, 3. Add Preview UI, 4. Validate the complete workflow, 5. Document and finish, Acceptance criteria, Existing integration points, Goal and agreed UX (+5 more)
 
 ### Community 186 - "Community 186"
 Cohesion: 0.14
-Nodes (14): with, accountId, apiToken, bun-version-file, command, packageManager, password, project_id (+6 more)
+Nodes (14): code:ts (/**), code:ts (export function slugify(value: string): string {), code:ts (import type { AuditEventInput } from "../audit";), code:ts (export type AuthCallbacks = {), code:ts (plugins: [), code:ts (// Classroom guests (decision 043). Better Auth adds these c), code:ts (before: async (user) => {), code:ts (// 4. Create Better Auth instance and run its migrations) (+6 more)
 
 ### Community 187 - "Community 187"
-Cohesion: 0.29
-Nodes (14): needs, runs-on, steps, steps, steps, build-control-amd64, steps, steps (+6 more)
+Cohesion: 0.14
+Nodes (13): Building the image locally, code:bash (bun run docker:build:workspace), code:block2 (docker build -f containers/code/Dockerfile -t ghcr.io/mathew), code:bash (bun run docker:pull:workspace), code:bash (bun run docker:build:workspace), code:bash (bun run docker:rebuild-workspaces), code:bash (bun run docker:rebuild-workspaces -- --dry-run), Editor acceptance smoke (+5 more)
 
 ### Community 188 - "Community 188"
 Cohesion: 0.14
-Nodes (13): 1. Prove the report delivery model, 2. Add contracts and read-only delivery, 3. Add Preview UI, 4. Validate the complete workflow, 5. Document and finish, Acceptance criteria, Existing integration points, Goal and agreed UX (+5 more)
+Nodes (14): with, accountId, apiToken, bun-version-file, command, packageManager, password, project_id (+6 more)
 
 ### Community 189 - "Community 189"
-Cohesion: 0.14
-Nodes (14): 10. Third-party software, 11. Changes to these terms, 12. Governing law, 13. Contact, 1. What CodeRunner is, 2. Who may use it, 3. Acceptable use, 4. Your code (+6 more)
+Cohesion: 0.16
+Nodes (13): Classroom-density memory defaults, coderunner-workspace bind-mount contract, coderunner-workspace conservative JVM/Gradle memory bounds, V2 code container (coderunner-workspace) README, Decision 024: Container Memory Budget, Decision 025 (two-phase sim runner), Decision 025: Detach Sim JVM from Gradle, Decision 037 (Gradle daemon settings vs java.import.gradle.*) (+5 more)
 
 ### Community 190 - "Community 190"
 Cohesion: 0.14
-Nodes (12): Google API Services User Data Policy, Changes to this policy, Children's privacy, Contact, How long it is kept, How the information is used, Privacy Policy, What information is collected (+4 more)
+Nodes (13): 1. Prove the report delivery model, 2. Add contracts and read-only delivery, 3. Add Preview UI, 4. Validate the complete workflow, 5. Document and finish, Acceptance criteria, Existing integration points, Goal and agreed UX (+5 more)
 
 ### Community 191 - "Main (2)"
+Cohesion: 0.29
+Nodes (14): steps, steps, steps, verify, steps, env, id, name (+6 more)
+
+### Community 192 - "Community 192"
+Cohesion: 0.14
+Nodes (14): 10. Third-party software, 11. Changes to these terms, 12. Governing law, 13. Contact, 1. What CodeRunner is, 2. Who may use it, 3. Acceptable use, 4. Your code (+6 more)
+
+### Community 193 - "Community 193"
 Cohesion: 0.34
 Nodes (12): ascopeRoot, assert(), createCatalogDir(), distDir, exists(), patchDir, repoRoot, runGit() (+4 more)
 
-### Community 192 - "Community 192"
-Cohesion: 0.15
-Nodes (14): AdvantageKit, patches/advantagescope/ source-level patches, AdvantageScope (upstream), Licenses doc, Docusaurus, GitHub CLI, redhat.java extension, vscode-spotless-gradle extension (+6 more)
-
-### Community 193 - "Community 193"
-Cohesion: 0.21
-Nodes (6): announceChooser(), auto-chooser NT4 bridge test, encodeMsgPack(), FakeWebSocket, HalSimBridge (halsim.ts), Auto-chooser NT4 bridge msgpack decoding
-
 ### Community 194 - "Community 194"
 Cohesion: 0.14
-Nodes (13): createPathPlannerDist(), Arrange your workspace, Debugging and building, Explore more, Get started, Joining a classroom, PathPlanner, Using CodeRunner: PathPlanner section (+5 more)
+Nodes (12): Google API Services User Data Policy, Changes to this policy, Children's privacy, Contact, How long it is kept, How the information is used, Privacy Policy, What information is collected (+4 more)
 
 ### Community 195 - "Community 195"
-Cohesion: 0.17
-Nodes (11): FakeNt4Handle, FakeNt4Options, startFakeNt4(), aliceMessages, aliceReady, aliceSocket, allAlice, allBob (+3 more)
+Cohesion: 0.21
+Nodes (9): CodeStatus, CodeStatusPill(), TONES, codeStatusFromRun(), ConsoleLine(), ConsolePanel(), ConsolePanelProps, parseConsoleLine() (+1 more)
 
 ### Community 196 - "Community 196"
 Cohesion: 0.15
@@ -1260,84 +1267,80 @@ Cohesion: 0.15
 Nodes (12): 009 - LSP reconnect, bridge serialization, and startup throttling, Context, Decision 1: Browser LSP client auto-reconnects with bounded backoff, Decision 2: Bridge serializes JDT LS spawns, Decision 3: Orchestrator-level LSP startup throttle, Decision 4: Cap proxy pending-message buffers, Decision 5: NT4 subprotocol mismatch is fail-fast, not silent, Decision 6: AS Lite in-iframe timeout banner (+4 more)
 
 ### Community 202 - "Community 202"
-Cohesion: 0.22
-Nodes (6): activeWorkspaces, DockerStatsPoller, DockerStatsPollerOptions, log, containerCpuPercent, containerMemoryPercent
+Cohesion: 0.17
+Nodes (11): Biome (lint/format/import org), bun run e2e (Playwright mocked tier), bun run e2e:security, bun run test (control-plane unit/integration), bun run test:web (Vitest), bun run verify (CI gate), --demo / CODERUNNER_DEMO_MODE flag, bun run dev:control (+3 more)
 
 ### Community 203 - "Community 203"
-Cohesion: 0.17
-Nodes (13): GH_TOKEN, PRERELEASE, TAG, merge, release, env, needs, permissions (+5 more)
+Cohesion: 0.15
+Nodes (12): concurrency, cancel-in-progress, group, env, CONTROL_IMAGE, PATHPLANNER_DIST_TAG, WORKSPACE_IMAGE, jobs (+4 more)
 
 ### Community 204 - "Community 204"
-Cohesion: 0.21
-Nodes (13): Bundled lesson catalog (catalog/), catalog/modules/robot-starter license files, github.com/mathewdunne/coderunner-lessons, Authoring Lesson Modules doc, How Lessons Work doc, hello-world module, LESSONS_CATALOG_REPO env var, Lessons-are-gitless design principle (+5 more)
+Cohesion: 0.17
+Nodes (13): needs, permissions, runs-on, needs, permissions, runs-on, build-control-amd64, build-control-arm64 (+5 more)
 
 ### Community 205 - "Extension Reconciliation.test"
 Cohesion: 0.26
 Nodes (11): clear_sim_files(), current_process_group(), is_running_process(), process_state(), process_tree_groups(), process_tree_pids(), send_signal_to_groups(), send_signal_to_pids() (+3 more)
 
 ### Community 206 - "Users (2)"
-Cohesion: 0.15
-Nodes (13): AdvantageScope git submodule pinned to release tag, AS Lite GET /assets and /assets/<name>/<file> routes, AS Lite window.location.hostname NT4 auto-detection, AS Lite embedded via iframe, not bundled/proxied, Archive 001: Sim container architecture, Archive 002: AdvantageScope Lite hosted standalone, Archive 003: Minimal web shell, eclipse-temurin:17-jdk-jammy base image choice (+5 more)
-
-### Community 207 - "Community 207"
 Cohesion: 0.17
-Nodes (11): Biome (lint/format/import org), bun run e2e (Playwright mocked tier), bun run e2e:security, bun run test (control-plane unit/integration), bun run test:web (Vitest), bun run verify (CI gate), --demo / CODERUNNER_DEMO_MODE flag, bun run dev:control (+3 more)
+Nodes (11): FakeNt4Handle, FakeNt4Options, startFakeNt4(), aliceMessages, aliceReady, aliceSocket, allAlice, allBob (+3 more)
 
 ### Community 208 - "Setup"
 Cohesion: 0.17
-Nodes (11): website/README.md, Build, code:bash (yarn), code:bash (yarn start), code:bash (yarn build), code:bash (USE_SSH=true yarn deploy), code:bash (GIT_USER=<Your GitHub username> yarn deploy), Deployment (+3 more)
+Nodes (13): container_leases table (V1 core schema), idx_container_leases_lsp_port_unique, idx_container_leases_sim_port_unique, container_leases.lsp_state column, container_leases.code_state column, V2 merged openvscode-server + sim image design, container_leases.vscode_container column, container_leases.vscode_port column (+5 more)
 
 ### Community 209 - "Community 209"
 Cohesion: 0.17
-Nodes (11): Global Constraints, Review Focus, Task 1: 2027 starter project, Task 2: Run, Debug and Build scripts, Task 3: Workspace image, Task 4: Driver Station bridge, Task 5: Auto chooser, Task 6: Driver Station UI (+3 more)
+Nodes (11): website/README.md, Build, code:bash (yarn), code:bash (yarn start), code:bash (yarn build), code:bash (USE_SSH=true yarn deploy), code:bash (GIT_USER=<Your GitHub username> yarn deploy), Deployment (+3 more)
 
 ### Community 210 - "Community 210"
 Cohesion: 0.17
-Nodes (12): code:typescript (test("s6 service script launches codium-server as primary pr), code:typescript (* In-process HTTP+WS server that impersonates the workspace ), code:bash (git add containers/code apps/control/src/__tests__ apps/cont), code:bash (cd /home/matt/dev/CodeRunner), code:bash (rm -rf containers/code/root/etc/s6-overlay/s6-rc.d/svc-openv), code:bash (find containers/code/root -type f | sort), code:block5 (containers/code/root/etc/s6-overlay/s6-rc.d/init-frc-setup/d), code:dockerfile (# V2 merged code container) (+4 more)
+Nodes (11): Global Constraints, Review Focus, Task 1: 2027 starter project, Task 2: Run, Debug and Build scripts, Task 3: Workspace image, Task 4: Driver Station bridge, Task 5: Auto chooser, Task 6: Driver Station UI (+3 more)
 
 ### Community 211 - "Community 211"
 Cohesion: 0.17
-Nodes (12): code:bash (curl -sS https://raw.githubusercontent.com/VSCodium/vscodium), code:markdown (| [openvscode-server](https://github.com/gitpod-io/openvscod), code:markdown (| [VSCodium](https://github.com/VSCodium/vscodium) / Code – ), code:markdown (- **`linuxserver/vscodium-web` container image** — GNU Gener), code:markdown (Merged per-student container for V2. Combines VSCodium reh-w), code:markdown (| Base image | linuxserver/vscodium-web:1.126.04524-ls35 | G), code:markdown (| 3000 | codium-server (HTTP + WebSocket) — overrides the ba), code:markdown (The container uses s6-overlay for process supervision. The u) (+4 more)
+Nodes (12): code:typescript (test("s6 service script launches codium-server as primary pr), code:typescript (* In-process HTTP+WS server that impersonates the workspace ), code:bash (git add containers/code apps/control/src/__tests__ apps/cont), code:bash (cd /home/matt/dev/CodeRunner), code:bash (rm -rf containers/code/root/etc/s6-overlay/s6-rc.d/svc-openv), code:bash (find containers/code/root -type f | sort), code:block5 (containers/code/root/etc/s6-overlay/s6-rc.d/init-frc-setup/d), code:dockerfile (# V2 merged code container) (+4 more)
 
 ### Community 212 - "Community 212"
 Cohesion: 0.17
-Nodes (11): Architecture, code:text (Browser (one student)), code:text (data/), How a Run works, How PathPlanner files flow, How Preview reads documents, How telemetry flows, Persistence and data layout (+3 more)
+Nodes (12): code:bash (curl -sS https://raw.githubusercontent.com/VSCodium/vscodium), code:markdown (| [openvscode-server](https://github.com/gitpod-io/openvscod), code:markdown (| [VSCodium](https://github.com/VSCodium/vscodium) / Code – ), code:markdown (- **`linuxserver/vscodium-web` container image** — GNU Gener), code:markdown (Merged per-student container for V2. Combines VSCodium reh-w), code:markdown (| Base image | linuxserver/vscodium-web:1.126.04524-ls35 | G), code:markdown (| 3000 | codium-server (HTTP + WebSocket) — overrides the ba), code:markdown (The container uses s6-overlay for process supervision. The u) (+4 more)
 
 ### Community 213 - "Community 213"
 Cohesion: 0.17
-Nodes (11): code:block1 (https://github.com/<owner>/<repo>), Constraints and limits, How to do an import, Importing a Team Project, Pushing and pulling after import, Running an imported project, Switching away discards the workspace, What a team import is for (+3 more)
+Nodes (11): Architecture, code:text (Browser (one student)), code:text (data/), How a Run works, How PathPlanner files flow, How Preview reads documents, How telemetry flows, Persistence and data layout (+3 more)
 
 ### Community 214 - "Community 214"
-Cohesion: 0.17
-Nodes (11): Automated Verification, code:block1 (bun run measure), code:bash (bun run typecheck), Comparison with V1, Decision, Decision 013: V2 Acceptance Pass, Host Capacity (10 students), Manual Verification (+3 more)
-
-### Community 215 - "Community 215"
-Cohesion: 0.18
-Nodes (12): contracts/package.json, dependencies, zod@^4.1.13, exports, license, name, private, scripts (+4 more)
-
-### Community 216 - "Community 216"
-Cohesion: 0.18
-Nodes (12): Decision 039: PathPlanner integration, Deploy-files API (/u/:slug/api/deploy-files/...), deploy-cloudflare job in deploy.yml, deploy.yml GitHub Actions workflow, GCE docker compose stack (control/caddy/alloy), PATHPLANNER_DIST_TAG pin, coderunner rebuild-workspaces CLI, release.yml GitHub Actions workflow (+4 more)
-
-### Community 217 - "Community 217"
-Cohesion: 0.17
-Nodes (12): coderunner-debug/package.json, activationEvents, description, displayName, engines, vscode, extensionKind, license (+4 more)
-
-### Community 218 - "Community 218"
-Cohesion: 0.18
-Nodes (8): AdvantageScope Lite NT4 client, AdvantageScope Patches, 001-lite-nt4-endpoint-injection.patch, embedded-mode NT4 endpoint injection mechanism, FakeNt4Handle, FakeNt4Options, startFakeNt4(), NT4 wire protocol: MessagePack binary + JSON text
-
-### Community 219 - "Storage"
-Cohesion: 0.17
-Nodes (7): test (Playwright base.extend AppFixtures), preallocatePort(), e2e/fixtures/app.ts (ControlApp test fixture), globalSetup(), E2E_TEST=1 gates Better Auth testUtils plugin, ref_node_child_process, Always rebuild web bundle before E2E (stale dist worse than none)
-
-### Community 220 - "Community 220"
 Cohesion: 0.3
 Nodes (10): PrebuiltAscope, [command, kind], dockerfiles, gitOutput(), image, imageName(), Kind, provenanceLabels (+2 more)
 
+### Community 215 - "Community 215"
+Cohesion: 0.17
+Nodes (11): code:block1 (https://github.com/<owner>/<repo>), Constraints and limits, How to do an import, Importing a Team Project, Pushing and pulling after import, Running an imported project, Switching away discards the workspace, What a team import is for (+3 more)
+
+### Community 216 - "Community 216"
+Cohesion: 0.17
+Nodes (11): Automated Verification, code:block1 (bun run measure), code:bash (bun run typecheck), Comparison with V1, Decision, Decision 013: V2 Acceptance Pass, Host Capacity (10 students), Manual Verification (+3 more)
+
+### Community 217 - "Community 217"
+Cohesion: 0.17
+Nodes (12): web/package.json, class-variance-authority@^0.7.1, clsx@^2.1.1, tw-animate-css@^1.4.0, clsx, license, name, private (+4 more)
+
+### Community 218 - "Community 218"
+Cohesion: 0.18
+Nodes (12): contracts/package.json, dependencies, zod@^4.1.13, exports, license, name, private, scripts (+4 more)
+
+### Community 219 - "Storage"
+Cohesion: 0.17
+Nodes (12): coderunner-debug/package.json, activationEvents, description, displayName, engines, vscode, extensionKind, license (+4 more)
+
+### Community 220 - "Community 220"
+Cohesion: 0.17
+Nodes (12): AdvantageScope git submodule pinned to release tag, AS Lite GET /assets and /assets/<name>/<file> routes, AS Lite window.location.hostname NT4 auto-detection, AS Lite embedded via iframe, not bundled/proxied, Archive 001: Sim container architecture, Archive 002: AdvantageScope Lite hosted standalone, Archive 003: Minimal web shell, eclipse-temurin:17-jdk-jammy base image choice (+4 more)
+
 ### Community 221 - "Community 221"
-Cohesion: 0.22
-Nodes (9): catalog, catalogRoot, expectCatalogFile(), ids, manifestPath, repoRoot, root, subdirPath (+1 more)
+Cohesion: 0.24
+Nodes (9): IconRail(), IconRailButton(), IconRailButtonProps, IconRailProps, RailTab, Tooltip(), TooltipContent(), TooltipProvider() (+1 more)
 
 ### Community 222 - "Community 222"
 Cohesion: 0.2
@@ -1349,7 +1352,7 @@ Nodes (10): code:bash (git clone https://github.com/mathewdunne/CodeRunner coder
 
 ### Community 224 - "Card (3)"
 Cohesion: 0.18
-Nodes (10): Classroom Join Codes Implementation Plan, code:tsx (import { useCallback, useState } from "react";), code:bash (git add apps/web/src/admin), code:ts (/**), code:bash (bun run check:fix), File Structure, Global Constraints, Review Focus (+2 more)
+Nodes (11): code:ts (describe("guest session lifetime", () => {), code:ts (const user = session.user as {), code:bash (bun run check:fix && bun run typecheck), code:tsx (import { useCallback, useState } from "react";), code:bash (git add apps/web/src/admin), code:ts (/**), code:bash (bun run check:fix), File Structure (+3 more)
 
 ### Community 225 - "Community 225"
 Cohesion: 0.18
@@ -1365,99 +1368,95 @@ Nodes (10): 017 — Migrate code container to linuxserver/openvscode-server, Bin
 
 ### Community 228 - "Community 228"
 Cohesion: 0.18
-Nodes (11): 1. Allowlist the emails that may sign in, 2. Promote the first admin, Bootstrapping the first admin, Manual bootstrap and later changes, OAuth Credentials, Register a GitHub OAuth app, Register a Google OAuth client, Set up Auth0 (+3 more)
+Nodes (11): 1. Add the origin A record, 2. Verify the Caddyfile has the origin vhost, 3. Bootstrap the Cloudflare Pages project, 4. Set `BACKEND_ORIGIN` as a Pages secret, 5. Add the custom domain in Cloudflare, 6. Add GitHub Actions variables, code:bash (gcloud compute ssh coderunner --zone=us-central1-a --tunnel-), code:bash (bun run build:web) (+3 more)
 
 ### Community 229 - "Community 229"
 Cohesion: 0.18
-Nodes (10): Backup and Restore, Build, CLI Reference, Containerized ops: the `coderunner` CLI, Database, Docker Images and Containers, Docs Site, Quality and Tests (+2 more)
+Nodes (11): 1. Allowlist the emails that may sign in, 2. Promote the first admin, Bootstrapping the first admin, Manual bootstrap and later changes, OAuth Credentials, Register a GitHub OAuth app, Register a Google OAuth client, Set up Auth0 (+3 more)
 
 ### Community 230 - "Community 230"
 Cohesion: 0.18
 Nodes (11): scripts, build, clear, deploy, docusaurus, serve, start, swizzle (+3 more)
 
 ### Community 231 - "Community 231"
-Cohesion: 0.2
-Nodes (11): Docker labels as runtime source of truth, SQLite as cache, Archive 005: Java LSP MVP integration, Archive 006: Multi-tenancy spike findings, Archive 007: V1 sim container orchestration, Dual-mode runtime provider (port mode / network mode), Local WPILib-aware JDT LS image (frc-lsp:mvp), Loopback-only published NT4 ports, NT4 WS proxy demuxing by path (apps/router) (+3 more)
+Cohesion: 0.18
+Nodes (10): Canonical registry-qualified image names, Custom WebSocket sender (no @fastify/websocket), Decision 032: Canonical Image Naming, 042 — Collapsible workspace panes, Decision, Validation, Archive 004: Backend wiring for save and run, Decision Logs README index (+2 more)
 
 ### Community 232 - "Community 232"
 Cohesion: 0.2
-Nodes (11): container_leases table (V1 core schema), idx_container_leases_lsp_port_unique, idx_container_leases_sim_port_unique, container_leases.lsp_state column, container_leases.code_state column, V2 merged openvscode-server + sim image design, container_leases.vscode_container column, container_leases.vscode_port column (+3 more)
+Nodes (11): CODE_DISK_READ_LIMIT (--device-read-bps cap), CODE_MEMORY_LIMIT raised to 4096m, /config as named volume in demo mode, Decision 028: Demo mode for zero-config local tryout, Decision 033: Workspace Disk Read Limit, Decision 034: Demo mode portability on Docker Desktop, 2026-07-07 disk-thrash production incident, group_add default CODERUNNER_DOCKER_GID=0 (+3 more)
 
 ### Community 233 - "Community 233"
-Cohesion: 0.18
-Nodes (10): code:bash (git clone https://github.com/mathewdunne/CodeRunner coderunn), code:bash (CODERUNNER_DOCKER_GID=$(stat -c '%g' /var/run/docker.sock) C), code:bash (CODERUNNER_DEMO_MODE=1 docker compose up), code:powershell ($env:CODERUNNER_DEMO_MODE = "1"; docker compose up), code:bat (set "CODERUNNER_DEMO_MODE=1" && docker compose up), code:bash (docker compose down --remove-orphans), Deploy for a team, Prerequisites (+2 more)
+Cohesion: 0.2
+Nodes (11): Docker labels as runtime source of truth, SQLite as cache, Archive 005: Java LSP MVP integration, Archive 006: Multi-tenancy spike findings, Archive 007: V1 sim container orchestration, Dual-mode runtime provider (port mode / network mode), Local WPILib-aware JDT LS image (frc-lsp:mvp), Loopback-only published NT4 ports, NT4 WS proxy demuxing by path (apps/router) (+3 more)
 
 ### Community 234 - "Community 234"
+Cohesion: 0.31
+Nodes (3): GamepadSessions, halsimTarget(), resolveLease()
+
+### Community 235 - "Community 235"
 Cohesion: 0.22
 Nodes (8): chosen, jdk25Runtimes, mergeSettings(), migrated, runSync(), Settings, settings2026, temporaryRoots
 
-### Community 235 - "Community 235"
+### Community 236 - "Community 236"
 Cohesion: 0.2
 Nodes (9): code:ts (import { describe, expect, test } from "bun:test";), code:ts ({ path: "/admin/classrooms", expect: "deny" },), code:ts (import { rm } from "node:fs/promises";), code:ts (await deleteUserAndWorkspace(ctx, userId);), code:ts (import type { Database } from "bun:sqlite";), code:ts (export type AdminClassroomContext = {), code:ts (const classroomSweeper = new ClassroomSweeper({), code:bash (bun run check:fix && bun run typecheck) (+1 more)
 
-### Community 236 - "Community 236"
+### Community 237 - "Dropdown Menu (5)"
 Cohesion: 0.2
 Nodes (10): code:bash (setsid "$RUN_SIM_SCRIPT" \), code:bash (# Debug-run handshake files (see run-sim.sh and the coderunn), code:bash (case "$args" in), code:json ("test": "bun test apps/control packages scripts containers/c), code:bash (bun run check:fix), code:ts (async function createRunSimFixture(gradlewBody: string[]) {), code:bash (if [[ "$#" -lt 6 ]]; then), code:bash (gradle_task="simulateExternalJavaRelease") (+2 more)
 
-### Community 237 - "Dropdown Menu (5)"
+### Community 238 - "Community 238"
 Cohesion: 0.2
 Nodes (9): 037 — Workspace cache aliases, extension pins, and trust, 1. Share the primed Gradle distribution with WPILib projects, 2. Prevent gallery resolution from replacing pinned VSIXs, 3. Disable workspace trust in the hosted workbench, 4. Keep Gradle daemon limits out of editor build arguments, 5. Close the workspace-image build follow-ups, Browser-owned settings finding, code:text (permwrapper -> wrapper) (+1 more)
 
-### Community 238 - "Community 238"
+### Community 239 - "Dropdown Menu (7)"
 Cohesion: 0.2
 Nodes (9): 1. Why not Better Auth `testUtils`, 2. Auth-callback path tests are deferred, 3. Browser-heavy specs use `test.fixme`, not deletion, 4. HTTP-driven specs preferred over DOM-driven specs where possible, 5. Decisions on smaller details, Decision 021: Testing suite implementation — deviations from TESTING-PLAN.md, Files Touched, Future Work (Deferred) (+1 more)
 
-### Community 239 - "Dropdown Menu (7)"
+### Community 240 - "Dropdown Menu (8)"
 Cohesion: 0.2
 Nodes (9): Base image: `gitpod/openvscode-server:1.105.1`, Consequences, Context, Decision, Decision 012: V2 Code Image — Base Image and Extension Strategy, Direct launch base path handling, Extension cache seeding pattern, Extensions: download at build time (+1 more)
 
-### Community 240 - "Dropdown Menu (8)"
+### Community 241 - "Community 241"
 Cohesion: 0.2
 Nodes (9): 030 — Control-Plane Hardening Pass, Consequences, Context, Correctness fixes, Decision, Performance, Security, Status (+1 more)
 
-### Community 241 - "Community 241"
+### Community 242 - "Dropdown Menu (10)"
 Cohesion: 0.2
 Nodes (9): 004 - Backend wiring for save and run, Context, Custom WebSocket sender, no new dependency, Decisions, Host backend plus Docker CLI, Minimal endpoints and run protocol, One-command dev stack without Docker Compose, Replaceable sim process inside long-lived container (+1 more)
 
-### Community 242 - "Dropdown Menu (10)"
+### Community 243 - "Dropdown Menu (11)"
 Cohesion: 0.2
 Nodes (9): 007 - V1 sim container orchestration, code:text (frc-sim.managed=true), Context, Decisions, Docker labels are adopted back into SQLite, Lazy ensure, visible status, Loopback-only published ports, Runtime cache seed (+1 more)
 
-### Community 243 - "Dropdown Menu (11)"
+### Community 244 - "Dropdown Menu (12)"
 Cohesion: 0.2
 Nodes (9): 008 - V1 LSP container and Bun-native bridge, Browser LSP client extended for multi-file projects, Bun-native bridge instead of `vscode-ws-jsonrpc`, code:block1 (data/users/<workspaceId>/project    -> /workspace/project), `container_leases` lease state split, Context, Decisions, Generic `ContainerOrchestrator` (+1 more)
 
-### Community 244 - "Dropdown Menu (12)"
+### Community 245 - "Community 245"
 Cohesion: 0.22
 Nodes (10): env, env, DEPLOY_SA, GCP_PROJECT, GCP_ZONE, GH_TOKEN, TAG, VM_NAME (+2 more)
 
-### Community 245 - "Community 245"
+### Community 246 - "PathPlanner Integration Deploy Pipeline (2)"
 Cohesion: 0.2
 Nodes (9): Automated Verification, Comparison with V1, Decision, Decision 013: V2 Acceptance Pass, Host Capacity (10 students), Manual Verification, Measurements, Per-Container Resource Usage (+1 more)
 
-### Community 246 - "PathPlanner Integration Deploy Pipeline (2)"
-Cohesion: 0.2
-Nodes (8): docs/decisions/ decision logs, @docusaurus/preset-classic, @docusaurus/types, prism-react-renderer, config, @docusaurus/preset-classic@3.10.1, prism-react-renderer@^2.3.0, @docusaurus/types@3.10.1
-
 ### Community 247 - "Resizable (2)"
-Cohesion: 0.24
-Nodes (10): permissions, permissions, permissions, verify, contents, packages, needs, permissions (+2 more)
+Cohesion: 0.2
+Nodes (10): @docusaurus/module-type-aliases, @docusaurus/tsconfig, devDependencies, @docusaurus/module-type-aliases@3.10.1, @docusaurus/tsconfig@3.10.1, @docusaurus/types@3.10.1, @types/react@^19.0.0, typescript@~6.0.2 (+2 more)
 
 ### Community 248 - "Community 248"
-Cohesion: 0.22
-Nodes (10): CODE_DISK_READ_LIMIT (--device-read-bps cap), CODE_MEMORY_LIMIT raised to 4096m, /config as named volume in demo mode, Decision 028: Demo mode for zero-config local tryout, Decision 033: Workspace Disk Read Limit, Decision 034: Demo mode portability on Docker Desktop, 2026-07-07 disk-thrash production incident, group_add default CODERUNNER_DOCKER_GID=0 (+2 more)
+Cohesion: 0.2
+Nodes (10): needs, permissions, runs-on, strategy, arch, platform, runner, build-workspace (+2 more)
 
-### Community 249 - "Sonner"
-Cohesion: 0.24
-Nodes (10): run_jobs table (V1 core schema), sessions table (V1 core schema), users table (V1 core schema), workspaces table (V1 core schema), container_leases.halsim_port column, Better Auth migration: drop pre-OAuth auth model, container_leases_new table (Better Auth rebuild), run_jobs_new table (Better Auth rebuild) (+2 more)
+### Community 250 - "Community 250"
+Cohesion: 0.22
+Nodes (7): code:ts (import { describe, expect, test } from "bun:test";), code:ts (export type BunUpgradeServer = {), code:ts (/**), code:ts (import type {), code:ts (/** Stop a workspace's run and container and drop its live b), code:bash (bun run check:fix && bun run typecheck), Task 4: Join dispatcher — rate limit, demo gate, retiring the previous session, `/join` shell
 
 ### Community 251 - "Community 251"
 Cohesion: 0.22
 Nodes (8): code:ts (describe("guest workspace routes", () => {), code:ts ({ path: "/u/alice/api/leave", method: "POST", expect: "deny"), code:ts (/** Present for classroom guests (decision 043). */), code:ts (/** Stops a workspace's run and container; files are kept. *), code:ts (const classroom = findGuestClassroom(storage.db, auth.user.i), code:ts (// Classroom guests click "Leave" so the next student at the), code:bash (bun run check:fix && bun run typecheck), Task 6: Leave endpoint and guest info on the session response
-
-### Community 252 - "Community 252"
-Cohesion: 0.22
-Nodes (7): code:ts (import { describe, expect, test } from "bun:test";), code:ts (export type BunUpgradeServer = {), code:ts (/**), code:ts (import type {), code:ts (/** Stop a workspace's run and container and drop its live b), code:bash (bun run check:fix && bun run typecheck), Task 4: Join dispatcher — rate limit, demo gate, retiring the previous session, `/join` shell
 
 ### Community 253 - "Community 253"
 Cohesion: 0.22
@@ -1467,433 +1466,445 @@ Nodes (8): 038 — Java tooling compatibility, extension reconciliation, and rea
 Cohesion: 0.22
 Nodes (8): Alternatives considered, Auth, Cardinality discipline, Consequences, Context, Decision, Decision 023: Metrics and observability via Prometheus + Grafana Cloud, Status
 
-### Community 255 - "Community 255"
-Cohesion: 0.28
-Nodes (8): AllianceToggle(), AllianceToggleProps, Side, SIDE_ACTIVE, SIDE_EDGE, SIDE_STATION, sideOf(), AllianceStation
-
 ### Community 256 - "Community 256"
 Cohesion: 0.22
 Nodes (8): concurrency, cancel-in-progress, group, env, CONTROL_IMAGE, WORKSPACE_IMAGE, jobs, name
 
 ### Community 257 - "Community 257"
 Cohesion: 0.22
-Nodes (9): @docusaurus/module-type-aliases, @docusaurus/tsconfig, devDependencies, @docusaurus/module-type-aliases@3.10.1, @docusaurus/tsconfig@3.10.1, @types/react@^19.0.0, typescript@~6.0.2, @types/react (+1 more)
+Nodes (7): docs/decisions/ decision logs, @docusaurus/preset-classic, @docusaurus/types, prism-react-renderer, config, @docusaurus/preset-classic@3.10.1, prism-react-renderer@^2.3.0
 
 ### Community 258 - "Community 258"
-Cohesion: 0.22
-Nodes (9): needs, runs-on, strategy, arch, platform, runner, build-workspace, include (+1 more)
+Cohesion: 0.28
+Nodes (5): Decision 022 — skip Docker smoke / import tests, connectGamepad(), setGamepadAxes(), Commit 95f450d (auto chooser stale fix), Commit cb9fea6 (gamepad selection persistence + no-lease)
 
 ### Community 259 - "Community 259"
-Cohesion: 0.22
-Nodes (9): Eclipse JDT LS, Decision 010: Gradle Project Cache Isolation for Sim and LSP, --project-cache-dir $HOME/.gradle-project-sim, V1-10 three-user smoke test, Importing a Team Project doc, git clone --no-single-branch --depth 1, 200 MB size limit / 6 imports per hour rate limit, non-destructive Gradle headless override (strips GUI, enables WS server) (+1 more)
+Cohesion: 0.31
+Nodes (5): connectGamepad(), installGamepadShim(), setGamepadAxes(), consoleErrors, leaseErrors
 
 ### Community 260 - "Verify Ascope"
 Cohesion: 0.28
-Nodes (5): Decision 022 — skip Docker smoke / import tests, connectGamepad(), setGamepadAxes(), Commit 95f450d (auto chooser stale fix), Commit cb9fea6 (gamepad selection persistence + no-lease)
+Nodes (9): workspaces.current_module column, Two-source lesson catalog pattern (bundled + remote), First-login empty workspace (no template seed) design (Decision 029/D7), BundledCatalogSource (catalog.ts), createCatalogSource (catalog.ts), parseCatalogRepo (catalog.ts), RemoteCatalogSource (catalog.ts), Two-source lesson catalog (bundled vs remote) design (Decision 029) (+1 more)
 
 ### Community 261 - "Community 261"
 Cohesion: 0.22
 Nodes (9): default-deny route coverage test suite (Plan §A.7.6), deploy-files snapshot/write/delete test suite, GATED_PATHS list, PUBLIC_PATHS list, Default-deny auth coverage via explicit route manifest (no route table introspection), PathPlanner subtree writable, choreo subtree read-only design, safeRelativeAssetPath (asset path validation), Symlink and path-traversal defense for deploy-files write/delete (+1 more)
 
-### Community 263 - "Community 263"
+### Community 262 - "Community 262"
+Cohesion: 0.28
+Nodes (9): run_jobs table (V1 core schema), sessions table (V1 core schema), users table (V1 core schema), workspaces table (V1 core schema), Better Auth migration: drop pre-OAuth auth model, run_jobs_new table (Better Auth rebuild), workspaces_new table (Better Auth rebuild), workspaces.current_module_kind column (+1 more)
+
+### Community 264 - "Community 264"
 Cohesion: 0.25
-Nodes (6): cookie, firstBody, rows, runtime2, secondBody, states
+Nodes (7): 052 — Admin UI server updates; `:latest` is what the server runs, Alternatives considered, Decision, Flow, Security and limits, UI, Why
 
 ### Community 265 - "Community 265"
-Cohesion: 0.32
-Nodes (4): BridgeEntryBase, close(), disconnect(), ensureEntry()
-
-### Community 266 - "Robot / Robot.java"
-Cohesion: 0.36
-Nodes (6): containerAttachedToNetwork(), containerHasPublishedPorts(), isLoopbackHost(), publishedPortFor(), v2LabelsMatch(), PublishedPort
-
-### Community 267 - "cleanup-containers.ts / main()"
 Cohesion: 0.39
 Nodes (6): [command, email], db, getDb(), setRole(), UserRow, users
 
-### Community 268 - "release-workflow.test.ts / output"
+### Community 266 - "Robot / Robot.java"
 Cohesion: 0.25
 Nodes (7): CodeRunner, How to use CodeRunner, Lessons and team projects, Next steps, Self-hosted and modest to run, Video walkthrough, What students get
 
-### Community 269 - "Community 269"
+### Community 267 - "cleanup-containers.ts / main()"
 Cohesion: 0.25
 Nodes (7): Approaches, Builder's calls (made by Claude, correctable), Decided behaviour, Goals, Non-goals, Startup Gradle cache pruning — design, Why
 
-### Community 270 - "Community 270"
+### Community 268 - "release-workflow.test.ts / output"
 Cohesion: 0.25
 Nodes (8): code:tsx (import { render, screen, waitFor } from "@testing-library/re), code:tsx (interface UserMenuProps {), code:tsx (function formatEndsAt(iso: string): string {), code:tsx (<DropdownMenuItem), code:tsx (/** Forwarded to the user menu for classroom guests. */), code:tsx (const guest =), code:bash (bun run check:fix && bun run typecheck), Task 8: Guest user menu with Leave
 
-### Community 271 - "029 — Lessons & Modules / Consequences"
+### Community 269 - "Community 269"
 Cohesion: 0.25
 Nodes (7): code:ts (export type GradleCachePruneOptions = {), Global Constraints, Review Focus, Startup Gradle Cache Pruning Implementation Plan, Task 1: Config field `gradleCachePruneDays`, Task 2: Prune module, Task 3: Wire into boot, docs, decision log
 
-### Community 272 - "040 — SELinux container mounts / Consequences"
+### Community 270 - "Community 270"
 Cohesion: 0.25
 Nodes (7): 041 — Project Preview (Markdown + generated HTML reports), Alternatives rejected, Consequences, Context, Decision, Tested compatibility boundary, The blocking constraint we found first
 
-### Community 273 - "Rebuild Workspaces (2)"
+### Community 271 - "029 — Lessons & Modules / Consequences"
 Cohesion: 0.25
 Nodes (7): 052 — Admin UI server updates; `:latest` is what the server runs, Alternatives considered, Decision, Flow, Security and limits, UI, Why
 
-### Community 274 - "039 — PathPlanner integration / Consequences"
+### Community 272 - "040 — SELinux container mounts / Consequences"
 Cohesion: 0.25
 Nodes (7): Broad Docker smoke tier — not implemented, Consequences, Context, Decision, Decision 022: Skip Docker smoke tier and import/backup-restore E2E tests, Import and backup/restore tests — updated after lessons rework, Status
 
-### Community 275 - "Community 275"
+### Community 273 - "Rebuild Workspaces (2)"
 Cohesion: 0.25
 Nodes (7): 051 — Nested module folders in the project picker, code:json ({), Consequences, Context, Decision, Ordering, Validation
 
-### Community 276 - "useGamepad / listConnectedGamepads"
+### Community 274 - "039 — PathPlanner integration / Consequences"
 Cohesion: 0.25
 Nodes (7): 005 - Java LSP MVP integration, Context, Decisions, Local WPILib-aware JDT LS image, Package and Vite choices, Plain Monaco client with direct LSP requests, Verification
 
+### Community 275 - "Community 275"
+Cohesion: 0.25
+Nodes (7): Approaches, Builder's calls (made by Claude, correctable), Decided behaviour, Goals, Non-goals, Startup Gradle cache pruning — design, Why
+
 ### Community 277 - "Community 277"
 Cohesion: 0.25
-Nodes (7): 052 — Admin UI server updates; `:latest` is what the server runs, Alternatives considered, Decision, Flow, Security and limits, UI, Why
+Nodes (8): scripts, build, dev, preview, test, test:coverage, test:watch, typecheck
 
 ### Community 278 - "Community 278"
-Cohesion: 0.25
-Nodes (6): 044 — Auth0 SSO, Decision, Validation, 048 — Auth0 roles from RBAC permissions, Decision, Validation
+Cohesion: 0.29
+Nodes (8): GH_TOKEN, PRERELEASE, TAG, merge, env, needs, runs-on, env
 
 ### Community 279 - "Docusaurus site config / docs/ content directory"
 Cohesion: 0.25
-Nodes (7): code:json ({), Consequences, Context, Decision, Decision 026: Editor Default Theme, Status, Machine settings.json theme seeding
+Nodes (8): Decision 017: LinuxServer base migration, Decision 026: editor default theme, Decision 034: recursive chown retained, Decision 036: VSCodium reh-web migration, Decision 037: --disable-workspace-trust flag, openvscode-server (deprecated editor), VSCodium-web Editor Migration Plan, Workspace trust blocks redhat.java Standard Mode
 
 ### Community 280 - "Community 280"
 Cohesion: 0.25
-Nodes (7): Control Plane Bootstrap, configInput, demoFlag, log, port, server, enableDefaultMetrics()
+Nodes (6): cookie, firstBody, rows, runtime2, secondBody, states
 
 ### Community 281 - "Community 281"
 Cohesion: 0.25
-Nodes (8): demo mode test suite, DEMO_SLUG (auth/demo), DEMO_USER_ID (auth/demo), AdvantageScope (bundled, modified), CodeRunner (project), Demo Mode Quick Start, VSCodium (bundled), WPILib (bundled)
+Nodes (7): code:json ({), Consequences, Context, Decision, Decision 026: Editor Default Theme, Status, Machine settings.json theme seeding
 
 ### Community 282 - "Community 282"
-Cohesion: 0.29
-Nodes (6): consoleErrors, echoPromise, helloPromise, ws, ws1, ws2
+Cohesion: 0.25
+Nodes (6): 044 — Auth0 SSO, Decision, Validation, 048 — Auth0 roles from RBAC permissions, Decision, Validation
 
 ### Community 283 - "Community 283"
-Cohesion: 0.29
-Nodes (3): long, tagged, workspace
-
-### Community 284 - "Community 284"
-Cohesion: 0.29
-Nodes (7): code:markdown (# 043 — Classroom join codes), code:markdown (## Joining a classroom), code:markdown (## Running a classroom session), code:markdown (**Classroom join codes (post-V2):** admins start a short-liv), code:bash (bun run check:fix), code:bash (graphify update .), Task 11: Docs, decision log, and final verification
+Cohesion: 0.25
+Nodes (7): 041 — Project Preview (Markdown + generated HTML reports), Alternatives rejected, Consequences, Context, Decision, Tested compatibility boundary, The blocking constraint we found first
 
 ### Community 285 - "Community 285"
 Cohesion: 0.29
-Nodes (7): code:bash (IMAGE=ghcr.io/mathewdunne/coderunner-workspace:latest), code:bash (curl -s http://127.0.0.1:33999/u/smoke/vscode/ | grep -oE '/), code:bash (curl -s -i --max-time 5 \), code:bash (docker exec cr-smoke ls /config/extensions), code:bash (docker exec cr-smoke stat -c '%U:%G %n' /config/.gradle /con), code:bash (docker exec cr-smoke java -version), Task 3: Build the image and verify the editor serves under the base path
+Nodes (7): code:markdown (# 043 — Classroom join codes), code:markdown (## Joining a classroom), code:markdown (## Running a classroom session), code:markdown (**Classroom join codes (post-V2):** admins start a short-liv), code:bash (bun run check:fix), code:bash (graphify update .), Task 11: Docs, decision log, and final verification
 
 ### Community 286 - "Community 286"
 Cohesion: 0.29
-Nodes (6): code:ts (test("startRun sends the mode only when one is given; restar), code:ts (test("Start calls onStart with exactly 'run' (not the click ), code:tsx (import { Bug, ChevronDown, Hammer, Play, RotateCcw, Square }), code:tsx (<div className="flex min-h-0 flex-1 items-stretch">), code:bash (bun run check:fix), Task 4: Web — split Start button with Debug and Build
+Nodes (7): code:bash (IMAGE=ghcr.io/mathewdunne/coderunner-workspace:latest), code:bash (curl -s http://127.0.0.1:33999/u/smoke/vscode/ | grep -oE '/), code:bash (curl -s -i --max-time 5 \), code:bash (docker exec cr-smoke ls /config/extensions), code:bash (docker exec cr-smoke stat -c '%U:%G %n' /config/.gradle /con), code:bash (docker exec cr-smoke java -version), Task 3: Build the image and verify the editor serves under the base path
 
 ### Community 287 - "046 — Recycle workspace contai / Consequences"
 Cohesion: 0.29
-Nodes (6): Bundled third-party software, CodeRunner, Lesson content, Licenses, Modifications, What this means for you
+Nodes (6): code:ts (test("startRun sends the mode only when one is given; restar), code:ts (test("Start calls onStart with exactly 'run' (not the click ), code:tsx (import { Bug, ChevronDown, Hammer, Play, RotateCcw, Square }), code:tsx (<div className="flex min-h-0 flex-1 items-stretch">), code:bash (bun run check:fix), Task 4: Web — split Start button with Debug and Build
 
 ### Community 288 - "Robot Starter / README.md"
 Cohesion: 0.29
-Nodes (6): Bundled catalog (default, zero-config), How Lessons Work, Remote catalog (your own lessons repo), The two bundled demo modules, Two catalog sources, one menu, What happens when a student loads a lesson
+Nodes (6): Bundled third-party software, CodeRunner, Lesson content, Licenses, Modifications, What this means for you
 
 ### Community 289 - "Community 289"
 Cohesion: 0.29
-Nodes (6): 028 — Demo mode for zero-config local tryout, Affected code, Constraints, Context, Decision, Why synthetic over real sessions
+Nodes (7): containers/control/Dockerfile, Troubleshooting Guide, OAuth login failure troubleshooting, PathPlanner 503 troubleshooting, Port range exhausted troubleshooting, SQLITE_READONLY data dir ownership fix, Why first build/run is slow
 
 ### Community 290 - "Community 290"
 Cohesion: 0.29
-Nodes (6): 016 — Imported project simulation compatibility, Context, Decisions, Gradle init script for headless simulation override, Upgrade libstdc++6 via Ubuntu toolchain PPA, Verification
+Nodes (6): Bundled catalog (default, zero-config), How Lessons Work, Remote catalog (your own lessons repo), The two bundled demo modules, Two catalog sources, one menu, What happens when a student loads a lesson
 
 ### Community 291 - "Community 291"
 Cohesion: 0.29
-Nodes (6): 043 — Classroom join codes, Alternatives rejected, code:caddy ({), Constraints, Context, Decision
+Nodes (6): 028 — Demo mode for zero-config local tryout, Affected code, Constraints, Context, Decision, Why synthetic over real sessions
 
 ### Community 292 - "Community 292"
 Cohesion: 0.29
-Nodes (6): 032 — Canonical Image Naming, code:block1 (${CODERUNNER_IMAGE_NS:-ghcr.io/mathewdunne}/coderunner-contr), Consequences, Context, Decision, Status
+Nodes (6): 016 — Imported project simulation compatibility, Context, Decisions, Gradle init script for headless simulation override, Upgrade libstdc++6 via Ubuntu toolchain PPA, Verification
 
 ### Community 293 - "Archive 004: Backend wiring fo / Custom WebSocket sender (no @f"
 Cohesion: 0.29
-Nodes (6): 033 — Workspace Disk Read Limit, Alternatives considered, Consequences, Context, Decision, Status
+Nodes (6): 043 — Classroom join codes, Alternatives rejected, code:caddy ({), Constraints, Context, Decision
 
 ### Community 294 - "fetch-dist main() / fetchPathPlannerDist()"
-Cohesion: 0.48
-Nodes (5): documentShell(), escapeHtml(), md, renderMarkdownDocument(), renderPreviewErrorDocument()
+Cohesion: 0.29
+Nodes (6): 032 — Canonical Image Naming, code:block1 (${CODERUNNER_IMAGE_NS:-ghcr.io/mathewdunne}/coderunner-contr), Consequences, Context, Decision, Status
 
 ### Community 295 - "Community 295"
 Cohesion: 0.29
-Nodes (7): dependencies, fflate@^0.8.3, react@^19.2.1, react-dom@^19.2.1, react, react-dom, fflate
-
-### Community 296 - "Community 296"
-Cohesion: 0.29
-Nodes (7): tag, on, workflow_dispatch, description, required, type, inputs
-
-### Community 297 - "Community 297"
-Cohesion: 0.52
-Nodes (7): steps, steps, steps, id, name, run, uses
+Nodes (6): 033 — Workspace Disk Read Limit, Alternatives considered, Consequences, Context, Decision, Status
 
 ### Community 298 - "Community 298"
 Cohesion: 0.29
-Nodes (6): runcmd, write_files, content, owner, path, permissions
+Nodes (7): dependencies, fflate@^0.8.3, react@^19.2.1, react-dom@^19.2.1, react, react-dom, fflate
 
 ### Community 299 - "Community 299"
 Cohesion: 0.29
-Nodes (6): Builder's calls (made by Claude, correctable), Decided behaviour, Goals, Non-goals, Startup Gradle cache pruning — design, Why
+Nodes (5): @tailwindcss/vite@^4.2.1, proxyOpts, @tailwindcss/vite, ref_vite, ref_vitejs_plugin_react
 
 ### Community 300 - "Community 300"
 Cohesion: 0.29
-Nodes (7): validate, prerelease, tag, tag_sha, outputs, permissions, runs-on
+Nodes (6): runcmd, write_files, content, owner, path, permissions
 
 ### Community 301 - "Community 301"
 Cohesion: 0.29
-Nodes (6): 041 — Project Preview (Markdown + generated HTML reports), Alternatives rejected, Context, Decision, Tested compatibility boundary, The blocking constraint we found first
+Nodes (7): tag, on, workflow_dispatch, description, required, type, inputs
 
 ### Community 302 - "Community 302"
+Cohesion: 0.52
+Nodes (7): steps, steps, steps, id, name, run, uses
+
+### Community 303 - "Community 303"
 Cohesion: 0.29
-Nodes (6): 051 — Nested module folders in the project picker, Consequences, Context, Decision, Ordering, Validation
+Nodes (7): validate, prerelease, tag, tag_sha, outputs, permissions, runs-on
 
 ### Community 304 - "globalSetup() / global-setup.ts"
 Cohesion: 0.29
-Nodes (7): Decision 016: Project Import Strategy, Decision 021: Testing Suite Implementation, Decision 022: Skip Docker Smoke and Import Tests, Docker smoke tier (skipped, broad), git clone via docker exec inside container, Project import strategy (clone-in-container, strip .git, backup), Testing suite implementation deviations
+Nodes (6): consoleErrors, echoPromise, helloPromise, ws, ws1, ws2
 
 ### Community 305 - "Community 305"
-Cohesion: 0.33
-Nodes (7): PathPlanner Pane Overview Screenshot, Sign-In Page Screenshot, Switch Project Dialog Screenshot, Team Import Progress Screenshot, Using CodeRunner - Ready State Screenshot, Using CodeRunner - Start State Screenshot, Workspace Shell Three-Pane Layout Screenshot
+Cohesion: 0.29
+Nodes (6): 051 — Nested module folders in the project picker, Consequences, Context, Decision, Ordering, Validation
 
 ### Community 306 - "Community 306"
-Cohesion: 0.4
-Nodes (4): { result }, { unmount }, VALID_STATUS, useContainerStatus()
+Cohesion: 0.29
+Nodes (7): demo mode test suite, DEMO_SLUG (auth/demo), AdvantageScope (bundled, modified), CodeRunner (project), Demo Mode Quick Start, VSCodium (bundled), WPILib (bundled)
 
 ### Community 307 - "vite.config.ts / proxyOpts"
-Cohesion: 0.33
-Nodes (6): code:tsx (import { render, screen, waitFor } from "@testing-library/re), code:tsx (import { type FormEvent, useState } from "react";), code:tsx ({), code:tsx ({/* Classroom guests */}), code:bash (bun run check:fix && bun run typecheck), Task 7: `/join` page and login link
+Cohesion: 0.29
+Nodes (7): Decision 016: Project Import Strategy, Decision 021: Testing Suite Implementation, Decision 022: Skip Docker Smoke and Import Tests, Docker smoke tier (skipped, broad), git clone via docker exec inside container, Project import strategy (clone-in-container, strip .git, backup), Testing suite implementation deviations
 
 ### Community 308 - "Community 308"
 Cohesion: 0.33
-Nodes (6): code:bash (git checkout -b classroom-join-codes), code:ts (import { describe, expect, test } from "bun:test";), code:sql (-- Classroom join codes (decision 043). Guest users point at), code:ts (/**), code:bash (bun run check:fix && bun run typecheck), Task 1: Classroom core module and migration
+Nodes (7): PathPlanner Pane Overview Screenshot, Sign-In Page Screenshot, Switch Project Dialog Screenshot, Team Import Progress Screenshot, Using CodeRunner - Ready State Screenshot, Using CodeRunner - Start State Screenshot, Workspace Shell Three-Pane Layout Screenshot
 
 ### Community 309 - "Constants.java / Constants"
-Cohesion: 0.33
-Nodes (6): code:bash (docker exec cr-smoke sh -c 'cat /config/data/User/settings.j), code:bash (| (if $mode == "project" then . else ."security.workspace.tr), code:bash (bun run docker:build:workspace), code:bash (git add containers/code/root/etc/s6-overlay/s6-rc.d/init-frc), code:bash (docker rm -f cr-smoke), Task 4: Verify Java reaches Standard Mode; fix workspace trust only if it does not
+Cohesion: 0.4
+Nodes (4): { result }, { unmount }, VALID_STATUS, useContainerStatus()
 
 ### Community 310 - "CodeRunner Debug / README.md"
 Cohesion: 0.33
-Nodes (6): code:bash (git add <the test file>), code:bash (bun run docs:build && grep -rl "vscodium-web-migration" webs), code:bash (git add docs/decisions/036-vscodium-web-migration.md docs/de), File Structure, Task 5: Full regression gate, Task 7: Record decision log 036
+Nodes (5): clientIp(), 043 — Classroom join codes, Alternatives rejected, Constraints, Context
 
 ### Community 311 - "Community 311"
-Cohesion: 0.33
-Nodes (5): Background — verified findings, Follow-up disposition (closed 2026-08-26), Global Constraints, Out of scope, VSCodium-web Editor Migration Implementation Plan
+Cohesion: 0.6
+Nodes (4): dryRun, main(), _repoRoot, run()
 
 ### Community 312 - "Community 312"
 Cohesion: 0.33
-Nodes (6): code:ts (describe("sim run command request", () => {), code:ts (export const simRunModeSchema = z.enum(["run", "debug", "bui), code:ts (export const simRunCommandRequestSchema = z.object({), code:ts (export type SimRunMode = z.infer<typeof simRunModeSchema>;), code:bash (bun run check:fix), Task 1: Contract — run modes
+Nodes (6): code:tsx (import { render, screen, waitFor } from "@testing-library/re), code:tsx (import { type FormEvent, useState } from "react";), code:tsx ({), code:tsx ({/* Classroom guests */}), code:bash (bun run check:fix && bun run typecheck), Task 7: `/join` page and login link
 
 ### Community 313 - "Community 313"
 Cohesion: 0.33
-Nodes (6): code:markdown (The WPILib extension can start or debug a simulation, but yo), code:markdown (### Debugging and building), code:markdown (# 045 — Sim debugging and run modes), code:markdown (**Sim debugging (post-V2):** Start is a split button with **), code:bash (bun run check:fix), Task 8: Docs and decision log
+Nodes (6): code:bash (git checkout -b classroom-join-codes), code:ts (import { describe, expect, test } from "bun:test";), code:sql (-- Classroom join codes (decision 043). Guest users point at), code:ts (/**), code:bash (bun run check:fix && bun run typecheck), Task 1: Classroom core module and migration
 
 ### Community 314 - "Community 314"
 Cohesion: 0.33
-Nodes (5): 020 - Workspace runtime provider boundary, Consequences, Context, Decision, Status
+Nodes (5): Background — verified findings, Follow-up disposition (closed 2026-08-26), Global Constraints, Out of scope, VSCodium-web Editor Migration Implementation Plan
 
 ### Community 315 - "Community 315"
 Cohesion: 0.33
-Nodes (5): 024 — Bound Per-Workspace Container Memory, Consequences, Context, Decision, Status
+Nodes (6): code:bash (git add <the test file>), code:bash (bun run docs:build && grep -rl "vscodium-web-migration" webs), code:bash (git add docs/decisions/036-vscodium-web-migration.md docs/de), File Structure, Task 5: Full regression gate, Task 7: Record decision log 036
 
 ### Community 316 - "Community 316"
 Cohesion: 0.33
-Nodes (5): 035 — Multi-Arch Images and CI/Release/Deploy Workflow Split, Consequences, Context, Decision, Status
+Nodes (6): code:bash (docker exec cr-smoke sh -c 'cat /config/data/User/settings.j), code:bash (| (if $mode == "project" then . else ."security.workspace.tr), code:bash (bun run docker:build:workspace), code:bash (git add containers/code/root/etc/s6-overlay/s6-rc.d/init-frc), code:bash (docker rm -f cr-smoke), Task 4: Verify Java reaches Standard Mode; fix workspace trust only if it does not
 
 ### Community 317 - "Community 317"
 Cohesion: 0.33
-Nodes (5): 034 — Demo mode portability on Docker Desktop, Consequences, Context, Decision, What was deliberately not done
+Nodes (6): code:markdown (The WPILib extension can start or debug a simulation, but yo), code:markdown (### Debugging and building), code:markdown (# 045 — Sim debugging and run modes), code:markdown (**Sim debugging (post-V2):** Start is a split button with **), code:bash (bun run check:fix), Task 8: Docs and decision log
 
 ### Community 318 - "Community 318"
 Cohesion: 0.33
-Nodes (5): 047 — Cut proxied polling: push sim status over the run socket, Consequences, Context, Decision, Rejected
+Nodes (6): code:ts (describe("sim run command request", () => {), code:ts (export const simRunModeSchema = z.enum(["run", "debug", "bui), code:ts (export const simRunCommandRequestSchema = z.object({), code:ts (export type SimRunMode = z.infer<typeof simRunModeSchema>;), code:bash (bun run check:fix), Task 1: Contract — run modes
 
 ### Community 319 - "Cloudflare Pages catch-all fun / onRequest (Cloudflare Pages Fu"
 Cohesion: 0.33
-Nodes (5): 025 — Detach the Simulation JVM from Gradle, Consequences, Context, Decision, Status
+Nodes (5): 020 - Workspace runtime provider boundary, Consequences, Context, Decision, Status
 
 ### Community 320 - "Community 320"
 Cohesion: 0.33
-Nodes (6): if, needs, permissions, runs-on, deploy-cloudflare, contents
+Nodes (5): 024 — Bound Per-Workspace Container Memory, Consequences, Context, Decision, Status
 
 ### Community 321 - "Community 321"
 Cohesion: 0.33
-Nodes (6): preflight, tag, packages, outputs, permissions, runs-on
+Nodes (5): 035 — Multi-Arch Images and CI/Release/Deploy Workflow Split, Consequences, Context, Decision, Status
 
 ### Community 322 - "Community 322"
 Cohesion: 0.33
-Nodes (6): control/tsconfig.json, compilerOptions, tsBuildInfoFile, extends, include, ../../tsconfig.base.json
+Nodes (5): 034 — Demo mode portability on Docker Desktop, Consequences, Context, Decision, What was deliberately not done
 
 ### Community 323 - "Decision 032: Canonical Image  / Archived V1 and MVP Decision L"
 Cohesion: 0.33
-Nodes (6): coderunner-debug/tsconfig.json, compilerOptions, lib, extends, include, ../../../tsconfig.base.json
+Nodes (5): 047 — Cut proxied polling: push sim status over the run socket, Consequences, Context, Decision, Rejected
 
 ### Community 324 - "Community 324"
 Cohesion: 0.33
-Nodes (6): contracts/tsconfig.json, compilerOptions, tsBuildInfoFile, extends, include, ../../tsconfig.base.json
+Nodes (5): 025 — Detach the Simulation JVM from Gradle, Consequences, Context, Decision, Status
 
 ### Community 325 - "Community 325"
-Cohesion: 0.33
-Nodes (6): scripts/tsconfig.json, compilerOptions, tsBuildInfoFile, extends, include, ../tsconfig.base.json
+Cohesion: 0.53
+Nodes (5): AutoPanel(), EmptyState(), preferredChooser(), TileHeader(), AutoChooser
 
 ### Community 326 - "Community 326"
 Cohesion: 0.33
-Nodes (5): Global Constraints, Review Focus, Startup Gradle Cache Pruning Implementation Plan, Task 2: Prune module, Task 3: Wire into boot, docs, decision log
+Nodes (6): control/tsconfig.json, compilerOptions, tsBuildInfoFile, extends, include, ../../tsconfig.base.json
 
 ### Community 327 - "Community 327"
 Cohesion: 0.33
-Nodes (6): listWorkspaceDiskLimitDevices (containers/block-devices), codeDiskReadLimit validation against Docker byte-rate format, loadControlConfig (config.ts), parseBoolean fallback-to-default semantics for env vars, Physical disk vs virtual device filtering for --device-read-bps, ControlConfig (config.ts)
+Nodes (6): coderunner-debug/tsconfig.json, compilerOptions, lib, extends, include, ../../../tsconfig.base.json
 
 ### Community 328 - "Community 328"
-Cohesion: 0.4
-Nodes (5): code:bash (# Seed Gradle cache on first run.), code:bash (# Fix ownership for /config and /workspace (linuxserver conv), code:bash (# Fix ownership of what this script created as root. The bas), code:bash (git add containers/code/root/etc/s6-overlay/s6-rc.d/init-frc), Task 2: Scope `init-frc-setup`'s ownership pass to what it actually creates
+Cohesion: 0.33
+Nodes (6): contracts/tsconfig.json, compilerOptions, tsBuildInfoFile, extends, include, ../../tsconfig.base.json
 
 ### Community 329 - "Community 329"
-Cohesion: 0.4
-Nodes (4): Consequences, Context, Decision, Decision 014 — Better Auth Integration
+Cohesion: 0.33
+Nodes (6): scripts/tsconfig.json, compilerOptions, tsBuildInfoFile, extends, include, ../tsconfig.base.json
 
 ### Community 330 - "Community 330"
-Cohesion: 0.4
-Nodes (4): 029 — Lessons & Modules, Consequences, Context, Implementation decisions
+Cohesion: 0.33
+Nodes (6): if, needs, permissions, runs-on, deploy-cloudflare, contents
 
 ### Community 331 - "Community 331"
-Cohesion: 0.4
-Nodes (4): 049 — Prune idle workspace Gradle caches at startup, Context, Decision, Not done
+Cohesion: 0.33
+Nodes (6): preflight, tag, packages, outputs, permissions, runs-on
 
 ### Community 332 - "Community 332"
 Cohesion: 0.4
-Nodes (4): 040 — SELinux container mounts, Consequences, Context, Decision
+Nodes (6): Decision 039: PathPlanner integration, Deploy-files API (/u/:slug/api/deploy-files/...), pathplanner-dist.tar.gz packaging, PathPlanner (upstream), PathPlanner topbar tab (iframe beside AdvantageScope), pathplanner-web fork (mathewdunne/pathplanner-web)
 
 ### Community 333 - "Community 333"
-Cohesion: 0.4
-Nodes (4): 050 — Repo-sourced lesson modules, Consequences, Context, Decision
+Cohesion: 0.33
+Nodes (6): listWorkspaceDiskLimitDevices (containers/block-devices), codeDiskReadLimit validation against Docker byte-rate format, loadControlConfig (config.ts), parseBoolean fallback-to-default semantics for env vars, Physical disk vs virtual device filtering for --device-read-bps, ControlConfig (config.ts)
 
 ### Community 334 - "Community 334"
 Cohesion: 0.4
-Nodes (4): 039 — PathPlanner integration, Consequences, Context, Decision
+Nodes (5): code:bash (# Seed Gradle cache on first run.), code:bash (# Fix ownership for /config and /workspace (linuxserver conv), code:bash (# Fix ownership of what this script created as root. The bas), code:bash (git add containers/code/root/etc/s6-overlay/s6-rc.d/init-frc), Task 2: Scope `init-frc-setup`'s ownership pass to what it actually creates
 
 ### Community 335 - "Community 335"
 Cohesion: 0.4
-Nodes (4): 010 - Gradle project cache isolation for sim and LSP, Context, Decisions, Implications
+Nodes (4): 055: Workspace commands run as the editor's user, Consequences, Context, Decision
 
 ### Community 336 - "Community 336"
 Cohesion: 0.4
-Nodes (4): Checking that it works, Robot Starter, Running it, Where the code lives
+Nodes (4): Consequences, Context, Decision, Decision 014 — Better Auth Integration
 
 ### Community 337 - "SlugTakenError"
 Cohesion: 0.4
-Nodes (5): needs, permissions, runs-on, deploy, id-token
+Nodes (4): 029 — Lessons & Modules, Consequences, Context, Implementation decisions
 
 ### Community 338 - "DemoBanner"
 Cohesion: 0.4
-Nodes (5): web/tsconfig.json, compilerOptions, paths, files, references
+Nodes (4): 049 — Prune idle workspace Gradle caches at startup, Context, Decision, Not done
 
 ### Community 339 - "Community 339"
 Cohesion: 0.4
-Nodes (4): HALSIMWS_HOST, HALSIMWS_PORT, start-sim.sh script, SIM_PROJECT_ROOT
+Nodes (4): 040 — SELinux container mounts, Consequences, Context, Decision
 
 ### Community 340 - "buttonVariants"
 Cohesion: 0.4
-Nodes (3): docs/ content directory, ref_docusaurus_plugin_content_docs, sidebars
+Nodes (4): 050 — Repo-sourced lesson modules, Consequences, Context, Decision
+
+### Community 341 - "Card (4)"
+Cohesion: 0.4
+Nodes (4): 039 — PathPlanner integration, Consequences, Context, Decision
 
 ### Community 342 - "Community 342"
 Cohesion: 0.4
-Nodes (4): 049 — Prune idle workspace Gradle caches at startup, Context, Decision, Not done
+Nodes (4): 010 - Gradle project cache isolation for sim and LSP, Context, Decisions, Implications
 
 ### Community 343 - "Community 343"
 Cohesion: 0.4
-Nodes (4): 040 — SELinux container mounts, Consequences, Context, Decision
+Nodes (4): Checking that it works, Robot Starter, Running it, Where the code lives
 
 ### Community 344 - "Community 344"
 Cohesion: 0.4
-Nodes (4): 047 — Cut proxied polling: push sim status over the run socket, Consequences, Context, Rejected
+Nodes (5): web/tsconfig.json, compilerOptions, paths, files, references
 
 ### Community 345 - "CardAction"
 Cohesion: 0.4
-Nodes (5): ascope-dist filesystem-only stage reused across arch, containers/control/Dockerfile multi-stage build, Decision 035: Multi-Arch Images and CI/Release/Deploy Workflow Split, Multi-arch build via native runners + digest merge, ci.yml / release.yml / deploy.yml split
+Nodes (4): HALSIMWS_HOST, HALSIMWS_PORT, start-sim.sh script, SIM_PROJECT_ROOT
 
 ### Community 346 - "CardContent"
 Cohesion: 0.4
-Nodes (5): Decision 038: PathPlanner integration, Deploy-files contracts (zod schemas), deployFilePathSchema path traversal safety design, PathPlanner Integration Implementation Plan, pathplanner-web coderunner-web-design spec
+Nodes (5): needs, permissions, runs-on, deploy, id-token
 
-### Community 348 - "Community 348"
-Cohesion: 0.5
-Nodes (4): code:ts (describe("guest session lifetime", () => {), code:ts (const user = session.user as {), code:bash (bun run check:fix && bun run typecheck), Task 3: Guest sessions end with their classroom
+### Community 347 - "CardFooter"
+Cohesion: 0.4
+Nodes (3): docs/ content directory, ref_docusaurus_plugin_content_docs, sidebars
 
 ### Community 349 - "Community 349"
-Cohesion: 0.5
-Nodes (3): 042 — Collapsible workspace panes, Decision, Validation
+Cohesion: 0.4
+Nodes (4): classroom, guests, leave, switchProject
 
 ### Community 350 - "Community 350"
-Cohesion: 0.5
-Nodes (3): Active (V2 and post-V2), Archive, Decision Logs
+Cohesion: 0.4
+Nodes (4): 047 — Cut proxied polling: push sim status over the run socket, Consequences, Context, Rejected
 
 ### Community 351 - "Community 351"
-Cohesion: 0.5
-Nodes (3): 045 — Sim debugging and run modes, Consequences, Decision
+Cohesion: 0.4
+Nodes (5): ascope-dist filesystem-only stage reused across arch, containers/control/Dockerfile multi-stage build, Decision 035: Multi-Arch Images and CI/Release/Deploy Workflow Split, Multi-arch build via native runners + digest merge, ci.yml / release.yml / deploy.yml split
 
 ### Community 352 - "Community 352"
-Cohesion: 0.5
-Nodes (3): 044 — Auth0 SSO, Decision, Validation
+Cohesion: 0.4
+Nodes (4): 049 — Prune idle workspace Gradle caches at startup, Context, Decision, Not done
 
 ### Community 353 - "Community 353"
-Cohesion: 0.5
-Nodes (3): 053 — better-auth 1.7 and the Auth0 role write, Decision, Validation
+Cohesion: 0.4
+Nodes (4): 050 — Repo-sourced lesson modules, Consequences, Context, Decision
 
 ### Community 354 - "Community 354"
-Cohesion: 0.5
-Nodes (3): 046 — Recycle workspace containers on an older image, Consequences, Decision
+Cohesion: 0.4
+Nodes (4): 040 — SELinux container mounts, Consequences, Context, Decision
 
 ### Community 355 - "Community 355"
 Cohesion: 0.5
-Nodes (3): 048 — Auth0 roles from RBAC permissions, Decision, Validation
+Nodes (3): Classroom Join Codes Implementation Plan, Global Constraints, Review Focus
 
 ### Community 356 - "DropdownMenu"
 Cohesion: 0.5
-Nodes (3): Hello, World, Running it, Try stuff
+Nodes (3): 042 — Collapsible workspace panes, Decision, Validation
 
 ### Community 357 - "DropdownMenuTrigger"
 Cohesion: 0.5
-Nodes (3): Classroom Join Codes Implementation Plan, Global Constraints, Review Focus
+Nodes (3): Active (V2 and post-V2), Archive, Decision Logs
 
 ### Community 358 - "Community 358"
-Cohesion: 0.83
-Nodes (3): gradlew script, die(), warn()
-
-### Community 359 - "Community 359"
-Cohesion: 0.5
-Nodes (3): extends, include, ./tsconfig.base.json
-
-### Community 360 - "Community 360"
 Cohesion: 0.5
 Nodes (3): 045 — Sim debugging and run modes, Consequences, Decision
 
+### Community 359 - "Community 359"
+Cohesion: 0.5
+Nodes (3): 044 — Auth0 SSO, Decision, Validation
+
+### Community 360 - "Community 360"
+Cohesion: 0.5
+Nodes (3): 053 — better-auth 1.7 and the Auth0 role write, Decision, Validation
+
 ### Community 361 - "Community 361"
-Cohesion: 0.67
-Nodes (4): GamepadSessions test suite, GamepadSessions (gamepad.ts), Gamepad release/close safety-disables joystick and driver station, HalSimBridgeUnavailableError (halsim.ts)
+Cohesion: 0.5
+Nodes (3): 046 — Recycle workspace containers on an older image, Consequences, Decision
 
 ### Community 362 - "Community 362"
 Cohesion: 0.5
-Nodes (4): Backup/restore flow removal, Bundled vs remote lesson catalog, Decision 029: Lessons and Modules (referenced), Lessons-Design.md (D1-D13)
+Nodes (3): 048 — Auth0 roles from RBAC permissions, Decision, Validation
 
 ### Community 363 - "Community 363"
 Cohesion: 0.5
-Nodes (4): robot-starter Robot.java template class, robot-starter catalog lesson module, robot-starter Constants.java template class, robot-starter RobotContainer.java template class
+Nodes (3): Hello, World, Running it, Try stuff
 
 ### Community 364 - "Community 364"
+Cohesion: 0.83
+Nodes (3): gradlew script, die(), warn()
+
+### Community 365 - "Community 365"
+Cohesion: 0.5
+Nodes (3): extends, include, ./tsconfig.base.json
+
+### Community 366 - "Community 366"
+Cohesion: 0.5
+Nodes (4): release, needs, runs-on, steps
+
+### Community 367 - "Community 367"
+Cohesion: 0.5
+Nodes (4): Backup/restore flow removal, Bundled vs remote lesson catalog, Decision 029: Lessons and Modules (referenced), Lessons-Design.md (D1-D13)
+
+### Community 368 - "Community 368"
+Cohesion: 0.5
+Nodes (4): robot-starter Robot.java template class, robot-starter catalog lesson module, robot-starter Constants.java template class, robot-starter RobotContainer.java template class
+
+### Community 369 - "Community 369"
 Cohesion: 0.5
 Nodes (4): Demo mode landing screenshot: CodeRunner IDE with demo-mode banner, Driver Station workbench screenshot: sim controls, mode, console output, Lesson catalog / Switch project modal screenshot, Lesson README opened screenshot: editor + AdvantageScope + README preview
 
-### Community 367 - "Community 367"
-Cohesion: 0.67
-Nodes (3): DEPLOY_FILES_WRITE_ROOT constant, deny-list rationale for PathPlanner deploy file paths, deployFilePathSchema
-
-### Community 369 - "Community 369"
+### Community 374 - "Community 374"
 Cohesion: 0.67
 Nodes (3): browserslist, development, production
+
+### Community 375 - "Community 375"
+Cohesion: 0.67
+Nodes (3): selfInspect, Port mode vs network mode container orchestration, Container self-inspection auto-detection
 
 ## Ambiguous Edges - Review These
 - `rebuildWorkspaces()` → `Grafana ops dashboard screenshot: host VM, workspaces, runs, control-plane panels`  [AMBIGUOUS]
@@ -1914,9 +1925,9 @@ Nodes (3): browserslist, development, production
   docs/decisions/README.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **3143 isolated node(s):** `workspace`, `frame`, `victimWorkspace`, `attackerWorkspace`, `console` (+3138 more)
+- **3149 isolated node(s):** `workspace`, `frame`, `victimWorkspace`, `attackerWorkspace`, `console` (+3144 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **45 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **56 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

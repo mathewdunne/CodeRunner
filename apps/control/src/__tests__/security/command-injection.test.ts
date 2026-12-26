@@ -109,12 +109,12 @@ describe("S9 — ImportManager passes argv as arrays to the runtime", () => {
 				send: () => {},
 			});
 
-			// The clone target path uses /workspace/<.import-{timestamp}>/source
+			// The clone target path uses /tmp/<.import-{timestamp}>/source
 			const cloneCall = mock.execCalls.find(
 				(c) => c.command[0] === "git" && c.command[1] === "clone",
 			);
 			const targetArg = cloneCall?.command[cloneCall?.command.length - 1];
-			expect(targetArg).toMatch(/^\/workspace\/\.import-[\d-T:.Z-]+\/source$/);
+			expect(targetArg).toMatch(/^\/tmp\/\.import-[\d-T:.Z-]+\/source$/);
 			// No traversal markers
 			expect(targetArg).not.toMatch(/\.\.|;|`|\$/);
 		});

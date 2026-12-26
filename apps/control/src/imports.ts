@@ -246,7 +246,7 @@ export class ImportManager {
 		const { workspace, send, cloneUrl } = ctx;
 		const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
 		const stagingName = `.import-${timestamp}`;
-		const projectRoot = `/workspace/${stagingName}/source`;
+		const projectRoot = `/tmp/${stagingName}/source`;
 
 		// 1. Ensure container is running
 		send({
@@ -346,7 +346,7 @@ export class ImportManager {
 					stage: "cloning",
 					detail: `Fetching lesson "${moduleId}"…`,
 				});
-				const sourceDir = `/workspace/${stagingName}/source`;
+				const sourceDir = `/tmp/${stagingName}/source`;
 				await this.cloneOrThrow(
 					workspace.id,
 					["git", "clone", "--depth", "1", "--", repo, sourceDir],
@@ -360,7 +360,7 @@ export class ImportManager {
 					stage: "cloning",
 					detail: `Fetching lesson "${moduleId}"…`,
 				});
-				const sourceDir = `/workspace/${stagingName}/source`;
+				const sourceDir = `/tmp/${stagingName}/source`;
 				await this.cloneOrThrow(
 					workspace.id,
 					[
@@ -446,11 +446,6 @@ export class ImportManager {
 					"/workspace/project/.git",
 				]);
 			}
-			await this.runtimeExec(workspace.id, [
-				"bash",
-				"-c",
-				"lsiown -R abc:abc /workspace/project",
-			]);
 			// Clear the editor workspace cache so redhat.java rebuilds its project model.
 			await this.runtimeExec(workspace.id, [
 				"rm",
@@ -535,27 +530,30 @@ export class ImportManager {
 		});
 
 		// Remove existing contents inside /workspace/project (not the mount point).
-		await this.runtimeExec(workspaceId, [
-			"bash",
-			"-c",
+		await this.replaceFilesOrThrow(
+			workspaceId,
 			"find /workspace/project -mindepth 1 -delete",
-		]);
+		);
 
 		// Copy the new project contents into the existing mount point.
-		await this.runtimeExec(workspaceId, [
-			"bash",
-			"-c",
+		await this.replaceFilesOrThrow(
+			workspaceId,
 			`cp -a ${projectRoot}/. /workspace/project/`,
-		]);
-
-		// Ensure the abc user owns all files.
-		await this.runtimeExec(workspaceId, [
-			"bash",
-			"-c",
-			"lsiown -R abc:abc /workspace/project",
-		]);
+		);
 
 		send({ type: "log", line: "Project files replaced." });
+	}
+
+	private async replaceFilesOrThrow(
+		workspaceId: WorkspaceId,
+		script: string,
+	): Promise<void> {
+		const result = await this.runtimeExec(workspaceId, ["bash", "-c", script]);
+		if (result.exitCode !== 0) {
+			const detail =
+				result.stderr.trim().split("\n")[0] || `exit ${result.exitCode}`;
+			throw new ImportError(`Could not replace the project files: ${detail}`);
+		}
 	}
 
 	private async cleanupStaging(
@@ -565,7 +563,7 @@ export class ImportManager {
 		await this.runtimeExec(workspaceId, [
 			"rm",
 			"-rf",
-			`/workspace/${stagingName}`,
+			`/tmp/${stagingName}`,
 		]).catch(() => {});
 	}
 

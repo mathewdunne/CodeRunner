@@ -387,6 +387,46 @@ describe("ImportManager — bundled catalog load", () => {
 		});
 	});
 
+	test.each([
+		["deleting the old project", "-delete"],
+		["copying the new project", "cp -a"],
+	])("a load fails when %s fails", async (_step, fragment) => {
+		await withApp(async (app) => {
+			await login(app, "alice");
+			const workspace = app.storage.db
+				.query("SELECT * FROM workspaces WHERE slug = ?")
+				.get("alice") as WorkspaceRow;
+			const mock = new MockWorkspaceRuntimeProvider([
+				runningRuntime(workspace.id),
+			]);
+			mock.injectExecFailure(
+				workspace.id,
+				(command) => (command[2] ?? "").includes(fragment),
+				{ exitCode: 1, stdout: "", stderr: "Permission denied" },
+			);
+			const messages: ImportServerMessage[] = [];
+			await new ImportManager(app.storage, mock).run({
+				source: "catalog",
+				workspace,
+				userId: workspace.user_id,
+				moduleId: "robot-starter",
+				subdir: "modules/robot-starter",
+				repo: null,
+				preserveGit: false,
+				kind: "robot",
+				remote: null,
+				send: (m) => messages.push(m),
+			});
+
+			const done = messages.find((m) => m.type === "done");
+			expect(done).toMatchObject({ type: "done", success: false });
+			expect(JSON.stringify(done)).toContain("Permission denied");
+			expect(
+				app.storage.findWorkspaceById(workspace.id)?.current_module,
+			).toBeNull();
+		});
+	});
+
 	test("catalog load is not rate-limited (students switch lessons freely)", async () => {
 		await withApp(async (app) => {
 			await login(app, "alice");

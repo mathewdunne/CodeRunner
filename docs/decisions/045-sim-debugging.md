@@ -43,7 +43,8 @@ event.
 was designed and then dropped after review. The sim runs as root
 (`docker exec` without `--user`) while VSCodium runs as `abc`, so it needed a
 root-side relay, which could race with Restart and kill the new run. Students
-stop the sim with CodeRunner's Stop.
+stop the sim with CodeRunner's Stop. (The sim has since moved to `abc`, see
+[055](./055-exec-as-editor-user.md); the toolbar behaviour is unchanged.)
 
 **Windowless hosts don't claim.** A reloaded or removed editor iframe never
 disconnects cleanly, so its extension host keeps running for codium-server's

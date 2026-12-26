@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type Page, test } from "@playwright/test";
+import { codeExecArgs } from "../../../apps/control/src/containers/metadata";
 import {
 	enableBlockedReason,
 	HalSimBridge,
@@ -312,17 +313,7 @@ async function waitForWpilibEditorBuild(name: string): Promise<string> {
 
 /** The command the control plane uses for Run. */
 function runArgs(name: string): string[] {
-	return [
-		"exec",
-		"--user",
-		"abc",
-		"--env",
-		"HOME=/config",
-		name,
-		"bash",
-		"-lc",
-		dockerRunScript("run"),
-	];
+	return codeExecArgs(name, ["bash", "-lc", dockerRunScript("run")]);
 }
 
 /**
@@ -531,7 +522,25 @@ test.describe("real workspace Java tooling", () => {
 			expect(classVersion.stdout).toContain("major version: 69");
 
 			await expectRobotRuns(robotWorkspace);
-			console.log("[java-smoke] robot ran and stopped");
+			console.log("[java-smoke] robot ran and stopped; building in a terminal");
+
+			// A Run must leave nothing behind that the editor's user can't replace.
+			const notOwned = await docker([
+				"exec",
+				robotWorkspace.name,
+				"bash",
+				"-c",
+				"find /workspace/project /config ! -user abc -print",
+			]);
+			expect(notOwned.stdout).toBe("");
+			await docker(
+				codeExecArgs(robotWorkspace.name, [
+					"bash",
+					"-lc",
+					"cd /workspace/project && ./gradlew build --offline --console=plain",
+				]),
+				{ timeoutMs: 180_000 },
+			);
 
 			// counter++ runs every loop, so Debug has to stop there.
 			await goToText(page, "counter++;");

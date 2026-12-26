@@ -74,7 +74,7 @@ describe("S5/S11 — clone/copy target paths are built from generated staging na
 				(c) => c.command[0] === "git" && c.command[1] === "clone",
 			);
 			const targetArg = cloneCall?.command[cloneCall.command.length - 1];
-			expect(targetArg).toMatch(/^\/workspace\/\.import-[\d-T:.Z-]+\/source$/);
+			expect(targetArg).toMatch(/^\/tmp\/\.import-[\d-T:.Z-]+\/source$/);
 			expect(targetArg).not.toMatch(/\.\.|;|`|\$/);
 		});
 	});

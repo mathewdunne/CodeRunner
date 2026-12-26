@@ -705,6 +705,40 @@ describe("code container orchestration", () => {
 	});
 });
 
+describe("commands in a workspace container", () => {
+	test("run as the editor's user, so they never leave root-owned files", async () => {
+		const fakeDocker = createFakeDocker();
+
+		await withApp(
+			async (app) => {
+				const response = await login(app, "alice");
+				await app.fetch(
+					new Request("http://localhost/u/alice/api/containers/status", {
+						headers: { cookie: cookieFrom(response) },
+					}),
+				);
+				const { id } = workspaceBySlug(app, "alice");
+				const name = codeContainerName(id);
+				const asEditorUser = ["exec", "--user", "abc", name];
+
+				await app.containers.exec(id, ["true"]);
+				await app.containers.stopWorkspaceSim(id);
+				expect(fakeDocker.calls.filter((call) => call[0] === "exec")).toEqual([
+					[...asEditorUser, "true"],
+					[...asEditorUser, "/usr/local/bin/stop-sim.sh"],
+				]);
+
+				// execStream always spawns the CLI; `echo` prints its arguments back.
+				const run = app.containers.execStream(id, ["true"]);
+				expect((await new Response(run.stdout).text()).trim()).toBe(
+					[...asEditorUser, "true"].join(" "),
+				);
+			},
+			{ dockerRunner: fakeDocker.runner, dockerPath: "echo" },
+		);
+	});
+});
+
 describe("managedContainerStats", () => {
 	test("batches docker inspect into a single call and maps fields per container", async () => {
 		const fakeDocker = createFakeDocker();

@@ -9,6 +9,7 @@ import {
 } from "./docker-client";
 import {
 	codeContainerName,
+	codeExecArgs,
 	codeVolumeName,
 	containerRuntimeState,
 } from "./metadata";
@@ -54,7 +55,7 @@ export async function stopWorkspaceSim(
 
 	const result = await runDocker(
 		dockerRunner,
-		["exec", name, "/usr/local/bin/stop-sim.sh"],
+		codeExecArgs(name, ["/usr/local/bin/stop-sim.sh"]),
 		true,
 	);
 	return result.exitCode === 0;

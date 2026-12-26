@@ -36,6 +36,7 @@ import {
 } from "./lifecycle";
 import {
 	codeContainerName,
+	codeExecArgs,
 	codeVolumeName,
 	configMountType,
 	containerAttachedToNetwork,
@@ -238,11 +239,11 @@ export class LocalDockerRuntimeProvider implements WorkspaceRuntimeProvider {
 		if (!this.customDockerRunner) {
 			return runDockerCli(
 				this.storage.config.dockerPath,
-				["exec", name, ...command],
+				codeExecArgs(name, command),
 				options,
 			);
 		}
-		const run = this.runDocker(["exec", name, ...command], true);
+		const run = this.runDocker(codeExecArgs(name, command), true);
 		if (!options.timeoutMs) {
 			return run;
 		}
@@ -274,7 +275,7 @@ export class LocalDockerRuntimeProvider implements WorkspaceRuntimeProvider {
 	): WorkspaceRuntimeCommand {
 		const name = codeContainerName(workspaceId);
 		const subprocess = Bun.spawn(
-			[this.storage.config.dockerPath, "exec", name, ...command],
+			[this.storage.config.dockerPath, ...codeExecArgs(name, command)],
 			{
 				stdout: "pipe",
 				stderr: "pipe",

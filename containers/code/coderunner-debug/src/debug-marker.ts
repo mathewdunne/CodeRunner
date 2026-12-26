@@ -69,7 +69,7 @@ export async function resolvesWithin(
 	}
 }
 
-/** The sim runs as root and the editor as abc, so EPERM still means alive. */
+/** EPERM means the process exists but belongs to another user. */
 export function isProcessAlive(pid: number): boolean {
 	try {
 		process.kill(pid, 0);

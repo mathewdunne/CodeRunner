@@ -108,6 +108,9 @@ fixes were rejected:
   frequent idle-stop restarts are why this has never surfaced. Guarding it would
   convert a masked problem into a live one.
 
+**Update (2026-12-26):** the exec path now runs as `abc`; see
+[055](./055-exec-as-editor-user.md). The chown is unchanged.
+
 Both would be unblocked by making the exec path run as `abc`. Until then the
 chown stays, and the demo-mode volume makes it cheap enough not to matter. Note
 the hidden coupling: raising `IDLE_STOP_MINUTES` substantially, or making that

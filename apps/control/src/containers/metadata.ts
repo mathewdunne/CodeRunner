@@ -11,6 +11,15 @@ export function codeContainerName(workspaceId: WorkspaceId): string {
 	return `${CODE_NAME_PREFIX}${workspaceId.replace(/^ws_/, "")}`;
 }
 
+/**
+ * `docker exec` arguments for running a command as `abc`, the user the editor
+ * and its terminal run as. Exec's default is root, whose files they could not
+ * overwrite.
+ */
+export function codeExecArgs(name: string, command: string[]): string[] {
+	return ["exec", "--user", "abc", name, ...command];
+}
+
 /** Named volume backing `/config` in demo mode. */
 export function codeVolumeName(workspaceId: WorkspaceId): string {
 	return `${codeContainerName(workspaceId)}-config`;
