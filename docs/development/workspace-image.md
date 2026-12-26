@@ -105,7 +105,8 @@ The smoke starts fresh `hello-world` and `robot-starter` containers. It waits
 for JDT LS and Gradle import, launches **Run Main** through F5, verifies terminal
 output and the registered Java Debug command list, invokes **WPILib: Build
 Robot Code**, checks Java 25 classfile output, and then runs, drives, and debugs the starter
-through the supported `start-sim.sh` → `run-sim.sh` headless simulation path. It rejects
+through the supported `start-sim.sh` → `run-sim.sh` headless simulation path. After the first run it also builds in the terminal, which
+fails if Run left files the editor's user cannot replace. It rejects
 Spotless/JDK failures and every `No delegateCommandHandler` occurrence.
 
 For broader editor acceptance, also check:

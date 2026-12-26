@@ -149,6 +149,9 @@ Each student's container:
   control plane derives it by `stat()`ing the bind-mounted data directory
   (or an explicit `FRC_CONTAINER_USER` override) and refuses to start if that
   resolves to root — see [decision 031](https://github.com/mathewdunne/CodeRunner/blob/main/docs/decisions/031-containerized-control-plane.md).
+- Runs student code as that same user. The editor, its terminal, Run and lesson
+  loading all use it; only container startup and its
+  service supervisor run as root.
 - Has a hard memory cap enforced by Docker's cgroup limit (default `4096m`,
   set by `CODE_MEMORY_LIMIT`). A runaway robot program cannot exhaust host
   memory. Disk reads are likewise throttled per device (default `64mb`, set

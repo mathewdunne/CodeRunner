@@ -4,7 +4,7 @@ Record active architecture decisions here.
 
 ## Active (V2 and post-V2)
 
-011–042 are the current decision logs (see files in this directory). The latest:
+011–055 are the current decision logs (see files in this directory). The latest:
 
 - [`032-canonical-image-naming.md`](032-canonical-image-naming.md) — one canonical name per image, derived from `CODERUNNER_IMAGE_NS` + `CODERUNNER_TAG`.
 - [`033-workspace-disk-read-limit.md`](033-workspace-disk-read-limit.md) — workspace containers get a per-device `--device-read-bps` cap (`CODE_DISK_READ_LIMIT`) so one memory-thrashing container cannot saturate host disk throughput and freeze the VM; `CODE_MEMORY_LIMIT` default raised to `4096m`.
@@ -24,6 +24,8 @@ Record active architecture decisions here.
 - [`049-startup-gradle-cache-prune.md`](049-startup-gradle-cache-prune.md) — at each start the control plane deletes the Gradle caches of workspaces idle longer than `GRADLE_CACHE_PRUNE_DAYS` (default 14), so the data disk tracks recently active students.
 - [`050-repo-sourced-lesson-modules.md`](050-repo-sourced-lesson-modules.md) — a catalog module may point at its own public GitHub repo (`repo`) instead of a catalog `subdir`, with opt-in `preserveGit` to keep the lesson's `.git` for fork/commit workflows.
 - [`051-module-folders.md`](051-module-folders.md) — catalog `modules` arrays may contain recursive folder entries (`folder` + `order` + optional `description` + `modules`), rendered as multi-level collapsible sections; `order` positions modules and folders on one sibling scale while the arrays define hierarchy.
+- [`054-wpilib-2027.md`](054-wpilib-2027.md) — WPILib 2027 replaces 2026 with no year conditionals; covers the Ubuntu 26.04 image, op modes, AdvantageScope, and the checklist for the bump to stable.
+- [`055-exec-as-editor-user.md`](055-exec-as-editor-user.md) — Run, Stop, lesson loads and imports run as `abc`, the editor's user, instead of root.
 
 ## Archive
 

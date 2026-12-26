@@ -102,7 +102,8 @@ asserts that JDT logs enumerate `vscode.java.resolveMainMethod` without any
 the real Gradle import, checks code completion, invokes **WPILib: Build Robot
 Code**, rejects Spotless/JDK failures, and checks Java 25 classfiles. Next it
 runs the robot through `start-sim.sh` → `run-sim.sh`, enables an op mode over
-the real HALSim bridge, and hits a breakpoint in a Debug run. It also covers the
+the real HALSim bridge, builds again in the terminal, and hits a breakpoint in a
+Debug run. It also covers the
 Vendor Dependencies webview, a home folder from an older image, and the error
 for a WPILib 2026 project.
 
