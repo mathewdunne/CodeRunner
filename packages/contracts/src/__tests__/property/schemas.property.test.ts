@@ -73,13 +73,13 @@ describe("gamepadStateSchema", () => {
 		).toBe(false);
 	});
 
-	test("P10 rejects POV outside {-1..360}", () => {
+	test("P10 rejects POV outside {0..15}", () => {
 		expect(
-			gamepadStateSchema.safeParse({ axes: [], buttons: [], povs: [-2] })
+			gamepadStateSchema.safeParse({ axes: [], buttons: [], povs: [-1] })
 				.success,
 		).toBe(false);
 		expect(
-			gamepadStateSchema.safeParse({ axes: [], buttons: [], povs: [400] })
+			gamepadStateSchema.safeParse({ axes: [], buttons: [], povs: [90] })
 				.success,
 		).toBe(false);
 	});
@@ -92,7 +92,7 @@ describe("gamepadStateSchema", () => {
 						maxLength: 8,
 					}),
 					buttons: fc.array(fc.boolean(), { maxLength: 32 }),
-					povs: fc.array(fc.integer({ min: -1, max: 360 }), { maxLength: 2 }),
+					povs: fc.array(fc.integer({ min: 0, max: 15 }), { maxLength: 2 }),
 				}),
 				(state) => {
 					const first = gamepadStateSchema.parse(state);

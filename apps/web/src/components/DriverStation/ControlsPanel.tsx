@@ -55,7 +55,7 @@ const BINDING_GROUPS: KeyboardBindingGroup[] = [
 	"Sticks",
 	"Shoulders",
 	"Buttons",
-	"POV",
+	"D-pad",
 ];
 
 function TileHeader({

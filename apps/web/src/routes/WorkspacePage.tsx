@@ -21,9 +21,11 @@ import { useScopeHandshake } from "@/hooks/useScopeHandshake";
 import { useSession } from "@/hooks/useSession";
 import { useSimulationState } from "@/hooks/useSimulationState";
 import { isWorkspaceSlug } from "@/lib/contracts";
-import { gamepadFrameToWpilib } from "@/lib/gamepad-mapping";
 import {
+	gamepadFrameToWpilib,
 	gamepadStateToVisualizerFrame,
+} from "@/lib/gamepad-mapping";
+import {
 	KEYBOARD_GAMEPAD_ID,
 	KEYBOARD_GAMEPAD_LABEL,
 	keyboardCodesToWpilib,

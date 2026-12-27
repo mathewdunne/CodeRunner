@@ -114,7 +114,7 @@ describe("HalSimBridge", () => {
 		).toBe("blue1");
 	});
 
-	test('falls back to blue when HALSim reports station "unknown"', () => {
+	test('tells a robot with an "unknown" station it is blue', () => {
 		const sockets: FakeWebSocket[] = [];
 		const workspaceId = "ws_0123456789abcdef0123456789abcdef";
 		const bridge = new HalSimBridge({
@@ -139,6 +139,10 @@ describe("HalSimBridge", () => {
 			type: "DriverStation",
 			device: "",
 			data: { ">station": "unknown" },
+		});
+		expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({
+			type: "DriverStation",
+			data: { ">station": "blue1", ">new_data": true },
 		});
 		expect(bridge.getSnapshot(workspaceId).driverStation.alliance).toBe(
 			"blue1",
@@ -232,7 +236,7 @@ describe("HalSimBridge", () => {
 				false,
 				false,
 			],
-			povs: [90],
+			povs: [1],
 		});
 
 		expect(socket.sent).toHaveLength(2);
@@ -246,7 +250,7 @@ describe("HalSimBridge", () => {
 			device: "0",
 			data: {
 				">axes": [0.5, -1, 0, 0, 0, 0],
-				">povs": [90],
+				">povs": [1],
 			},
 		});
 		expect((joystick.data as { ">buttons": boolean[] })[">buttons"][0]).toBe(
@@ -292,7 +296,7 @@ describe("HalSimBridge", () => {
 			type: "Joystick",
 			data: {
 				">axes": [0, 0, 0, 0, 0, 0],
-				">povs": [-1],
+				">povs": [],
 			},
 		});
 		const zeroButtons = messages[0]?.data[">buttons"] as boolean[];

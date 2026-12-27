@@ -9,6 +9,8 @@ import {
 	HalSimBridge,
 } from "../../../apps/control/src/halsim";
 import { dockerRunScript } from "../../../apps/control/src/runs";
+import { gamepadFrameToWpilib } from "../../../apps/web/src/lib/gamepad-mapping";
+import { keyboardCodesToWpilib } from "../../../apps/web/src/lib/keyboard-mapping";
 
 const repoRoot = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
 const dockerPath = process.env.FRC_DOCKER_PATH ?? "docker";
@@ -61,13 +63,14 @@ async function waitFor<T>(
 	read: () => Promise<T>,
 	accept: (value: T) => boolean,
 	timeoutMs = 120_000,
+	intervalMs = 500,
 ): Promise<T> {
 	const deadline = Date.now() + timeoutMs;
 	let lastValue: T;
 	do {
 		lastValue = await read();
 		if (accept(lastValue)) return lastValue;
-		await Bun.sleep(500);
+		await Bun.sleep(intervalMs);
 	} while (Date.now() < deadline);
 	throw new Error(
 		`Timed out waiting for ${label}; last value: ${String(lastValue)}`,
@@ -391,6 +394,177 @@ async function expectRobotRuns(workspace: WorkspaceContainer) {
 	expect(await Promise.race([run.exited, Bun.sleep(15_000)])).toBeDefined();
 }
 
+/** Replaces the starter's Main: prints the alliance and every control in use. */
+const CONTROLS_ROBOT = `package first;
+
+import java.util.StringJoiner;
+import org.wpilib.driverstation.Gamepad;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.framework.TimedRobot;
+
+public final class Main {
+  public static void main(String... args) {
+    RobotBase.startRobot(Controls::new);
+  }
+
+  public static class Controls extends TimedRobot {
+    private final Gamepad pad = new Gamepad(0);
+    private String last = "";
+
+    @Override
+    public void robotPeriodic() {
+      var used = new StringJoiner(" ", "CONTROLS " + MatchState.getAlliance() + " [", "]");
+      axis(used, "leftX", pad.getLeftX());
+      axis(used, "leftY", pad.getLeftY());
+      axis(used, "rightX", pad.getRightX());
+      axis(used, "rightY", pad.getRightY());
+      axis(used, "leftTrigger", pad.getLeftTrigger());
+      axis(used, "rightTrigger", pad.getRightTrigger());
+      button(used, "a", pad.getFaceDownButton());
+      button(used, "b", pad.getFaceRightButton());
+      button(used, "x", pad.getFaceLeftButton());
+      button(used, "y", pad.getFaceUpButton());
+      button(used, "back", pad.getBackButton());
+      button(used, "guide", pad.getGuideButton());
+      button(used, "start", pad.getStartButton());
+      button(used, "leftStick", pad.getLeftStickButton());
+      button(used, "rightStick", pad.getRightStickButton());
+      button(used, "leftBumper", pad.getLeftBumperButton());
+      button(used, "rightBumper", pad.getRightBumperButton());
+      button(used, "dpadUp", pad.getDpadUpButton());
+      button(used, "dpadDown", pad.getDpadDownButton());
+      button(used, "dpadLeft", pad.getDpadLeftButton());
+      button(used, "dpadRight", pad.getDpadRightButton());
+      if (!used.toString().equals(last)) {
+        last = used.toString();
+        System.out.println(last);
+      }
+    }
+
+    private static void axis(StringJoiner used, String name, double value) {
+      if (value != 0) used.add(name + (value > 0 ? "+" : "-"));
+    }
+
+    private static void button(StringJoiner used, String name, boolean pressed) {
+      if (pressed) used.add(name);
+    }
+  }
+}
+`;
+
+/** What the robot should see, the key that does it, and the browser's input. */
+const CONTROLS: [
+	expected: string,
+	key: string | null,
+	browser: { axis?: [number, number]; button?: number },
+][] = [
+	["leftX-", "KeyA", { axis: [0, -1] }],
+	["leftX+", "KeyD", { axis: [0, 1] }],
+	["leftY-", "KeyW", { axis: [1, -1] }],
+	["leftY+", "KeyS", { axis: [1, 1] }],
+	["rightX-", "ArrowLeft", { axis: [2, -1] }],
+	["rightX+", "ArrowRight", { axis: [2, 1] }],
+	["rightY-", "ArrowUp", { axis: [3, -1] }],
+	["rightY+", "ArrowDown", { axis: [3, 1] }],
+	["leftTrigger+", "KeyQ", { button: 6 }],
+	["rightTrigger+", "KeyO", { button: 7 }],
+	["a", "KeyK", { button: 0 }],
+	["b", "KeyL", { button: 1 }],
+	["x", "KeyJ", { button: 2 }],
+	["y", "KeyI", { button: 3 }],
+	["back", "KeyR", { button: 8 }],
+	["guide", null, { button: 16 }],
+	["start", "KeyY", { button: 9 }],
+	["leftStick", "KeyF", { button: 10 }],
+	["rightStick", "KeyH", { button: 11 }],
+	["leftBumper", "KeyE", { button: 4 }],
+	["rightBumper", "KeyU", { button: 5 }],
+	["dpadUp", "KeyZ", { button: 12 }],
+	["dpadDown", "KeyX", { button: 13 }],
+	["dpadLeft", "KeyC", { button: 14 }],
+	["dpadRight", "KeyV", { button: 15 }],
+];
+
+/** Presses every control, one at a time, and checks what robot code reads. */
+async function expectControlsReachRobot(workspace: WorkspaceContainer) {
+	await writeFile(
+		join(workspace.root, "project/src/main/java/first/Main.java"),
+		CONTROLS_ROBOT,
+	);
+	const port = (
+		await docker(["port", workspace.name, "3300/tcp"])
+	).stdout.trim();
+	const url = `ws://${port}/wpilibws`;
+	const id = "ws_0123456789abcdef0123456789abcdef" as const;
+	const bridge = new HalSimBridge();
+	const run = Bun.spawn([dockerPath, ...runArgs(workspace.name)], {
+		stdout: "pipe",
+		stderr: "ignore",
+	});
+	let streamed = "";
+	void (async () => {
+		const decoder = new TextDecoder();
+		for await (const chunk of run.stdout) streamed += decoder.decode(chunk);
+	})();
+	const seen = () => streamed.match(/CONTROLS .*/g)?.at(-1) ?? "";
+	try {
+		await waitFor(
+			"controls robot startup",
+			async () => streamed,
+			(log) => log.includes("Robot program startup complete"),
+			180_000,
+		);
+		bridge.ensureConnected(id, url);
+		const idle = "CONTROLS Optional[BLUE] []";
+		await waitFor(
+			"the robot to be told its alliance",
+			async () => seen(),
+			(line) => line === idle,
+			15_000,
+		);
+
+		for (const [expected, key, browser] of CONTROLS) {
+			const axes = [0, 0, 0, 0];
+			if (browser.axis) axes[browser.axis[0]] = browser.axis[1];
+			const frame = {
+				axes,
+				buttons: Array.from({ length: 17 }, (_, i) => ({
+					pressed: i === browser.button,
+					value: i === browser.button ? 1 : 0,
+				})),
+			};
+			const inputs = [
+				["gamepad", gamepadFrameToWpilib(frame)],
+				...(key ? [["keyboard", keyboardCodesToWpilib([key])] as const] : []),
+			] as const;
+			for (const [source, state] of inputs) {
+				bridge.applyJoystickState(id, url, 0, state);
+				await waitFor(
+					`${source} ${expected}`,
+					async () => seen(),
+					(line) => line === `CONTROLS Optional[BLUE] [${expected}]`,
+					5_000,
+					25,
+				);
+				bridge.releaseJoystick(id, url, 0);
+				await waitFor(
+					`${source} ${expected} released`,
+					async () => seen(),
+					(line) => line === idle,
+					5_000,
+					25,
+				);
+			}
+		}
+	} finally {
+		bridge.close();
+		await docker(codeExecArgs(workspace.name, ["/usr/local/bin/stop-sim.sh"]), {
+			allowFailure: true,
+		});
+	}
+}
+
 test.describe("real workspace Java tooling", () => {
 	test.describe.configure({ mode: "serial" });
 
@@ -611,6 +785,9 @@ test.describe("real workspace Java tooling", () => {
 					{ timeout: 60_000 },
 				)
 				.toMatch(/AdvantageKit/);
+
+			console.log("[java-smoke] pressing every control on a real robot");
+			await expectControlsReachRobot(robotWorkspace);
 
 			console.log("[java-smoke] running a WPILib 2026 project");
 			await writeFile(

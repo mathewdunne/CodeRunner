@@ -1,25 +1,13 @@
-import type { GamepadFrame } from "@/hooks/useGamepad";
 import type { GamepadState } from "@/lib/contracts";
+import { type WpilibButton, wpilibGamepadState } from "./wpilib-gamepad";
 
 export const KEYBOARD_GAMEPAD_ID = "keyboard-standard-xbox";
 export const KEYBOARD_GAMEPAD_LABEL = "Keyboard";
 
-export const NEUTRAL_GAMEPAD_STATE: GamepadState = {
-	axes: [0, 0, 0, 0, 0, 0],
-	buttons: [
-		false,
-		false,
-		false,
-		false,
-		false,
-		false,
-		false,
-		false,
-		false,
-		false,
-	],
-	povs: [-1],
-};
+export const NEUTRAL_GAMEPAD_STATE: GamepadState = wpilibGamepadState(
+	() => 0,
+	() => false,
+);
 
 export const KEYBOARD_BINDINGS = [
 	{ code: "KeyW", key: "W", action: "Left stick up", group: "Sticks" },
@@ -62,10 +50,10 @@ export const KEYBOARD_BINDINGS = [
 	{ code: "KeyY", key: "Y", action: "Start button", group: "Buttons" },
 	{ code: "KeyF", key: "F", action: "Left stick click", group: "Buttons" },
 	{ code: "KeyH", key: "H", action: "Right stick click", group: "Buttons" },
-	{ code: "KeyZ", key: "Z", action: "POV up", group: "POV" },
-	{ code: "KeyX", key: "X", action: "POV down", group: "POV" },
-	{ code: "KeyC", key: "C", action: "POV left", group: "POV" },
-	{ code: "KeyV", key: "V", action: "POV right", group: "POV" },
+	{ code: "KeyZ", key: "Z", action: "D-pad up", group: "D-pad" },
+	{ code: "KeyX", key: "X", action: "D-pad down", group: "D-pad" },
+	{ code: "KeyC", key: "C", action: "D-pad left", group: "D-pad" },
+	{ code: "KeyV", key: "V", action: "D-pad right", group: "D-pad" },
 ] as const;
 
 export type KeyboardBindingGroup = (typeof KEYBOARD_BINDINGS)[number]["group"];
@@ -89,142 +77,40 @@ function digitalAxis(
 	return negative ? -1 : 1;
 }
 
-function dpadToPov(
-	up: boolean,
-	down: boolean,
-	left: boolean,
-	right: boolean,
-): number {
-	if (up && right) return 45;
-	if (right && down) return 135;
-	if (down && left) return 225;
-	if (left && up) return 315;
-	if (up) return 0;
-	if (right) return 90;
-	if (down) return 180;
-	if (left) return 270;
-	return -1;
-}
-
-function povToButtons(pov: number): [boolean, boolean, boolean, boolean] {
-	switch (pov) {
-		case 0:
-			return [true, false, false, false];
-		case 45:
-			return [true, false, false, true];
-		case 90:
-			return [false, false, false, true];
-		case 135:
-			return [false, true, false, true];
-		case 180:
-			return [false, true, false, false];
-		case 225:
-			return [false, true, true, false];
-		case 270:
-			return [false, false, true, false];
-		case 315:
-			return [true, false, true, false];
-		default:
-			return [false, false, false, false];
-	}
-}
-
 export function isMappedKeyboardCode(code: string): boolean {
 	return MAPPED_CODES.has(code);
 }
 
+/** Guide has no key. */
+const BUTTON_CODES: Partial<Record<WpilibButton, string>> = {
+	a: "KeyK",
+	b: "KeyL",
+	x: "KeyJ",
+	y: "KeyI",
+	back: "KeyR",
+	start: "KeyY",
+	leftStick: "KeyF",
+	rightStick: "KeyH",
+	leftBumper: "KeyE",
+	rightBumper: "KeyU",
+	dpadUp: "KeyZ",
+	dpadDown: "KeyX",
+	dpadLeft: "KeyC",
+	dpadRight: "KeyV",
+};
+
 export function keyboardCodesToWpilib(codes: Iterable<string>): GamepadState {
 	const pressedCodes = codes instanceof Set ? codes : new Set(codes);
-	const leftX = digitalAxis(pressedCodes, "KeyA", "KeyD");
-	const leftY = digitalAxis(pressedCodes, "KeyW", "KeyS");
-	const rightX = digitalAxis(pressedCodes, "ArrowLeft", "ArrowRight");
-	const rightY = digitalAxis(pressedCodes, "ArrowUp", "ArrowDown");
-
-	return {
-		axes: [
-			leftX,
-			leftY,
-			pressed(pressedCodes, "KeyQ") ? 1 : 0,
-			pressed(pressedCodes, "KeyO") ? 1 : 0,
-			rightX,
-			rightY,
-		],
-		buttons: [
-			pressed(pressedCodes, "KeyK"),
-			pressed(pressedCodes, "KeyL"),
-			pressed(pressedCodes, "KeyJ"),
-			pressed(pressedCodes, "KeyI"),
-			pressed(pressedCodes, "KeyE"),
-			pressed(pressedCodes, "KeyU"),
-			pressed(pressedCodes, "KeyR"),
-			pressed(pressedCodes, "KeyY"),
-			pressed(pressedCodes, "KeyF"),
-			pressed(pressedCodes, "KeyH"),
-		],
-		povs: [
-			dpadToPov(
-				pressed(pressedCodes, "KeyZ"),
-				pressed(pressedCodes, "KeyX"),
-				pressed(pressedCodes, "KeyC"),
-				pressed(pressedCodes, "KeyV"),
-			),
-		],
+	const axes = {
+		leftX: digitalAxis(pressedCodes, "KeyA", "KeyD"),
+		leftY: digitalAxis(pressedCodes, "KeyW", "KeyS"),
+		rightX: digitalAxis(pressedCodes, "ArrowLeft", "ArrowRight"),
+		rightY: digitalAxis(pressedCodes, "ArrowUp", "ArrowDown"),
+		leftTrigger: pressed(pressedCodes, "KeyQ") ? 1 : 0,
+		rightTrigger: pressed(pressedCodes, "KeyO") ? 1 : 0,
 	};
-}
-
-export function gamepadStateToVisualizerFrame(
-	state: GamepadState,
-): GamepadFrame {
-	const buttons = Array.from({ length: 16 }, () => ({
-		pressed: false,
-		value: 0,
-	}));
-	for (let i = 0; i < 4; i++) {
-		buttons[i] = {
-			pressed: Boolean(state.buttons[i]),
-			value: state.buttons[i] ? 1 : 0,
-		};
-	}
-	buttons[4] = {
-		pressed: Boolean(state.buttons[4]),
-		value: state.buttons[4] ? 1 : 0,
-	};
-	buttons[5] = {
-		pressed: Boolean(state.buttons[5]),
-		value: state.buttons[5] ? 1 : 0,
-	};
-	buttons[6] = { pressed: (state.axes[2] ?? 0) > 0, value: state.axes[2] ?? 0 };
-	buttons[7] = { pressed: (state.axes[3] ?? 0) > 0, value: state.axes[3] ?? 0 };
-	buttons[8] = {
-		pressed: Boolean(state.buttons[6]),
-		value: state.buttons[6] ? 1 : 0,
-	};
-	buttons[9] = {
-		pressed: Boolean(state.buttons[7]),
-		value: state.buttons[7] ? 1 : 0,
-	};
-	buttons[10] = {
-		pressed: Boolean(state.buttons[8]),
-		value: state.buttons[8] ? 1 : 0,
-	};
-	buttons[11] = {
-		pressed: Boolean(state.buttons[9]),
-		value: state.buttons[9] ? 1 : 0,
-	};
-
-	const [up, down, left, right] = povToButtons(state.povs[0] ?? -1);
-	buttons[12] = { pressed: up, value: up ? 1 : 0 };
-	buttons[13] = { pressed: down, value: down ? 1 : 0 };
-	buttons[14] = { pressed: left, value: left ? 1 : 0 };
-	buttons[15] = { pressed: right, value: right ? 1 : 0 };
-
-	return {
-		axes: [
-			state.axes[0] ?? 0,
-			state.axes[1] ?? 0,
-			state.axes[4] ?? 0,
-			state.axes[5] ?? 0,
-		],
-		buttons,
-	};
+	return wpilibGamepadState(
+		(name) => axes[name],
+		(name) => pressed(pressedCodes, BUTTON_CODES[name] ?? ""),
+	);
 }

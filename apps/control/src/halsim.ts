@@ -372,13 +372,12 @@ export class HalSimBridge extends ReconnectingWsBridge<
 		port: number,
 	): void {
 		const upstreamUrl = upstreamUrlFor(target);
-		// Zero out a joystick. We don't know the controller's axis/button count
-		// here, so send a generous zeroed payload (6 axes, 16 buttons, 1 POV)
-		// matching the standard WPILib XboxController layout plus headroom.
+		// Zero out a joystick, with the 6 axes and 15 buttons the browser sends
+		// (apps/web/src/lib/wpilib-gamepad.ts).
 		this.applyJoystickState(workspaceId, upstreamUrl, port, {
 			axes: [0, 0, 0, 0, 0, 0],
-			buttons: Array<boolean>(16).fill(false),
-			povs: [-1],
+			buttons: Array<boolean>(15).fill(false),
+			povs: [],
 		});
 		// Safety: disable the robot whenever a joystick is released, matching
 		// Conductor's apply_joystick_safety behavior on disconnect.
@@ -519,6 +518,14 @@ export class HalSimBridge extends ReconnectingWsBridge<
 		const stationValue = readDsField(data, "station", "allianceStationId");
 		if (stationValue !== undefined) {
 			next.alliance = parseStation(stationValue);
+			// A robot has no alliance until told one, and would disagree with what
+			// the Driver Station shows.
+			if (stationValue !== next.alliance) {
+				this.sendDs(entry, {
+					">station": STATION_VALUES[next.alliance],
+					">new_data": true,
+				});
+			}
 		}
 
 		// The mode is ours to set, so what the robot reports for it is ignored. Its

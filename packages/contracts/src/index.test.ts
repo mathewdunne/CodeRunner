@@ -598,7 +598,7 @@ describe("gamepad message schemas", () => {
 						false,
 						false,
 					],
-					povs: [90],
+					povs: [1],
 				},
 			}),
 		).toMatchObject({ type: "state", seq: 42 });
@@ -613,7 +613,7 @@ describe("gamepad message schemas", () => {
 			gamepadStateSchema.parse({
 				axes: [2.5, 0, 0, 0, 0, 0],
 				buttons: [false],
-				povs: [-1],
+				povs: [],
 			}),
 		).toThrow();
 	});
@@ -623,7 +623,7 @@ describe("gamepad message schemas", () => {
 			gamepadStateSchema.parse({
 				axes: new Array(20).fill(0),
 				buttons: [false],
-				povs: [-1],
+				povs: [],
 			}),
 		).toThrow();
 	});

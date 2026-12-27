@@ -104,7 +104,8 @@ Code**, rejects Spotless/JDK failures, and checks Java 25 classfiles. Next it
 runs the robot through `start-sim.sh` → `run-sim.sh`, enables an op mode over
 the real HALSim bridge, builds again in the terminal, and hits a breakpoint in a
 Debug run. It also covers the
-Vendor Dependencies webview, a home folder from an older image, and the error
+Vendor Dependencies webview, every gamepad and keyboard control as robot code
+reads it, a home folder from an older image, and the error
 for a WPILib 2026 project.
 
 This focused tier is intentionally outside `bun run verify`: it requires a

@@ -99,7 +99,7 @@ describe("GamepadSessions", () => {
 						false,
 						false,
 					],
-					povs: [-1],
+					povs: [],
 				},
 			},
 			resolveLease,
@@ -129,7 +129,7 @@ describe("GamepadSessions", () => {
 			state: {
 				axes: [0, 0, 0, 0, 0, 0],
 				buttons: Array<boolean>(10).fill(false),
-				povs: [-1],
+				povs: [],
 			},
 		});
 
@@ -191,7 +191,7 @@ describe("GamepadSessions", () => {
 				state: {
 					axes: [0, 0, 0, 0, 0, 0],
 					buttons: Array<boolean>(10).fill(false),
-					povs: [-1],
+					povs: [],
 				},
 			},
 			() => null,
@@ -230,7 +230,7 @@ describe("GamepadSessions", () => {
 				state: {
 					axes: [0.1, 0, 0, 0, 0, 0],
 					buttons: Array<boolean>(10).fill(false),
-					povs: [-1],
+					povs: [],
 				},
 			},
 			resolveLease,
@@ -260,7 +260,7 @@ describe("GamepadSessions", () => {
 				state: {
 					axes: [0, 0, 0, 0, 0, 0],
 					buttons: Array<boolean>(10).fill(false),
-					povs: [-1],
+					povs: [],
 				},
 			},
 			resolveLease,

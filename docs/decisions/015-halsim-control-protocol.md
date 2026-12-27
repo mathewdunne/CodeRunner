@@ -2,6 +2,10 @@
 
 **Status:** accepted
 **Date:** 2026-05-10
+**Updated:** the architecture still holds, but the message fields below are
+WPILib 2026's. For 2027, `>robotMode` and `>opMode` replace `>autonomous` and
+`>test`, controllers are numbered differently, and `HALSIMWS_HOST` has no effect.
+See [054](./054-wpilib-2027.md).
 
 ## Context
 

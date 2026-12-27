@@ -1,87 +1,75 @@
 import { describe, expect, test } from "vitest";
 import type { GamepadFrame } from "@/hooks/useGamepad";
-import { gamepadFrameToWpilib } from "./gamepad-mapping";
+import {
+	gamepadFrameToWpilib,
+	gamepadStateToVisualizerFrame,
+} from "./gamepad-mapping";
 
-function frame(partial: Partial<GamepadFrame> = {}): GamepadFrame {
+function frame(
+	axes: number[] = [0, 0, 0, 0],
+	pressed: Record<number, number> = {},
+): GamepadFrame {
 	return {
-		axes: partial.axes ?? Array(4).fill(0),
-		buttons:
-			partial.buttons ??
-			Array.from({ length: 16 }, () => ({ pressed: false, value: 0 })),
+		axes,
+		buttons: Array.from({ length: 17 }, (_, i) => ({
+			pressed: i in pressed,
+			value: pressed[i] ?? 0,
+		})),
 	};
 }
 
 describe("gamepadFrameToWpilib", () => {
-	test("maps the standard axes to WPILib XboxController order", () => {
-		const result = gamepadFrameToWpilib(
-			frame({ axes: [0.5, -0.25, 0.1, -0.9] }),
+	test("axes are left stick, right stick, then triggers", () => {
+		expect(
+			gamepadFrameToWpilib(frame([0.5, -0.25, 0.1, -0.9], { 6: 1, 7: 0.4 }))
+				.axes,
+		).toEqual([0.5, -0.25, 0.1, -0.9, 1, 0.4]);
+	});
+
+	// Numbers from org.wpilib.driverstation.Gamepad$Button, 2027.1-1.0-beta.
+	test.each([
+		["A", 0, 0],
+		["B", 1, 1],
+		["X", 2, 2],
+		["Y", 3, 3],
+		["Back", 8, 4],
+		["Guide", 16, 5],
+		["Start", 9, 6],
+		["left stick", 10, 7],
+		["right stick", 11, 8],
+		["left bumper", 4, 9],
+		["right bumper", 5, 10],
+		["D-pad up", 12, 11],
+		["D-pad down", 13, 12],
+		["D-pad left", 14, 13],
+		["D-pad right", 15, 14],
+	])("%s is browser button %i and WPILib button %i", (_name, from, to) => {
+		const input = frame([0, 0, 0, 0], { [from]: 1 });
+		const state = gamepadFrameToWpilib(input);
+		expect(state.buttons).toEqual(
+			Array.from({ length: 15 }, (_, i) => i === to),
 		);
-		expect(result.axes[0]).toBe(0.5);
-		expect(result.axes[1]).toBe(-0.25);
-		expect(result.axes[4]).toBe(0.1);
-		expect(result.axes[5]).toBe(-0.9);
+		expect(gamepadStateToVisualizerFrame(state)).toEqual(input);
 	});
 
-	test("triggers slot into axes[2] (LT) and axes[3] (RT)", () => {
-		const buttons = Array.from({ length: 16 }, () => ({
-			pressed: false,
-			value: 0,
-		}));
-		buttons[6] = { pressed: true, value: 1 };
-		buttons[7] = { pressed: false, value: 0.4 };
-		const result = gamepadFrameToWpilib(frame({ buttons }));
-		expect(result.axes[2]).toBe(1);
-		expect(result.axes[3]).toBe(0.4);
-	});
-
-	test("face buttons map to A/B/X/Y", () => {
-		const buttons = Array.from({ length: 16 }, () => ({
-			pressed: false,
-			value: 0,
-		}));
-		buttons[0] = { pressed: true, value: 1 };
-		buttons[3] = { pressed: true, value: 1 };
-		const result = gamepadFrameToWpilib(frame({ buttons }));
-		expect(result.buttons[0]).toBe(true); // A
-		expect(result.buttons[3]).toBe(true); // Y
-	});
-
-	test("d-pad diagonals produce WPILib POV degrees", () => {
-		const make = (
-			up: boolean,
-			right: boolean,
-			down: boolean,
-			left: boolean,
-		) => {
-			const buttons = Array.from({ length: 16 }, () => ({
-				pressed: false,
-				value: 0,
-			}));
-			buttons[12] = { pressed: up, value: up ? 1 : 0 };
-			buttons[13] = { pressed: down, value: down ? 1 : 0 };
-			buttons[14] = { pressed: left, value: left ? 1 : 0 };
-			buttons[15] = { pressed: right, value: right ? 1 : 0 };
-			return gamepadFrameToWpilib(frame({ buttons }));
-		};
-		expect(make(true, true, false, false).povs[0]).toBe(45);
-		expect(make(false, true, true, false).povs[0]).toBe(135);
-		expect(make(false, false, true, true).povs[0]).toBe(225);
-		expect(make(true, false, false, true).povs[0]).toBe(315);
-		expect(make(false, false, false, false).povs[0]).toBe(-1);
+	test("the picture shows sticks and triggers", () => {
+		const input = frame([0.5, -0.25, 0.1, -0.9], { 6: 1, 7: 0.4 });
+		expect(gamepadStateToVisualizerFrame(gamepadFrameToWpilib(input))).toEqual(
+			input,
+		);
 	});
 
 	test("clamps out-of-range axes", () => {
-		const result = gamepadFrameToWpilib(frame({ axes: [2, -2, 3, -3] }));
-		expect(result.axes[0]).toBe(1);
-		expect(result.axes[1]).toBe(-1);
-		expect(result.axes[4]).toBe(1);
-		expect(result.axes[5]).toBe(-1);
+		expect(gamepadFrameToWpilib(frame([2, -2, 3, -3])).axes).toEqual([
+			1, -1, 1, -1, 0, 0,
+		]);
 	});
 
-	test("missing values default to 0/false", () => {
-		const result = gamepadFrameToWpilib({ axes: [], buttons: [] });
-		expect(result.axes).toEqual([0, 0, 0, 0, 0, 0]);
-		expect(result.buttons.every((b) => b === false)).toBe(true);
-		expect(result.povs).toEqual([-1]);
+	test("missing values default to 0/false, with no POV", () => {
+		expect(gamepadFrameToWpilib({ axes: [], buttons: [] })).toEqual({
+			axes: [0, 0, 0, 0, 0, 0],
+			buttons: Array(15).fill(false),
+			povs: [],
+		});
 	});
 });

@@ -2,7 +2,7 @@
  * Property tests for keyboard → WPILib gamepad mapping.
  *
  * P7 — for any set of pressed keys, all axis values are in [-1.0, 1.0] and button values
- *      are boolean. POV is -1 or in [0, 360].
+ *      are boolean.
  * P8 — no combination produces NaN/Infinity.
  */
 import { describe, expect, test } from "bun:test";
@@ -33,19 +33,6 @@ describe("keyboardCodesToWpilib — properties", () => {
 				const state = keyboardCodesToWpilib(codes);
 				for (const b of state.buttons) {
 					expect(typeof b).toBe("boolean");
-				}
-			}),
-			{ numRuns: NUM_RUNS },
-		);
-	});
-
-	test("P7 POV either -1 or in {0,45,90,135,180,225,270,315}", () => {
-		const valid = new Set([-1, 0, 45, 90, 135, 180, 225, 270, 315]);
-		fc.assert(
-			fc.property(fc.subarray(ALL_CODES), (codes) => {
-				const state = keyboardCodesToWpilib(codes);
-				for (const p of state.povs) {
-					expect(valid.has(p)).toBe(true);
 				}
 			}),
 			{ numRuns: NUM_RUNS },

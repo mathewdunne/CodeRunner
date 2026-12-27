@@ -5,10 +5,10 @@ describe("keyboardCodesToWpilib", () => {
 	test("maps left and right stick axes", () => {
 		expect(
 			keyboardCodesToWpilib(["KeyW", "KeyD", "ArrowUp", "ArrowRight"]).axes,
-		).toEqual([1, -1, 0, 0, 1, -1]);
+		).toEqual([1, -1, 1, -1, 0, 0]);
 		expect(
 			keyboardCodesToWpilib(["KeyA", "KeyS", "ArrowLeft", "ArrowDown"]).axes,
-		).toEqual([-1, 1, 0, 0, -1, 1]);
+		).toEqual([-1, 1, -1, 1, 0, 0]);
 	});
 
 	test("cancels opposite axis directions", () => {
@@ -23,32 +23,32 @@ describe("keyboardCodesToWpilib", () => {
 
 	test("maps triggers to WPILib trigger axes", () => {
 		expect(keyboardCodesToWpilib(["KeyQ", "KeyO"]).axes).toEqual([
-			0, 0, 1, 1, 0, 0,
+			0, 0, 0, 0, 1, 1,
 		]);
 	});
 
-	test("maps buttons in WPILib XboxController order", () => {
-		expect(
-			keyboardCodesToWpilib([
-				"KeyK",
-				"KeyL",
-				"KeyJ",
-				"KeyI",
-				"KeyE",
-				"KeyU",
-				"KeyR",
-				"KeyY",
-				"KeyF",
-				"KeyH",
-			]).buttons,
-		).toEqual([true, true, true, true, true, true, true, true, true, true]);
-	});
-
-	test("maps POV diagonals using WPILib degrees", () => {
-		expect(keyboardCodesToWpilib(["KeyZ", "KeyV"]).povs).toEqual([45]);
-		expect(keyboardCodesToWpilib(["KeyX", "KeyV"]).povs).toEqual([135]);
-		expect(keyboardCodesToWpilib(["KeyX", "KeyC"]).povs).toEqual([225]);
-		expect(keyboardCodesToWpilib(["KeyC", "KeyZ"]).povs).toEqual([315]);
+	// Numbers from org.wpilib.driverstation.Gamepad$Button, 2027.1-1.0-beta.
+	test.each([
+		["KeyK", 0],
+		["KeyL", 1],
+		["KeyJ", 2],
+		["KeyI", 3],
+		["KeyR", 4],
+		["KeyY", 6],
+		["KeyF", 7],
+		["KeyH", 8],
+		["KeyE", 9],
+		["KeyU", 10],
+		["KeyZ", 11],
+		["KeyX", 12],
+		["KeyC", 13],
+		["KeyV", 14],
+	] as const)("%s presses WPILib button %i", (code, button) => {
+		expect(keyboardCodesToWpilib([code])).toEqual({
+			axes: [0, 0, 0, 0, 0, 0],
+			buttons: Array.from({ length: 15 }, (_, i) => i === button),
+			povs: [],
+		});
 	});
 
 	test("keeps the exact Standard Xbox key assignments mapped", () => {

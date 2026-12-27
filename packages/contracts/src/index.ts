@@ -291,7 +291,8 @@ export const runServerMessageSchema = z.discriminatedUnion("type", [
 export const gamepadStateSchema = z.object({
 	axes: z.array(z.number().min(-1.1).max(1.1)).max(8),
 	buttons: z.array(z.boolean()).max(32),
-	povs: z.array(z.number().int().min(-1).max(360)).max(2),
+	/** WPILib 2027 POV directions: up 1, right 2, down 4, left 8, 0 centered. */
+	povs: z.array(z.number().int().min(0).max(15)).max(2),
 });
 
 export const gamepadClientMessageSchema = z.discriminatedUnion("type", [
