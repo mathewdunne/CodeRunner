@@ -176,6 +176,43 @@ describe("a workspace that is still starting", () => {
 		);
 	});
 
+	test.each(["stop", "admin restart", "admin stop"])(
+		"%s ends a run that is still waiting",
+		async (how) => {
+			const runtime = new MockWorkspaceRuntimeProvider();
+			runtime.ready = new Promise(() => {});
+			await withApp(
+				async (app) => {
+					const { workspace } = await openWorkspace(app, runtime);
+					const status = () =>
+						app.runs.getWorkspaceSnapshot(workspace.id).status;
+					app.runs.start(workspace);
+					await Bun.sleep(20);
+					expect(status()).toBe("building");
+
+					if (how === "stop") {
+						app.runs.stopWorkspace(workspace.id);
+					} else {
+						const cookie = cookieFrom(
+							await login(app, "coach", { role: "admin" }),
+						);
+						const action =
+							how === "admin restart" ? "restart-code" : "stop-containers";
+						const response = await app.fetch(
+							new Request(
+								`http://localhost/admin/workspaces/${workspace.id}/${action}`,
+								{ method: "POST", headers: { cookie } },
+							),
+						);
+						expect(response.status).toBe(200);
+					}
+					await waitFor(() => status() === "stopped");
+				},
+				{ runtimeProvider: runtime },
+			);
+		},
+	);
+
 	test("a run that never becomes ready fails with the reason", async () => {
 		const runtime = new MockWorkspaceRuntimeProvider();
 		runtime.ready = Promise.resolve(false);

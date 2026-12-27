@@ -160,7 +160,8 @@ stopped, for each one under `data/users/<workspaceId>/`:
 - remove `java.import.gradle.java.home` and `java.configuration.runtimes` from
   `home/data/Machine/settings.json`, and from `project/.vscode/settings.json` if
   it exists. v0.7 adds its own values the next time the workspace starts;
-- delete `home/.gradle/caches`, which v0.7 then replaces with its own.
+- delete `home/.gradle`, which v0.7 then creates again. This also removes any
+  changes the student made to `home/.gradle/gradle.properties`.
 
 When you do move to v2027, student files are kept, but a 2026 project no longer
 runs until it is [converted](../lessons/team-import.md#wpilib-2027-is-required).

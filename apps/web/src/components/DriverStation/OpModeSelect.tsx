@@ -87,6 +87,7 @@ export function OpModeSelect({
 									value={opMode.id}
 									title={opMode.description || undefined}
 									closeOnClick
+									className="wrap-anywhere"
 								>
 									{opMode.name}
 								</DropdownMenuRadioItem>

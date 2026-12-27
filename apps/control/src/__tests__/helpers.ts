@@ -576,7 +576,12 @@ export class MockWorkspaceRuntimeProvider implements WorkspaceRuntimeProvider {
 	): Promise<boolean> {
 		if (!this.ready) return true;
 		options.onWaiting?.();
-		return this.ready;
+		let ready: boolean | null = null;
+		void this.ready.then((value) => {
+			ready = value;
+		});
+		while (ready === null && !options.isCanceled?.()) await Bun.sleep(5);
+		return ready ?? false;
 	}
 
 	async stopWorkspace(workspaceId: WorkspaceId): Promise<void> {

@@ -226,6 +226,13 @@ export async function createApp(
 		catalogSource,
 	});
 
+	/** Drop the live bridges to a workspace's robot. */
+	function disconnectSim(workspaceId: WorkspaceId): void {
+		halsim.disconnect(workspaceId);
+		nt4Auto.disconnect(workspaceId);
+		gamepad.reset(workspaceId);
+	}
+
 	/**
 	 * Stop a workspace's run and container, close its sockets, and drop its
 	 * live bridges. Files are kept. Callers end the session first.
@@ -234,9 +241,7 @@ export async function createApp(
 		websocket.closeWorkspaceSockets(workspaceId);
 		runs.stopWorkspace(workspaceId);
 		await runtimeProvider.stopWorkspace(workspaceId);
-		halsim.disconnect(workspaceId);
-		nt4Auto.disconnect(workspaceId);
-		gamepad.reset(workspaceId);
+		disconnectSim(workspaceId);
 	}
 	const classroomJoinCtx = {
 		storage,
@@ -271,6 +276,7 @@ export async function createApp(
 		runs,
 		runtimeProvider,
 		closeWorkspaceSockets: websocket.closeWorkspaceSockets,
+		disconnectSim,
 		serverUpdate,
 	};
 	const classroomSweeper = new ClassroomSweeper({

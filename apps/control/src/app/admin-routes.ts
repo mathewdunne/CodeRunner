@@ -35,6 +35,7 @@ export type AdminRouteContext = {
 	runs: RunManager;
 	runtimeProvider: WorkspaceRuntimeProvider;
 	closeWorkspaceSockets: (workspaceId: WorkspaceId) => void;
+	disconnectSim: (workspaceId: WorkspaceId) => void;
 	serverUpdate: ServerUpdateDeps;
 };
 
@@ -139,7 +140,10 @@ export async function handleAdminRoute(
 
 		try {
 			if (action === "restart-code") {
+				// A run may still be waiting for the container this replaces.
+				runs.stopWorkspace(workspace.id);
 				await runtimeProvider.restartWorkspace(workspace.id);
+				ctx.disconnectSim(workspace.id);
 				recordAuditEvent(storage, {
 					actor,
 					action: "container.restart-code",
@@ -154,7 +158,9 @@ export async function handleAdminRoute(
 			}
 
 			if (action === "stop-containers") {
+				runs.stopWorkspace(workspace.id);
 				await runtimeProvider.stopWorkspace(workspace.id);
+				ctx.disconnectSim(workspace.id);
 				recordAuditEvent(storage, {
 					actor,
 					action: "container.stop",
