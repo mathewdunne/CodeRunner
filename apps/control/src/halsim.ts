@@ -134,7 +134,10 @@ function parseOpModes(value: unknown): OpMode[] {
 	});
 }
 
-/** The pick for this mode if the robot still offers it, else the only option. */
+/**
+ * The pick for this mode if the robot still offers it. If it is gone, the first
+ * option as the dropdown sorts them. With no pick yet, only a sole option.
+ */
 function resolveOpMode(
 	mode: DsMode,
 	opModes: OpMode[],
@@ -142,7 +145,9 @@ function resolveOpMode(
 ): string | null {
 	const options = opModes.filter((option) => option.mode === mode);
 	if (options.some((option) => option.id === pick)) return pick ?? null;
-	return options.length === 1 ? (options[0]?.id ?? null) : null;
+	if (pick === undefined && options.length > 1) return null;
+	options.sort((a, b) => a.group.localeCompare(b.group));
+	return options[0]?.id ?? null;
 }
 
 /**
@@ -388,6 +393,12 @@ export class HalSimBridge extends ReconnectingWsBridge<
 		} catch {
 			// Already disconnected; the next ensureConnected will retry.
 		}
+	}
+
+	/** Picks belong to a project, so a project swap starts over. */
+	forgetOpModePicks(workspaceId: WorkspaceId): void {
+		const entry = this.entries.get(workspaceId);
+		if (entry) entry.opModePicks = {};
 	}
 
 	disconnect(workspaceId: WorkspaceId): void {

@@ -16,6 +16,8 @@ interface OpModeSelectProps {
 	mode: DsMode;
 	opModes: OpMode[];
 	opModeId: string | null;
+	/** Shows the last known op modes while the robot is not reporting any. */
+	disabled?: boolean;
 	onSelect: (opModeId: string) => void;
 }
 
@@ -33,6 +35,7 @@ export function OpModeSelect({
 	mode,
 	opModes,
 	opModeId,
+	disabled = false,
 	onSelect,
 }: OpModeSelectProps) {
 	if (opModes.length === 0) return null;
@@ -48,12 +51,12 @@ export function OpModeSelect({
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
-				disabled={options.length === 0}
+				disabled={disabled || options.length === 0}
 				title={selected?.description || undefined}
 				data-testid="ds-op-mode"
 				className={cn(
-					"flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border bg-card px-3 text-left transition-colors enabled:hover:bg-white/[0.05] disabled:cursor-not-allowed",
-					!selected && options.length > 0
+					"flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border bg-card px-3 text-left transition-colors enabled:hover:bg-white/[0.05] disabled:cursor-not-allowed disabled:opacity-45",
+					!disabled && !selected && options.length > 0
 						? "border-amber-400/60 text-amber-100"
 						: "border-border",
 				)}

@@ -315,6 +315,7 @@ export function WorkspacePage() {
 				}
 				driverStation={
 					<DriverStation
+						key={reloadNonce}
 						visible={layout.bottomVisible}
 						simulationStatus={simulation.status}
 						runStatus={simulation.runStatus}

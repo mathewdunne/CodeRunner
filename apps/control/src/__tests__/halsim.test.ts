@@ -459,14 +459,28 @@ describe("HalSimBridge op modes", () => {
 		});
 	});
 
-	test("clears a pick the restarted robot no longer offers", () => {
+	test("replaces a pick the restarted robot no longer offers with the first one shown", () => {
 		const ds = connect();
 		ds.report({ "<opModes": twoTeleopsOneAuto });
 		ds.patch({ opModeId: DEMO });
 		ds.reopen();
 		ds.report({
-			"<opModes": [option(DRIVE, "Drive", 2), option("77", "New", 2)],
+			"<opModes": [
+				{ ...option("77", "Grouped", 2), group: "Demos" },
+				option(DRIVE, "Drive", 2),
+			],
 		});
+		expect(ds.state().opModeId).toBe(DRIVE);
+		expect(ds.sent().at(-1)).toMatchObject({ ">opMode": DRIVE });
+	});
+
+	test("asks again after the project is swapped", () => {
+		const ds = connect();
+		ds.report({ "<opModes": twoTeleopsOneAuto });
+		ds.patch({ opModeId: DEMO });
+		ds.bridge.forgetOpModePicks(workspaceId);
+		ds.reopen();
+		ds.report({ "<opModes": twoTeleopsOneAuto });
 		expect(ds.state().opModeId).toBeNull();
 	});
 

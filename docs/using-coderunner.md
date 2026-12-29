@@ -40,7 +40,9 @@ Code*, *Debug Robot Code*, or *Build Robot Code* commands in CodeRunner.
 
 3. Select **Teleop**, **Auto**, or **Utility**. If the robot code defines op
    modes, also pick one under **Op mode**. A mode's only op mode is picked for
-   you, and your last pick is kept when you restart the code.
+   you, and your last pick is kept when you restart the code. If that op mode is
+   gone, the first one in the list is picked. The selector stays visible but
+   turned off while the code is stopped.
 4. Click **Enable**. If the button is off, hover over it to see why.
 5. Click **Stop** when you are finished, or **Restart** to stop the code and re-run with any changes you've made.
 

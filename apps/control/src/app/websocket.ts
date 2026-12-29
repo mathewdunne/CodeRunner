@@ -71,6 +71,7 @@ export function createWebSocketHandlers(ctx: WebSocketHandlerContext) {
 	const stopActiveRun = (workspaceId: WorkspaceId): void => {
 		runs.stopWorkspace(workspaceId);
 		halsim.disconnect(workspaceId);
+		halsim.forgetOpModePicks(workspaceId);
 		nt4Auto.disconnect(workspaceId);
 		gamepad.reset(workspaceId);
 	};

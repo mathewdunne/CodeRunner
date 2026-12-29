@@ -207,4 +207,8 @@ test("picking an op mode is required, sent with the mode, and remembered", async
 
 	await ds.modeButton("teleop").click();
 	await expect(ds.opModeSelect()).toContainText("Demo");
+
+	await page.getByTestId("stop-button").click();
+	await expect(ds.opModeSelect()).toBeDisabled();
+	await expect(ds.opModeSelect()).toContainText("Demo");
 });

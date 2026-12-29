@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { RunConnection } from "@/hooks/useRunChannel";
 import type {
 	DriverStationPatch,
@@ -46,6 +47,20 @@ export function WorkbenchPanel({
 		eStopped: false,
 		alliance: "blue1" as const,
 	};
+	// The robot only lists its op modes while it runs. Keep showing the last list
+	// so the selector doesn't come and go with every run.
+	const [lastListed, setLastListed] = useState<typeof driverStation | null>(
+		null,
+	);
+	const listsOpModes = driverStation.opModes.length > 0;
+	if (listsOpModes && lastListed !== driverStation) {
+		setLastListed(driverStation);
+	} else if (!listsOpModes && driverStation.enabled && lastListed) {
+		// Only a robot without op modes stays enabled with none listed.
+		setLastListed(null);
+	}
+	const shownOpModes = listsOpModes ? driverStation : lastListed;
+
 	const halConnection = simulationStatus?.halsim.connection ?? "disconnected";
 	const canEnable = Boolean(simulationStatus?.comms.canEnable && sessionReady);
 
@@ -102,8 +117,9 @@ export function WorkbenchPanel({
 			<div className="flex min-h-0 gap-2.5">
 				<OpModeSelect
 					mode={driverStation.mode}
-					opModes={driverStation.opModes}
-					opModeId={driverStation.opModeId}
+					opModes={shownOpModes?.opModes ?? []}
+					opModeId={shownOpModes?.opModeId ?? null}
+					disabled={!listsOpModes || runStatus !== "running"}
 					onSelect={(opModeId) => onSetDriverStation({ opModeId })}
 				/>
 				<div className="min-w-0 flex-[2]">
