@@ -66,30 +66,26 @@ export function EnableDisableRow({
 }: EnableDisableRowProps) {
 	return (
 		<div
-			className="grid h-full min-h-0 gap-2.5"
+			className="grid h-full min-h-0 gap-2 rounded-lg border border-border bg-card p-2"
 			style={{ gridTemplateColumns: "1fr 1fr" }}
 		>
-			<div className="min-h-0 rounded-lg border border-border bg-card p-2">
-				<BigButton
-					label={enabled ? "Enabled" : "Enable"}
-					tone="enable"
-					active={enabled}
-					disabled={enabled || !canEnable}
-					title={blockedReason ? BLOCKED_TITLES[blockedReason] : undefined}
-					onClick={() => onSetEnabled(true)}
-					testId="ds-enable"
-				/>
-			</div>
-			<div className="min-h-0 rounded-lg border border-border bg-card p-2">
-				<BigButton
-					label={enabled ? "Disable" : "Disabled"}
-					tone="disable"
-					active={!enabled}
-					disabled={!enabled}
-					onClick={() => onSetEnabled(false)}
-					testId="ds-disable"
-				/>
-			</div>
+			<BigButton
+				label={enabled ? "Enabled" : "Enable"}
+				tone="enable"
+				active={enabled}
+				disabled={enabled || !canEnable}
+				title={blockedReason ? BLOCKED_TITLES[blockedReason] : undefined}
+				onClick={() => onSetEnabled(true)}
+				testId="ds-enable"
+			/>
+			<BigButton
+				label={enabled ? "Disable" : "Disabled"}
+				tone="disable"
+				active={!enabled}
+				disabled={!enabled}
+				onClick={() => onSetEnabled(false)}
+				testId="ds-disable"
+			/>
 		</div>
 	);
 }
